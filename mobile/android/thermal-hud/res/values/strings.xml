@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="closer_desc">Closes GTA IV\'s Rockstar "Unexpected Error" overlay during DroiDeck sessions by tapping Reload. Takes screenshots of the DeX display only while a session runs.</string>
+</resources>

@@ -1,0 +1,10 @@
+.DS_Store
+
+# Build output and signing material
+build/
+*.apk
+*.keystore
+*.jks
+
+# Logs pulled from the phone
+*.log

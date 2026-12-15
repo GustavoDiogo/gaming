@@ -1,0 +1,65 @@
+# Gaming: agent instructions
+
+This is the shared instruction file for every coding agent (Claude Code, Codex, Copilot, Cursor,
+Gemini, ...). Claude Code loads it through `CLAUDE.md`. Keep repo rules here, not in per-agent files.
+
+General working rules (verification, testing, git, destructive actions) live in
+`~/.claude/CLAUDE.md`. Read that file too if your tool does not load it automatically. This file
+holds only what is specific to this repo.
+
+## What this repo is
+
+Setup, tools and hard-won context for playing games, mobile first:
+
+- `mobile/`: code that runs on the Galaxy S25+ (Android 17, no root).
+  - `android/thermal-hud/`: the Thermal HUD app (`local.thermalhud`): temperature badge over
+    games plus the GTA IV overlay closer (accessibility service).
+  - `droiddeck/gta-iv/`: `gta-trim.sh`, the Steam launch wrapper for GTA IV inside DroiDeck,
+    plus its one-time setup scripts.
+- `docs/mobile/`: what we learned. Read the relevant page before touching the phone:
+  - `phone.md`: adb over Wi-Fi, DeX displays, input injection, network blockers.
+  - `droiddeck.md`: DroiDeck (proot Ubuntu + Steam + Proton), how to get files into it.
+  - `gta-iv.md`: GTA IV on DroiDeck: FusionFix, memory kills, gta-trim, the Rockstar overlay.
+  - `thermals-and-power.md`: throttling thresholds, charging, MacroDroid automation.
+  - `emulators.md`: Eden (Switch).
+- `docs/pc/`: placeholder for PC gaming (not started). Game servers live in the homelab repo.
+- `tools/adb-phone`: adb wrapper for the phone (own adb server on port 5038).
+
+## Rules
+
+- **This repo is public.** Never commit device serials, IPs, mDNS/host names, MAC addresses,
+  account or profile IDs, Steam user IDs, emails, keystores, credentials, or DDNS/panel URLs.
+  Write "the phone", "the home LAN", `<serial>`, `<steam-user-id>` instead. Machine-specific
+  values belong in the agent's private memory, or ask the user.
+- **Fixes live on the phone.** Every fix or automation for the phone runs ON the phone: in its
+  own apps (Thermal HUD), in the DroiDeck proot (gta-trim), or in phone settings. The Mac and adb
+  are only for building, installing, diagnosing and testing. No Mac-side watchers, launchd jobs
+  or adb loops as a fix, not even as a stopgap. If something cannot run on the phone, say so and
+  ask. (User rule, 2026-12-09.)
+- **Never source game keys, firmware, BIOS files or ROMs.** They must come from the user's own
+  hardware (e.g. Eden needs keys and firmware dumped from the user's Switch).
+- **The user plays while you work.** They often use the DeX monitor at the same time. Take a
+  screenshot and check focus before injecting taps or keys. Never quit a running game, stop a
+  DroiDeck session or force-stop DroiDeck without asking: unsaved progress is lost.
+  `Esc`/Back inside DroiDeck leaves the session.
+- **Every phone setting you change gets its undo written down** (in the doc that covers it), with
+  the date. Keep backups of game config files before editing (`*.bak-<what>-<date>`).
+- **Mark results honestly** in the docs: VERIFIED (seen working, how), UNTESTED, or FAILED/DEAD
+  (and why), each with a date. Dead ends stay documented so nobody retries them.
+
+## Commands
+
+- Thermal HUD unit tests: `mobile/android/thermal-hud/build.sh test`
+- Thermal HUD build (tests + signed APK): `mobile/android/thermal-hud/build.sh`. Needs
+  openjdk@17, Android build-tools 36.1.0 and platform android-36. Signing key
+  `~/.android/thermal-hud.keystore` (created on first build; an update over an existing install
+  needs the same key). Note: `build.sh test` wipes `build/`, so rebuild before installing.
+- gta-trim tests (Linux /proc + procps, so in an Ubuntu container like DroiDeck's proot):
+  `docker run --rm -v "$PWD/mobile/droiddeck/gta-iv:/t:ro" ubuntu:24.04 bash /t/test/gta-trim.test.sh`
+- Phone shell: `tools/adb-phone shell ...` (see `docs/mobile/phone.md` for pairing and blockers).
+
+## Updating the docs
+
+When you learn something about the phone, DroiDeck or a game, put it in the matching
+`docs/mobile/*.md` page in the same change: dated, short, and with the undo for anything you
+changed. Fix or remove statements that turn out to be wrong instead of appending contradictions.

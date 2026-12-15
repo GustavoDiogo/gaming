@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="local.thermalhud"
+    android:versionCode="3"
+    android:versionName="1.2">
+
+    <!-- Draw the temperature badge over the game (granted with appops over adb). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- "GTA overlay won't close" notice from the closer (granted with pm grant over adb). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application
+        android:label="Thermal HUD"
+        android:allowBackup="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Sees DroiDeck's ongoing session notification, so the badge shows only while a
+             DroiDeck session runs. Granted with `cmd notification allow_listener` over adb. -->
+        <service
+            android:name=".HudListener"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Closes GTA IV's Rockstar "Unexpected Error" overlay by tapping Reload (screenshots
+             + gestures). Enabled over adb via settings secure enabled_accessibility_services. -->
+        <service
+            android:name=".OverlayCloser"
+            android:label="GTA overlay closer"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/closer" />
+        </service>
+    </application>
+</manifest>

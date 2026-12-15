@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# adb for the phone over wireless debugging, on its own adb server (port 5038).
+#
+# Why a separate server: the default one on 5037 is shared (Maestro uses it for the emulator) and
+# can't reach LAN devices (macOS Local Network privacy). Don't restart that one.
+#
+#   tools/adb-phone shell getprop ro.product.model
+#   PHONE_SERIAL=<serial> tools/adb-phone devices
+#   tools/adb-phone kill-server        # stop the 5038 server when done
+#
+# The phone must already be paired (see docs/mobile/phone.md); adb then finds it over mDNS.
+set -euo pipefail
+
+export ANDROID_ADB_SERVER_PORT="${ANDROID_ADB_SERVER_PORT:-5038}"
+ADB="${ADB:-${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb}"
+
+case "${1:-}" in
+  kill-server|start-server|devices|pair|mdns|connect|disconnect) exec "$ADB" "$@" ;;
+esac
+
+"$ADB" start-server >/dev/null 2>&1
+
+find_phone() { "$ADB" devices | awk '$2 == "device" && /_adb-tls-connect/ { print $1; exit }'; }
+
+serial="${PHONE_SERIAL:-}"
+if [[ -z "$serial" ]]; then
+  # A fresh server needs a few seconds to discover the paired phone over mDNS.
+  for _ in 1 2 3 4 5 6 7 8; do
+    serial=$(find_phone)
+    [[ -n "$serial" ]] && break
+    sleep 1
+  done
+fi
+
+if [[ -z "$serial" ]]; then
+  echo "adb-phone: no paired phone found on adb server $ANDROID_ADB_SERVER_PORT." >&2
+  echo "  Check: same Wi-Fi, wireless debugging on, no VPN/Tailscale exit node capturing the" >&2
+  echo "  home LAN, and re-pair after a phone reboot (docs/mobile/phone.md)." >&2
+  exit 1
+fi
+
+exec "$ADB" -s "$serial" "$@"

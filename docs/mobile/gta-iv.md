@@ -1,0 +1,142 @@
+# GTA IV (Complete Edition) on DroiDeck
+
+Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
+`steamapps/compatdata/12210/pfx`. Saves: `pfx/drive_c/users/steamuser/Documents/Rockstar Games/GTA IV/Profiles/<id>/`.
+
+## Status (2026-12-15)
+
+- Runs at ~45-60 fps on DeX, GPU-bound under the thermal cap (see `thermals-and-power.md`).
+- gta-trim **v5** installed as the Steam launch wrapper. **v6** (keeps RockstarService alive) is
+  pushed to `/sdcard/Download/gta-trim.sh` but NOT yet installed to `/root` (needs Konsole, see
+  below); v5 kept on the phone as `/sdcard/Download/gta-trim-v5.sh`.
+- Thermal HUD **1.2** installed 2026-12-15: temperatures plus the overlay closer, now with the
+  gamepad-proof tap point and the give-up notification. Not yet seen on a real overlay (DeX was
+  unplugged before the self-test could run).
+- **Open problem:** Rockstar's "Unexpected Error" overlay appears ~4-5 min after gta-trim closes
+  the Launcher. On 2026-12-09 one Reload click closed it. On 2026-12-15 Reload no longer did:
+  ~30 closer taps plus 3 clean manual clicks, overlay stayed, game kept rendering at 60 fps behind
+  it. See "Unexpected Error overlay" below.
+
+## Setup: FusionFix
+
+- FusionFix v5.1.2 in the game dir, with `dinput8=native,builtin` in the prefix's `user.reg`
+  (backups `user.reg.bak-fusionfix-*`).
+- Under Proton it **also needs native `d3dx9_43.dll` and `d3dcompiler_43.dll`** in
+  `pfx/drive_c/windows/syswow64`, each with a `native,builtin` override. Without them: black
+  screen, then `E5033: Unknown target profile '__fx_2_0__'` (a vkd3d-shader error). d3dx9_43
+  alone is not enough: it hands effect compiles to d3dcompiler_43. Source: the DirectX June 2010
+  redist (winetricks' sha256 pin); on macOS `bsdtar` extracts the exe and the
+  `Jun2010_d3dx9_43_x86.cab` / `Jun2010_D3DCompiler_43_x86.cab` files. VERIFIED 2026-12-01.
+- Settings: `plugins/GTAIV.EFLC.FusionFix.cfg` (CRLF ini; key names in
+  `settings/GTAIV.EFLC.FusionFix.json`). The game rewrites it, adding new keys. `SETTINGS.CFG` is
+  binary: change it through the menu.
+- `MAIN.SkipMenu = 0` stops at the episode menu, so Options > Graphics is reachable before the
+  city loads (less memory).
+- "Graphics API reverts to Vulkan" is by design: FusionFix forces Vulkan whenever
+  `winevulkan.dll` is loaded, which is always true under Proton. Choosing DX9 only means
+  "Proton's DXVK instead of FusionFix's". Both are Vulkan. Real DX9 would be
+  `PROTON_USE_WINED3D=1` (not recommended).
+- In-game menus on DeX: keys do not reach the game; mouse clicks do (sliders: click the
+  position; "SPACE APPLY" in the hint bar is clickable).
+
+## Why the game got killed: memory
+
+DroiDeck was killed by Samsung's memory killer (lmkd), not crashing. Measured 2026-12-01/02:
+
+- The Rockstar stack, not the game, is the problem: Social Club (`SocialClubHelper.exe`, an
+  embedded Chromium, ~4.6 GB PSS across 7 processes) + `Launcher.exe` (~0.7 GB) +
+  RockstarService/ErrorHandler/PlayGTAIV (~0.4 GB), peaking during startup. `GTAIV.exe` itself
+  uses ~1.3 GB.
+- Swap free fell from ~15 GB to ~5-6 GB within the first 30 s of a launch. The kill line is
+  ~5.1 GiB free.
+- DeX, plus apps that restart themselves (Outlook, Instagram, the wearable app), make it worse.
+  Force-stopping background apps frees only ~0.35-0.7 GB. Rebooting the phone before a session
+  clears zram and helps.
+
+## gta-trim (Steam launch wrapper)
+
+Source: `mobile/droiddeck/gta-iv/gta-trim.sh`; installed at `/root/gta-trim.sh` in the proot;
+Steam launch options for 12210 = `/root/gta-trim.sh %command%`.
+
+What v6 does: waits until `GTAIV.exe` has the city map archives open (`pc/data/maps/*.img` in
+`/proc/<pid>/fd` and `maps`, readable only inside the proot), waits the settle time (5 s), kills
+`PlayGTAIV.exe` (the Steam stub) first, then Launcher/ErrorHandler/Social Club, and leaves
+`RockstarService.exe` running (v5 closed it too; `touch /sdcard/Download/gta-trim.kill-service`
+brings that back). The game respawns a smaller Social Club (~3.35 GB → swap free stays ~9-12 GB).
+Steam's `LD_PRELOAD` is dropped for the wrapper's own commands and restored for the game; the log
+is cut to its last 2000 lines once it passes 512 KB. Before launch it
+can also apply FusionFix overrides from `/sdcard/Download/ff-overrides.txt` and a
+`commandline.txt` from `/sdcard/Download/gta-commandline.txt` (neither file exists now).
+
+Phone-side files (`/sdcard/Download`):
+
+- `gta-trim.log`: log of every run (v6 caps it; under v5 it reached ~660 KB, mostly ld.so noise).
+- `gta-trim.kill-service`: when present, RockstarService is closed too (v5 behavior).
+- `gta-trim.off`: when present, the wrapper does nothing but launch the game.
+- `gta-trim.settle`: settle seconds (digits only), overrides the default 5.
+
+Install or update (Konsole in DroiDeck desktop, Steam may stay closed):
+`install -m 755 /sdcard/Download/gta-trim.sh /root/gta-trim.sh`. First-time setup (sets the
+launch option, backs up `localconfig.vdf` as `*.bak-gtatrim-<time>`): push
+`gta-trim.sh`, `gta-trim-setup.sh`, `gta-trim-vdf.py` to `/sdcard/Download` and run
+`bash /sdcard/Download/gta-trim-setup.sh` with Steam closed. Undo: restore that backup with Steam
+closed, or clear the launch options in Steam.
+
+History (what failed, so nobody retries it):
+
+| Version | Change | Result |
+| --- | --- | --- |
+| v1 (12-02) | kill Rockstar 90 s after `GTAIV.exe` starts | Game kept running, but PlayGTAIV showed "Unable to launch game" |
+| v2 (12-02) | kill the PlayGTAIV stub first | Dialog gone. VERIFIED. But at the episode/title menu, killing gave "Social Club failed to initialize. Error code: 17" |
+| v3 (12-03) | wait for gameplay (map archives open), settle 60 s | lmkd killed DroiDeck 30-35 s into the settle, twice |
+| v4 (12-04) | settle 5 s, poll 5 s, settle file | Works |
+| v5 (12-08) | + FusionFix override file, commandline file | Works. Overrides tested and reverted (see below) |
+| v6 (12-15) | keep RockstarService, quiet log, log cap | Tested in an Ubuntu container with fake processes (`test/gta-trim.test.sh`); UNTESTED in game |
+
+Other dead ends:
+
+- Renaming `SocialClubHelper.exe`: the Launcher silently reinstalls Social Club and hangs. DEAD.
+- Rockstar Launcher (Steam) has no settings screen and no overlay toggle.
+- Turning off post-processing (Bloom, Definition, TreeAlpha, ShadowFilter) gave no fps gain
+  (2026-12-08) and looked worse. Reverted. Only resolution and thermals move fps.
+- Untried: GTAIVDowngrader to 1.0.8.0 (no Launcher or Social Club at all; FusionFix works there
+  unofficially with compromises).
+
+## Unexpected Error overlay
+
+Rockstar's Social Club overlay page ("Unexpected Error / An unexpected issue has occurred. Please
+try reloading", Reload button, cannot be dismissed) covers the game. Preceded by a "Connection
+lost" toast: the Social Club that the game respawned lost its link to the Launcher and
+RockstarService that gta-trim killed. Animated Chromium, so it also costs fps.
+
+- Keyboard Home does not close it. Clicking Reload did on 2026-12-09 (mouse click at the button on
+  1920x1080 fullscreen DeX: 273,843).
+- Thermal HUD's `OverlayCloser` detects it by pixel signature every 5 s on 16:9 displays and taps
+  Reload, then logs `overlay still visible ... after tapping Reload` if it stays
+  (`logcat -s ThermalHud.Closer`).
+- **2026-12-15:** appeared ~5 min after the trim (trim 01:13:50, closer first fired 01:18:35).
+  Reload did nothing: the closer tapped every 15 s for 10+ min, and manual mouse/touch clicks
+  outside the on-screen gamepad did nothing either. The game behind it stayed at 59-60 fps.
+  Also seen: the closer's touch taps make DroiDeck show its on-screen gamepad, whose left stick
+  covers the Reload button, so taps after the first one may land on the stick.
+- Later the same night Reload did close it (01:29:17), and it came back 30 s later and again at
+  01:33:58: Reload works only some of the time, and a reload can take longer than the closer's 4 s
+  recheck.
+- With the on-screen gamepad shown, the old pixel signature did not match at all (the stick grays
+  the pill), and the old tap point (273,843) was inside the stick's hit box (x 162-323).
+- Built 2026-12-15:
+  1. gta-trim v6 keeps `RockstarService.exe` alive. Hypothesis: the respawned Social Club keeps its
+     connection and the overlay stops appearing. Verify in game: no "Connection lost" / overlay
+     after 10+ minutes, `note: RockstarService running` in the log, swap free still ~9 GB+.
+  2. Thermal HUD 1.2: samples and taps the pill's right end (326,843), which the stick leaves
+     uncovered (fixture `overlay-gamepad-dex-1920x1080.png`); after 4 taps that leave it up, posts
+     one "GTA overlay won't close" notification and backs off to one tap per 2 min until it goes.
+- Left: GTAIVDowngrader (no Social Club at all) if v6 doesn't stop the overlay.
+
+## Performance notes
+
+- Video mode 1280x720 (DroiDeck renders 1280x720; the game had 1920x1080).
+- FPS cap: FusionFix `FRAMELIMIT.FpsLimitPreset` (2 = 30, 5 = 60). 30 fps is the main heat lever.
+- AmbientOcclusion and DepthOfField off (2026-12-03, backup `*.cfg.bak-heat-20261203`).
+- Baselines on DeX: menu 60 fps; city 42-59 fps with the GPU capped at 443-525 MHz (of ~1.2 GHz) by
+  skin temperature; GTAIV.exe ~200% CPU.
