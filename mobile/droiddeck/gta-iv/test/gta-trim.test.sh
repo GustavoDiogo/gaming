@@ -6,6 +6,8 @@ set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); trap 'pkill -f "fake-gta-test" 2>/dev/null; rm -rf "$W"' EXIT
 fails=0
+export GTA_SAVES="$W/saves" GTA_BACKUPS="$W/backups" GTA_SAVE_EVERY=5 GTA_SERVICE_CHECK=5
+mkdir -p "$W/saves/ABCD1234"; echo one >"$W/saves/ABCD1234/SGTA400"; echo cfg >"$W/saves/ABCD1234/other.dat"
 ok()   { echo "ok   $1"; }
 fail() { echo "FAIL $1"; fails=$((fails + 1)); }
 
@@ -39,7 +41,7 @@ run_case() {  # $1 = name, $2 = 1 to create the kill-service file
 
 run_case keep 0
 log="$W/keep.log"
-grep -q "start (v6: .*keeping RockstarService)" "$log" && ok "keep: logs v6, keeping RockstarService" || fail "keep: start line"
+grep -q "start (v7: .*keeping RockstarService)" "$log" && ok "keep: logs v7, keeping RockstarService" || fail "keep: start line"
 alive 'RockstarService\.exe' && ok "keep: RockstarService still running" || fail "keep: RockstarService was killed"
 alive 'Launcher\\Launcher\.exe' && fail "keep: Launcher survived" || ok "keep: Launcher closed"
 alive 'SocialClubHelper\.exe' && fail "keep: Social Club survived" || ok "keep: Social Club closed"
@@ -47,12 +49,31 @@ alive '\\PlayGTAIV\.exe' && fail "keep: stub survived" || ok "keep: stub closed"
 alive '\\GTAIV\.exe' && ok "keep: game untouched" || fail "keep: game was killed"
 grep -q "ld.so" "$log" && fail "keep: ld.so noise in log" || ok "keep: no ld.so noise"
 grep -q "OK: game still running" "$log" && ok "keep: reports game still running" || fail "keep: no OK line"
-pkill -f fake-gta-test; sleep 1
+
+# Save backups, in the same session (the game is still running here).
+backups() { ls -1 "$W/backups" 2>/dev/null | wc -l; }
+newest() { ls -1 "$W/backups" | tail -1; }
+waitlog() { for _ in $(seq 1 25); do grep -q "$1" "$2" && return 0; sleep 1; done; return 1; }  # $1 pattern, $2 log
+grep -q "saves: backed up .*before launch" "$log" && [ "$(backups)" = 1 ] && ok "saves: backed up before launch" || fail "saves: before launch ($(backups))"
+[ "$(cat "$W/backups/$(newest)/ABCD1234/other.dat")" = cfg ] && ok "saves: whole profile copied" || fail "saves: profile incomplete"
+waitlog "RockstarService still running" "$log" && ok "service: logged as still running" || fail "service: not logged"
+echo noise >"$W/saves/ABCD1234/other.dat"; sleep 12
+[ "$(backups)" = 1 ] && ok "saves: no new backup without a changed save" || fail "saves: $(backups) backups without a change"
+echo two >"$W/saves/ABCD1234/SGTA400"
+waitlog "saves: backed up .*while playing" "$log" && [ "$(cat "$W/backups/$(newest)/ABCD1234/SGTA400")" = two ] \
+  && ok "saves: backed up while playing" || fail "saves: while playing"
+echo three >"$W/saves/ABCD1234/SGTA401"; pkill -f fake-gta-test
+waitlog "saves: backed up .*\(while playing\|after exit\)" "$log"; waitlog "game exited" "$log"; sleep 2
+[ "$(cat "$W/backups/$(newest)/ABCD1234/SGTA401" 2>/dev/null)" = three ] && ok "saves: last save kept after exit" || fail "saves: after exit"
+[ "$(cat "$W/backups/$(ls -1 "$W/backups" | head -1)/ABCD1234/SGTA400")" = one ] && ok "saves: older version still there" || fail "saves: old version lost"
+[ ! -e "$W/backups/.partial" ] && ok "saves: no partial copy left" || fail "saves: partial left"
+pgrep -f "gta-trim.sh true" >/dev/null && fail "wrapper still running after the game" || ok "wrapper ends with the game"
 
 run_case kill 1
 log="$W/kill.log"
 grep -q "closing RockstarService" "$log" && ok "kill-service file: logged" || fail "kill-service file: start line"
 alive 'RockstarService\.exe' && fail "kill-service file: RockstarService survived" || ok "kill-service file: RockstarService closed (v5 behavior)"
+waitlog "RockstarService not running" "$log" && ok "service: logged as not running" || fail "service: wrong state logged"
 pkill -f fake-gta-test; sleep 1
 
 # The game itself still gets Steam's LD_PRELOAD (only the wrapper's own tools drop it).
@@ -74,5 +95,21 @@ small="$W/small.log"; seq 1 100 >"$small"
 GTA_TRIM_LOG="$small" GTA_TRIM_OFF="$W/off" GTA_GAMEDIR="$W/game" GTA_FF_OVR="$W/none" GTA_CMDLINE_SRC="$W/none" \
   bash "$HERE/gta-trim.sh" true; sleep 1
 [ "$(head -1 "$small")" = 1 ] && ok "rotation: small log untouched" || fail "rotation: small log was cut"
+
+# Backup edge cases: "true" stands in for the game; the trim then just waits and is killed.
+once() { env "$@" GTA_TRIM_LOG="$W/once.log" GTA_GAMEDIR="$W/game" GTA_FF_OVR="$W/none" GTA_CMDLINE_SRC="$W/none" \
+  bash "$HERE/gta-trim.sh" echo launched; pkill -f "$HERE/gta-trim.sh"; }
+: >"$W/once.log"
+B="$W/prune"; mkdir -p "$B/20200101-000001" "$B/20200101-000002" "$B/20200101-000003" "$B/my-own-copy"
+once GTA_BACKUPS="$B" GTA_BACKUPS_KEEP=2 GTA_TRIM_OFF="$W/none" >/dev/null
+[ "$(ls -1 "$B" | grep -c '^20')" = 2 ] && [ ! -e "$B/20200101-000002" ] && [ -e "$B/20200101-000003" ] && [ -e "$B/my-own-copy" ] \
+  && ok "prune: newest kept, other folders untouched" || fail "prune: $(ls -1 "$B" | tr '\n' ' ')"
+: >"$W/notadir"
+out=$(once GTA_BACKUPS="$W/notadir/x" GTA_TRIM_OFF="$W/none")
+[ "$out" = launched ] && grep -q "WARNING backup failed" "$W/once.log" && ok "backup failure: logged, game still launches" || fail "backup failure: '$out'"
+mkdir -p "$W/empty"; once GTA_SAVES="$W/empty" GTA_BACKUPS="$W/b-empty" GTA_TRIM_OFF="$W/none" >/dev/null
+[ ! -e "$W/b-empty" ] && grep -q "WARNING no save files" "$W/once.log" && ok "no saves: warns, writes nothing" || fail "no saves case"
+: >"$W/off2"; once GTA_BACKUPS="$W/b-off" GTA_TRIM_OFF="$W/off2" >/dev/null
+[ ! -e "$W/b-off" ] && ok "gta-trim.off: no backup" || fail "gta-trim.off still backs up"
 
 echo; [ "$fails" -eq 0 ] && echo "all gta-trim tests passed" || { echo "$fails FAILED"; exit 1; }

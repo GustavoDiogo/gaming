@@ -1,5 +1,5 @@
 #!/bin/bash
-# Steam launch wrapper for GTA IV on DroiDeck (v6).
+# Steam launch wrapper for GTA IV on DroiDeck (v7).
 # Once the game is IN GAMEPLAY (city map archives open), close the Rockstar Launcher +
 # Social Club (~0.5 GB resident plus swap) so Android's memory killer stops closing DroiDeck.
 # v2 closed them a fixed 90 s after GTAIV.exe started; if the player was still on the
@@ -24,6 +24,10 @@
 # touch /sdcard/Download/gta-trim.kill-service. Also: LD_PRELOAD is dropped for the wrapper's
 # own commands (every pgrep logged an ld.so error), and the log is cut to its last 2000 lines
 # once it passes 512 KB.
+# v7 (2026-12-15): copy the saves to /sdcard/Download/gta-saves/<date-time>/ before the game starts
+# (so before the Launcher can sync), within a minute of every save, and after the game exits; only
+# when a save changed, newest 30 kept. Closing the Launcher may stop Rockstar's cloud upload.
+# RockstarService quits by itself ~31 s after the trim, so its state is now logged 60 s after it.
 # Disable (until the file is deleted): touch /sdcard/Download/gta-trim.off
 # Remove: clear GTA IV's launch options in Steam (backup of localconfig.vdf kept).
 # Steam's overlay preload is meant for the game, not for this script's own tools (every pgrep
@@ -46,6 +50,11 @@ GAMEDIR=${GTA_GAMEDIR:-"/root/.local/share/Steam/steamapps/common/Grand Theft Au
 FF_CFG=${GTA_FF_CFG:-"$GAMEDIR/plugins/GTAIV.EFLC.FusionFix.cfg"}
 FF_OVR=${GTA_FF_OVR:-/sdcard/Download/ff-overrides.txt}
 CMDLINE_SRC=${GTA_CMDLINE_SRC:-/sdcard/Download/gta-commandline.txt}
+OFF_FILE=${GTA_TRIM_OFF:-/sdcard/Download/gta-trim.off}
+SAVES=${GTA_SAVES:-"/root/.local/share/Steam/steamapps/compatdata/12210/pfx/drive_c/users/steamuser/Documents/Rockstar Games/GTA IV/Profiles"}
+BACKUPS=${GTA_BACKUPS:-/sdcard/Download/gta-saves}
+KEEP=${GTA_BACKUPS_KEEP:-30}
+SAVE_EVERY=${GTA_SAVE_EVERY:-60}     # seconds between checks for a changed save
 
 # Rewrite the FusionFix cfg with the overrides; prints one line per changed key.
 # Invalid override lines are reported and skipped; the cfg is only replaced when it changes.
@@ -109,6 +118,30 @@ apply_cmdline() {
   mv "$dst.v5tmp" "$dst" && echo "cmdline: commandline.txt = $(tr '\n' ' ' <"$dst")"
 }
 
+# Checksums of the save slots (SGTA*) under $1; other profile files change without a save.
+saves_sum() { (cd "$1" 2>/dev/null && find . -type f -name 'SGTA*' -exec sha256sum {} + | sort -k2); }
+list_backups() { ls -1 "$BACKUPS" 2>/dev/null | grep -E '^[0-9]{8}-[0-9]{6}$' | sort; }
+
+# Copy the profile folder when a save differs from the newest backup. $1 = when, for the log.
+# The copy is checked before it counts, so a save caught half-written is retried, not kept.
+backup_saves() {
+  local sum last tmp="$BACKUPS/.partial" name old
+  sum=$(saves_sum "$SAVES")
+  [ -n "$sum" ] || { echo "$(date '+%T') saves: WARNING no save files in $SAVES ($1)"; return 1; }
+  last=$(list_backups | tail -1)
+  [ -n "$last" ] && [ "$sum" = "$(saves_sum "$BACKUPS/$last")" ] && return 0
+  rm -rf "$tmp"
+  mkdir -p "$BACKUPS" && cp -r --preserve=timestamps "$SAVES" "$tmp"
+  if [ "$sum" != "$(saves_sum "$tmp")" ]; then
+    rm -rf "$tmp"; echo "$(date '+%T') saves: WARNING backup failed ($1)"; return 1
+  fi
+  name=$(date +%Y%m%d-%H%M%S)
+  while [ -e "$BACKUPS/$name" ]; do sleep 1; name=$(date +%Y%m%d-%H%M%S); done
+  mv "$tmp" "$BACKUPS/$name" || { echo "$(date '+%T') saves: WARNING backup failed ($1)"; return 1; }
+  echo "$(date '+%T') saves: backed up to $name ($1)"
+  list_backups | head -n "-$KEEP" | while read -r old; do rm -rf "${BACKUPS:?}/$old"; done
+}
+
 # Number of city map archives GTAIV.exe has open (file descriptors + memory maps).
 world_open() {
   local p n=0
@@ -123,33 +156,31 @@ if [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 524288 ]; then
 fi
 
 {
-  echo "=== $(date '+%F %T') v6 settings"
+  echo "=== $(date '+%F %T') v7 settings"
+  [ -e "$OFF_FILE" ] || backup_saves "before launch"
   apply_ff_overrides
   apply_cmdline
 } >>"$LOG" 2>&1
 
-(
-  exec >>"$LOG" 2>&1
-  case "$ROCKSTAR" in *RockstarService*) svc="closing RockstarService" ;; *) svc="keeping RockstarService" ;; esac
-  echo "=== $(date '+%F %T') start (v6: wait for gameplay, settle ${SETTLE}s, poll 5s, $svc)"
-  if [ -e "${GTA_TRIM_OFF:-/sdcard/Download/gta-trim.off}" ]; then echo "disabled (gta-trim.off present)"; exit 0; fi
+# Wait for gameplay, then close the stub and Rockstar. Returns 1 when the game never ran.
+trim() {
+  local p t=0 n=0
   for _ in $(seq 1 120); do pgrep -f "$GAME" >/dev/null && break; sleep 5; done
-  pgrep -f "$GAME" >/dev/null || { echo "GTAIV.exe never started"; exit 0; }
   p=$(pgrep -f "$GAME" | head -1)
-  if ! ls "/proc/$p/fd" >/dev/null 2>&1; then echo "$(date '+%T') cannot read /proc/$p/fd: doing nothing (safe)"; exit 0; fi
+  [ -n "$p" ] || { echo "GTAIV.exe never started"; return 1; }
+  if ! ls "/proc/$p/fd" >/dev/null 2>&1; then echo "$(date '+%T') cannot read /proc/$p/fd: not trimming (safe)"; return 0; fi
   echo "$(date '+%T') GTAIV.exe up (pid $p), waiting for gameplay"
-  t=0; n=0
   while [ "$t" -lt "$MAXWAIT" ]; do
     n=$(world_open)
-    [ "$n" = -1 ] && { echo "$(date '+%T') game exited before gameplay, nothing done"; exit 0; }
+    [ "$n" = -1 ] && { echo "$(date '+%T') game exited before gameplay, nothing done"; return 0; }
     [ $((t % 60)) -eq 0 ] && echo "$(date '+%T') t=${t}s world archives open: $n"
     [ "$n" -gt 0 ] && break
     sleep 5; t=$((t + 5))
   done
-  [ "$n" -gt 0 ] || { echo "$(date '+%T') no gameplay within ${MAXWAIT}s, nothing done"; exit 0; }
+  [ "$n" -gt 0 ] || { echo "$(date '+%T') no gameplay within ${MAXWAIT}s, nothing done"; return 0; }
   echo "$(date '+%T') gameplay detected ($n archives), settling ${SETTLE}s"
   sleep "$SETTLE"
-  pgrep -f "$GAME" >/dev/null || { echo "$(date '+%T') game already exited, nothing done"; exit 0; }
+  pgrep -f "$GAME" >/dev/null || { echo "$(date '+%T') game already exited, nothing done"; return 0; }
   echo "$(date '+%T') closing stub:"; pgrep -af "$STUB" | cut -c1-120
   pkill -KILL -f "$STUB"; sleep 1
   echo "$(date '+%T') closing Rockstar:"; pgrep -af "$ROCKSTAR" | cut -c1-120
@@ -158,7 +189,33 @@ fi
   if pgrep -f "$GAME" >/dev/null; then echo "$(date '+%T') OK: game still running"
   else echo "$(date '+%T') WARNING: game exited after Rockstar processes were closed"; fi
   pgrep -af "$ROCKSTAR" >/dev/null && echo "note: Social Club respawned by the game (expected)"
-  pgrep -f 'RockstarService\.exe' >/dev/null && echo "note: RockstarService running"
+  TRIMMED=1
+}
+
+# Until the game exits: back up changed saves, and log RockstarService once, ~60 s after the trim.
+watch_game() {
+  local p t=0
+  p=$(pgrep -f "$GAME" | head -1)
+  while [ -n "$p" ] && [ -d "/proc/$p" ]; do
+    sleep 5; t=$((t + 5))
+    if [ -n "$TRIMMED" ] && [ "$t" -ge "${GTA_SERVICE_CHECK:-35}" ]; then
+      TRIMMED=
+      if pgrep -f 'RockstarService\.exe' >/dev/null; then echo "$(date '+%T') note: RockstarService still running"
+      else echo "$(date '+%T') note: RockstarService not running"; fi
+    fi
+    [ $((t % SAVE_EVERY)) -eq 0 ] && backup_saves "while playing"
+  done
+  echo "$(date '+%T') game exited"
+  backup_saves "after exit"
+}
+
+(
+  exec >>"$LOG" 2>&1 </dev/null
+  case "$ROCKSTAR" in *RockstarService*) svc="closing RockstarService" ;; *) svc="keeping RockstarService" ;; esac
+  echo "=== $(date '+%F %T') start (v7: wait for gameplay, settle ${SETTLE}s, poll 5s, $svc)"
+  if [ -e "$OFF_FILE" ]; then echo "disabled (gta-trim.off present)"; exit 0; fi
+  TRIMMED=
+  trim && watch_game
 ) &
 [ -n "${GAME_LD_PRELOAD+x}" ] && export LD_PRELOAD="$GAME_LD_PRELOAD"
 exec "$@"

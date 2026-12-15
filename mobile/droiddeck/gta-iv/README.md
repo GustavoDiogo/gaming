@@ -1,12 +1,13 @@
 # gta-trim
 
 Steam launch wrapper for GTA IV inside DroiDeck. It closes the Rockstar Launcher and Social Club
-once the city has loaded, so Android's memory killer stops closing DroiDeck. Full background,
+once the city has loaded, so Android's memory killer stops closing DroiDeck, and backs up the
+saves to `/sdcard/Download/gta-saves`. Full background,
 version history and known issues: `docs/mobile/gta-iv.md`.
 
 | File | Runs | Purpose |
 | --- | --- | --- |
-| `gta-trim.sh` | in the proot, at every launch | the wrapper (v6); installed at `/root/gta-trim.sh` |
+| `gta-trim.sh` | in the proot, at every launch | the wrapper (v7); installed at `/root/gta-trim.sh` |
 | `gta-trim-setup.sh` | in the proot, once, Steam closed | installs the wrapper and sets GTA IV's launch options |
 | `gta-trim-vdf.py` | called by the setup script | edits `localconfig.vdf` (backup made first) |
 | `test/gta-trim.test.sh` | Ubuntu container | runs the wrapper against fake game/Rockstar processes |
