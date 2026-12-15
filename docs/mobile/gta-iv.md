@@ -6,9 +6,10 @@ Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
 ## Status (2026-12-15)
 
 - Runs at ~45-60 fps on DeX, GPU-bound under the thermal cap (see `thermals-and-power.md`).
-- gta-trim **v5** installed as the Steam launch wrapper. **v6** (keeps RockstarService alive) is
-  pushed to `/sdcard/Download/gta-trim.sh` but NOT yet installed to `/root` (needs Konsole, see
-  below); v5 kept on the phone as `/sdcard/Download/gta-trim-v5.sh`.
+- gta-trim **v6** (keeps RockstarService alive) installed 2026-12-15 01:51 via Konsole; `/root`
+  sha256 matches the repo, and a dry run in the proot logged `start (v6: ... keeping
+  RockstarService)` and cut the log to 2000 lines. Not yet run in a game session. v5 kept on the
+  phone as `/sdcard/Download/gta-trim-v5.sh` (to go back: install that file to `/root/gta-trim.sh`).
 - Thermal HUD **1.2** installed 2026-12-15: temperatures plus the overlay closer, now with the
   gamepad-proof tap point and the give-up notification. Not yet seen on a real overlay (DeX was
   unplugged before the self-test could run).
@@ -91,7 +92,7 @@ History (what failed, so nobody retries it):
 | v3 (12-03) | wait for gameplay (map archives open), settle 60 s | lmkd killed DroiDeck 30-35 s into the settle, twice |
 | v4 (12-04) | settle 5 s, poll 5 s, settle file | Works |
 | v5 (12-08) | + FusionFix override file, commandline file | Works. Overrides tested and reverted (see below) |
-| v6 (12-15) | keep RockstarService, quiet log, log cap | Tested in an Ubuntu container with fake processes (`test/gta-trim.test.sh`); UNTESTED in game |
+| v6 (12-15) | keep RockstarService, quiet log, log cap | Installed. Tested in an Ubuntu container with fake processes (`test/gta-trim.test.sh`) and a proot dry run; UNTESTED in game |
 
 Other dead ends:
 
