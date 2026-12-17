@@ -7,7 +7,9 @@ Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
 
 - Runs at ~45-60 fps on DeX, GPU-bound under the thermal cap (see `thermals-and-power.md`).
 - gta-trim **v8** (keep the Launcher) installed 2026-12-17 19:00 via Konsole; `/root` sha256
-  matches the repo. Tested in a container, UNTESTED in a game session. v7 kept on the phone as
+  matches the repo. **FAILED** in its first session (see the history table), so
+  `/sdcard/Download/gta-trim.kill-launcher` was created 2026-12-17 19:06: the installed v8 now
+  behaves like v7 (closes stub + Launcher). Undo: delete that file. v7 kept on the phone as
   `/sdcard/Download/gta-trim-v7.sh` (to go back: install that file to `/root/gta-trim.sh`, or
   `touch /sdcard/Download/gta-trim.kill-launcher` for the same kills without Konsole).
 - Thermal HUD **1.3** installed 2026-12-17: switches the overlay closer on only during DroiDeck
@@ -105,7 +107,7 @@ History (what failed, so nobody retries it):
 | v5 (12-08) | + FusionFix override file, commandline file | Works. Overrides tested and reverted (see below) |
 | v6 (12-15) | keep RockstarService, quiet log, log cap | Installed. Tested in an Ubuntu container with fake processes (`test/gta-trim.test.sh`) and a proot dry run; One 26 min game session without the overlay, but RockstarService quits by itself ~31 s after the trim (seen twice), so v6 does not really keep it alive |
 | v7 (12-15) | + save backups; RockstarService state logged 60 s after the trim (v6 logged it too early) | Installed, first backup VERIFIED; in-game backups UNTESTED. Overlay came back 2026-12-17 (Reload useless) |
-| v8 (12-17) | keep stub + Launcher, close only Social Club + error handler; log free swap/memory and Launcher state | Installed 2026-12-17 19:00 (sha matches); container tests pass; UNTESTED in a game session |
+| v8 (12-17) | keep stub + Launcher, close only Social Club + error handler; log free swap/memory and Launcher state | FAILED 2026-12-17 19:04: the Launcher's built-in browser IS Social Club (CEF), so with the Launcher alive, closing Social Club gave a modal "The CEF browser for the Rockstar Games Launcher crashed and could not restart" dialog over the game. Game kept running behind it, no Social Club respawned, swap free 7.6 -> 9.8 GB. Closing Social Club without closing the Launcher is DEAD. `gta-trim.kill-launcher` now set (= v7) |
 
 Other dead ends:
 
@@ -176,9 +178,11 @@ RockstarService that gta-trim killed. Animated Chromium, so it also costs fps.
      undo: `pm revoke` it, then the closer stays as set by hand). Switching on mid-session
      VERIFIED 2026-12-17 (`overlay closer turned on` in logcat tag ThermalHud); off at session end
      UNTESTED.
-  2. gta-trim v8 keeps the Launcher (see "gta-trim"), installed 2026-12-17. UNTESTED in a game
-     session: check `gta-trim.log` for "note: Launcher still running", the swap numbers, and
-     whether the overlay appears in the first ~10 min after the trim.
+  2. gta-trim v8 keeps the Launcher (see "gta-trim"), installed 2026-12-17. FAILED: the Launcher
+     shows a "CEF browser crashed" dialog once its Social Club is closed. Switched back to v7
+     behavior with `gta-trim.kill-launcher`.
+  - Closer side note: when the overlay window goes away because the session ends, the closer
+    counts it as "overlay closed" (seen 18:59), so the app's closed counter can overcount.
 
 ## Performance notes
 
