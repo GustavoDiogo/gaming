@@ -15,9 +15,11 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
 - **Steam's own Morrowind entry starts OpenMW** (set 2026-12-17 20:20 at the user's request): app
   22320 launch options `/root/openmw/openmw-launch.sh %command%` in `localconfig.vdf` (backup
   `localconfig.vdf.bak-openmw-<time>`, old options were empty). Steam passes the Proton command as
-  arguments; the wrapper ignores them, so Proton never runs. Pressing Play in Gaming Mode:
-  **UNTESTED** (switching back from desktop mode needs the user: mouse clicks over adb did not
-  reach KDE's desktop icon).
+  arguments; the wrapper ignores them, so Proton never runs. VERIFIED 2026-12-17 20:33: user
+  pressed Play in Gaming Mode on DeX, OpenMW started (Zink/Turnip), new-game intro at ~60 fps
+  (600 frames / 10 s), controller seen as `Steam Virtual Gamepad` (Steam Input). Six harmless
+  `ld.so ... gameoverlayrenderer.so ... cannot be preloaded` lines at the top of the launch log
+  (Steam's x86 overlay libraries; OpenMW is arm64).
 - A non-Steam shortcut "OpenMW (Morrowind)" also exists (`shortcuts.vdf`, backup
   `shortcuts.vdf.bak-openmw-*` when one existed). Same wrapper.
 - Mods: Project Atlas (vanilla textures + GH patch) active. Patch for Purists, Morrowind
