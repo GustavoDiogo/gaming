@@ -1,5 +1,8 @@
 #!/bin/bash
-# Steam shortcut target for OpenMW inside DroiDeck. Installed at /root/openmw/openmw-launch.sh.
+# Starts OpenMW inside DroiDeck. Installed at /root/openmw/openmw-launch.sh. Two ways in:
+# - Steam's own Morrowind (app 22320): launch options "/root/openmw/openmw-launch.sh %command%".
+#   Steam passes the Proton command line as arguments; they are ignored, Proton never runs.
+# - the non-Steam shortcut "OpenMW (Morrowind)" (no arguments).
 #
 # 1. syncs mods from /sdcard/Download/morrowind-mods into openmw.cfg (openmw-mods.py sync)
 # 2. runs OpenMW (OpenGL through Zink on DroiDeck's Turnip Vulkan driver)
@@ -10,7 +13,7 @@
 here=$(cd "$(dirname "$0")" && pwd)
 out=/sdcard/Download
 exec >"$out/openmw-launch.log" 2>&1
-echo "openmw-launch $(date '+%F %T') args: $*"
+echo "openmw-launch $(date '+%F %T') (ignored args: $*)"
 
 # DroiDeck's desktop session exports these; Steam's gaming-mode session may not.
 export MESA_LOADER_DRIVER_OVERRIDE="${MESA_LOADER_DRIVER_OVERRIDE:-zink}"
@@ -25,7 +28,7 @@ else
 fi
 
 bin=/usr/games/openmw
-"$bin" "$@"
+"$bin"
 rc=$?
 echo "openmw exited rc=$rc $(date '+%F %T')"
 

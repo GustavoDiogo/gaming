@@ -16,7 +16,7 @@ if pgrep -f 'steamwebhelper|ubuntu12_32/steam' >/dev/null; then
 fi
 
 mkdir -p "$dst/debs"
-install -m 755 "$src/openmw-launch.sh" "$src/openmw-mods.py" "$dst/"
+install -m 755 "$src/openmw-launch.sh" "$src/openmw-mods.py" "$src/steam-launch-options.py" "$dst/"
 install -m 644 "$src/modlist.txt" "$dst/"
 echo "scripts installed in $dst"
 
@@ -45,4 +45,10 @@ fi
 python3 "$dst/openmw-mods.py" settings
 python3 "$dst/openmw-mods.py" sync
 python3 "$dst/openmw-mods.py" shortcut "$dst/openmw-launch.sh"
+# Steam's own Morrowind entry starts OpenMW too (Play button, playtime).
+for f in /root/.local/share/Steam/userdata/*/config/localconfig.vdf; do
+  [ -e "$f" ] || continue
+  cp -p "$f" "$f.bak-openmw-$(date +%Y%m%d%H%M%S)"
+  echo "== $f"; python3 "$dst/steam-launch-options.py" "$f" 22320 "$dst/openmw-launch.sh"
+done
 echo "DONE"

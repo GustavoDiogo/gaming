@@ -8,6 +8,6 @@ n=0
 for f in /root/.local/share/Steam/userdata/*/config/localconfig.vdf; do
   [ -e "$f" ] || continue
   cp -p "$f" "$f.bak-gtatrim-$(date +%Y%m%d%H%M%S)"
-  echo "== $f"; python3 /sdcard/Download/gta-trim-vdf.py "$f" && n=$((n+1))
+  echo "== $f"; python3 /sdcard/Download/steam-launch-options.py "$f" 12210 /root/gta-trim.sh && n=$((n+1))
 done
 echo "DONE: $n config(s) updated"

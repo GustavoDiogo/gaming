@@ -12,8 +12,14 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   (DroiDeck `[pacing]` 582 frames / 10 s). Renderer: `zink Vulkan 1.4 (Turnip Adreno 830)`, OpenGL
   4.6 compatibility. OpenMW logged `Detected game controller: Xbox 360 Controller` (DroiDeck's
   virtual pad; no physical controller was connected). Exit from the main menu was clean.
-- Steam shortcut "OpenMW (Morrowind)" added (`shortcuts.vdf`, backup
-  `shortcuts.vdf.bak-openmw-*` when one existed). **UNTESTED** from Gaming Mode.
+- **Steam's own Morrowind entry starts OpenMW** (set 2026-12-17 20:20 at the user's request): app
+  22320 launch options `/root/openmw/openmw-launch.sh %command%` in `localconfig.vdf` (backup
+  `localconfig.vdf.bak-openmw-<time>`, old options were empty). Steam passes the Proton command as
+  arguments; the wrapper ignores them, so Proton never runs. Pressing Play in Gaming Mode:
+  **UNTESTED** (switching back from desktop mode needs the user: mouse clicks over adb did not
+  reach KDE's desktop icon).
+- A non-Steam shortcut "OpenMW (Morrowind)" also exists (`shortcuts.vdf`, backup
+  `shortcuts.vdf.bak-openmw-*` when one existed). Same wrapper.
 - Mods: Project Atlas (vanilla textures + GH patch) active. Patch for Purists, Morrowind
   Optimization Patch and Graphic Herbalism are in the default `modlist.txt` and load once their
   archives are in `/sdcard/Download/morrowind-mods`. Gameplay with mods, fps in the open world and
@@ -47,7 +53,7 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
 - `openmw-setup.sh` (once, Konsole, Steam closed): installs the `.deb`s, copies the scripts to
   `/root/openmw/`, imports `Morrowind.ini` into `~/.config/openmw/openmw.cfg` (fallback values),
   sets settings, syncs mods, adds the Steam shortcut. Log `/sdcard/Download/openmw-setup.log`.
-- `openmw-launch.sh` (shortcut target): mod sync, then `/usr/games/openmw`, then copies saves to
+- `openmw-launch.sh` (Morrowind's launch options and the shortcut): mod sync, then `/usr/games/openmw`, then copies saves to
   `/sdcard/Download/openmw-saves/` and the engine log to `/sdcard/Download/openmw.log`. Its own
   log: `/sdcard/Download/openmw-launch.log`. Sets `MESA_LOADER_DRIVER_OVERRIDE`/`GALLIUM_DRIVER=zink`
   only if the session didn't (desktop mode already does).
@@ -65,6 +71,8 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
 - Remove OpenMW: in Konsole `apt-get remove openmw openmw-data openmw-launcher && apt-get autoremove`,
   `rm -rf /root/openmw /root/games/morrowind-mods ~/.config/openmw` (saves:
   `~/.local/share/openmw`).
+- Morrowind back to Morrowind.exe: clear its launch options in Steam (Properties > General), or
+  restore `localconfig.vdf.bak-openmw-*` with Steam closed.
 - Steam shortcut: delete it in Steam, or restore `userdata/<steam-user-id>/config/shortcuts.vdf.bak-openmw-*`
   with Steam closed (no backup exists if the file was created new: then delete the file).
 

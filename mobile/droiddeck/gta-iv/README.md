@@ -9,7 +9,7 @@ version history and known issues: `docs/mobile/gta-iv.md`.
 | --- | --- | --- |
 | `gta-trim.sh` | in the proot, at every launch | the wrapper (v8); installed at `/root/gta-trim.sh` |
 | `gta-trim-setup.sh` | in the proot, once, Steam closed | installs the wrapper and sets GTA IV's launch options |
-| `gta-trim-vdf.py` | called by the setup script | edits `localconfig.vdf` (backup made first) |
+| `../steam-launch-options.py` | called by the setup script | edits `localconfig.vdf` (backup made first); shared with Morrowind |
 | `test/gta-trim.test.sh` | Ubuntu container | runs the wrapper against fake game/Rockstar processes |
 
 Test: `docker run --rm -v "$PWD/mobile/droiddeck/gta-iv:/t:ro" ubuntu:24.04 bash /t/test/gta-trim.test.sh`

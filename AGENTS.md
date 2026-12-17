@@ -63,6 +63,7 @@ Setup, tools and hard-won context for playing games, mobile first:
   needs the same key). Note: `build.sh test` wipes `build/`, so rebuild before installing.
 - gta-trim tests (Linux /proc + procps, so in an Ubuntu container like DroiDeck's proot):
   `docker run --rm -v "$PWD/mobile/droiddeck/gta-iv:/t:ro" ubuntu:24.04 bash /t/test/gta-trim.test.sh`
+- Steam launch-options editor tests: `python3 -I -B -m unittest discover -s mobile/droiddeck/test -v`
 - openmw-mods tests: `python3 -I -B -m unittest discover -s mobile/droiddeck/morrowind/test -v`
 - OpenMW `.deb` build (Docker, arm64): `mobile/droiddeck/morrowind/build-openmw.sh` (`JOBS<=4` on 8 GB)
 - Phone shell: `tools/adb-phone shell ...` (see `docs/mobile/phone.md` for pairing and blockers).

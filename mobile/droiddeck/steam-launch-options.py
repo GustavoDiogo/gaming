@@ -1,7 +1,15 @@
-"""Set Steam launch options for GTA IV (app 12210) in a localconfig.vdf."""
+"""Put a wrapper in front of a game's Steam launch options, in one localconfig.vdf.
+
+  python3 steam-launch-options.py <localconfig.vdf> <appid> <wrapper>
+  e.g. 12210 /root/gta-trim.sh (GTA IV), 22320 /root/openmw/openmw-launch.sh (Morrowind -> OpenMW)
+
+Result: "<wrapper> %command% <old options>". Edit only with Steam closed; the callers back the
+file up first. Idempotent: does nothing if the wrapper is already there.
+"""
 import re, sys
-APP, WRAP = "12210", "/root/gta-trim.sh"
-path = sys.argv[1]
+if len(sys.argv) != 4:
+    sys.exit(__doc__)
+path, APP, WRAP = sys.argv[1:4]
 s = open(path, encoding="utf-8").read()
 TOK = re.compile(r'"((?:[^"\\]|\\.)*)"')
 

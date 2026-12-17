@@ -8,8 +8,8 @@ status: `docs/mobile/morrowind.md`.
 | File | Runs | Purpose |
 | --- | --- | --- |
 | `build-openmw.sh` | Mac (Docker, arm64) | rebuilds Ubuntu 26.10's OpenMW 0.51 source package for 26.04 -> `.deb`s |
-| `openmw-setup.sh` | proot, once, Steam closed | installs the `.deb`s and scripts, imports Morrowind.ini, sets controller settings, adds the Steam shortcut |
-| `openmw-launch.sh` | proot, every launch (Steam shortcut) | syncs mods, starts OpenMW, copies saves + log to `/sdcard/Download` |
+| `openmw-setup.sh` | proot, once, Steam closed | installs the `.deb`s and scripts, imports Morrowind.ini, sets controller settings, points Steam's Morrowind (22320) at OpenMW, adds a non-Steam shortcut |
+| `openmw-launch.sh` | proot, every launch (Morrowind's Play button) | syncs mods, starts OpenMW, copies saves + log to `/sdcard/Download` |
 | `openmw-mods.py` | called by the scripts above | mod sync (`sync`), `settings`, Steam `shortcut` |
 | `modlist.txt` | default mod list | copied to `/sdcard/Download/morrowind-mods/modlist.txt` on first sync |
 | `test/test_openmw_mods.py` | Mac | unit tests |
@@ -21,7 +21,7 @@ Test: `python3 -I -B -m unittest discover -s mobile/droiddeck/morrowind/test -v`
 ```bash
 mobile/droiddeck/morrowind/build-openmw.sh          # ~20 min, writes ./out/*.deb (git-ignored)
 tools/adb-phone shell mkdir -p /sdcard/Download/openmw-setup/debs
-tools/adb-phone push mobile/droiddeck/morrowind/{openmw-setup.sh,openmw-launch.sh,openmw-mods.py,modlist.txt} /sdcard/Download/openmw-setup/
+tools/adb-phone push mobile/droiddeck/morrowind/{openmw-setup.sh,openmw-launch.sh,openmw-mods.py,modlist.txt} mobile/droiddeck/steam-launch-options.py /sdcard/Download/openmw-setup/
 tools/adb-phone push mobile/droiddeck/morrowind/out/*.deb /sdcard/Download/openmw-setup/debs/
 # then in DroiDeck desktop Konsole (Steam closed):
 bash /sdcard/Download/openmw-setup/openmw-setup.sh
@@ -33,7 +33,7 @@ bash /sdcard/Download/openmw-setup/openmw-setup.sh
    `/sdcard/Download/morrowind-mods/` (phone's Download folder, `morrowind-mods`).
 2. Optional: add a line for it in `/sdcard/Download/morrowind-mods/modlist.txt` to set its load
    order, option folders and plugins. Without a line it loads last with auto-detected folders.
-3. Start "OpenMW (Morrowind)" from Steam. The launch extracts new archives and rewrites
+3. Press Play on Morrowind in Steam. The launch extracts new archives and rewrites
    `openmw.cfg`. Result: `/sdcard/Download/openmw-launch.log`.
 
 Remove a mod: delete its archive (its extracted folder is removed at the next launch) or comment

@@ -96,7 +96,7 @@ Phone-side files (`/sdcard/Download`):
 Install or update (Konsole in DroiDeck desktop, Steam may stay closed):
 `install -m 755 /sdcard/Download/gta-trim.sh /root/gta-trim.sh`. First-time setup (sets the
 launch option, backs up `localconfig.vdf` as `*.bak-gtatrim-<time>`): push
-`gta-trim.sh`, `gta-trim-setup.sh`, `gta-trim-vdf.py` to `/sdcard/Download` and run
+`gta-trim.sh`, `gta-trim-setup.sh` and `mobile/droiddeck/steam-launch-options.py` to `/sdcard/Download` and run
 `bash /sdcard/Download/gta-trim-setup.sh` with Steam closed. Undo: restore that backup with Steam
 closed, or clear the launch options in Steam.
 
