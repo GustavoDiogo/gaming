@@ -16,7 +16,7 @@ Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
 - **Being watched:** Rockstar's "Unexpected Error" overlay appears ~4-5 min after gta-trim closes
   the Launcher. On 2026-12-09 one Reload click closed it. On 2026-12-15 Reload no longer did:
   ~30 closer taps plus 3 clean manual clicks, overlay stayed, game kept rendering at 60 fps behind
-  it. The first v6 session (2026-12-15
+  it (and again 2026-12-17 under v7, see below). The first v6 session (2026-12-15
   19:13-19:39) had no overlay. See "Unexpected Error overlay" below.
 
 ## Setup: FusionFix
@@ -147,6 +147,18 @@ RockstarService that gta-trim killed. Animated Chromium, so it also costs fps.
   2. Thermal HUD 1.2: samples and taps the pill's right end (326,843), which the stick leaves
      uncovered (fixture `overlay-gamepad-dex-1920x1080.png`); after 4 taps that leave it up, posts
      one "GTA overlay won't close" notification and backs off to one tap per 2 min until it goes.
+- **2026-12-17:** overlay back during a v7 session (trim 18:41:57, RockstarService gone again 60 s
+  later), while the closer was **off**: a banking app that refuses to run while any accessibility
+  service is enabled opened its "accessibility blocked" screen at 16:34 and the closer was turned
+  off in Accessibility settings at 16:35 (settings history: `enabled_accessibility_services` ->
+  null). The 12-12 off/on toggle was probably the same thing. Re-enabled 18:47 over adb
+  (`settings put secure enabled_accessibility_services local.thermalhud/local.thermalhud.OverlayCloser`
+  + `accessibility_enabled 1`; undo: `settings delete secure enabled_accessibility_services`).
+  The closer then found the overlay at once and tapped Reload 4 times with no effect, then
+  gave up as designed (HUD 1.2 give-up path VERIFIED). So with the Launcher gone, Reload
+  stays broken: the closer cannot fix this case, and v6/v7 sparing RockstarService does not
+  prevent the overlay. Check `settings get secure enabled_accessibility_services` before
+  debugging the closer.
 
 ## Performance notes
 
