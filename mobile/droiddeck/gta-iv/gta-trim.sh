@@ -1,5 +1,5 @@
 #!/bin/bash
-# Steam launch wrapper for GTA IV on DroiDeck (v7).
+# Steam launch wrapper for GTA IV on DroiDeck (v8).
 # Once the game is IN GAMEPLAY (city map archives open), close the Rockstar Launcher +
 # Social Club (~0.5 GB resident plus swap) so Android's memory killer stops closing DroiDeck.
 # v2 closed them a fixed 90 s after GTAIV.exe started; if the player was still on the
@@ -28,6 +28,12 @@
 # (so before the Launcher can sync), within a minute of every save, and after the game exits; only
 # when a save changed, newest 30 kept. Closing the Launcher may stop Rockstar's cloud upload.
 # RockstarService quits by itself ~31 s after the trim, so its state is now logged 60 s after it.
+# v8 (2026-12-17): keep the Launcher (and the PlayGTAIV stub, its parent) running; close only the
+# Social Club helpers and the error handler. Under v7 the "Unexpected Error" overlay came back
+# (2026-12-17, ~5 min after the trim, Reload useless): the game's Social Club needs the Launcher.
+# Costs ~0.7 GB more than v7; free swap and memory are logged at the trim and 60 s later to see
+# whether that is affordable. Back to v7 (also close stub + Launcher):
+# touch /sdcard/Download/gta-trim.kill-launcher
 # Disable (until the file is deleted): touch /sdcard/Download/gta-trim.off
 # Remove: clear GTA IV's launch options in Steam (backup of localconfig.vdf kept).
 # Steam's overlay preload is meant for the game, not for this script's own tools (every pgrep
@@ -42,7 +48,10 @@ fi
 MAXWAIT=${GTA_TRIM_MAXWAIT:-2700}    # give up if never in gameplay within 45 min
 GAME='\\GTAIV\.exe'      # backslash before the name: excludes PlayGTAIV.exe and this script
 STUB='\\PlayGTAIV\.exe'  # Windows path only; steam.exe's args use forward slashes
-ROCKSTAR='SocialClubHelper\.exe|Launcher\\Launcher\.exe|RockstarErrorHandler\.exe'
+ROCKSTAR='SocialClubHelper\.exe|RockstarErrorHandler\.exe'
+KILL_LAUNCHER_FILE=${GTA_TRIM_KILL_LAUNCHER:-/sdcard/Download/gta-trim.kill-launcher}
+KILL_LAUNCHER=
+[ -e "$KILL_LAUNCHER_FILE" ] && { KILL_LAUNCHER=1; ROCKSTAR="$ROCKSTAR"'|Launcher\\Launcher\.exe'; }
 KILL_SERVICE_FILE=${GTA_TRIM_KILL_SERVICE:-/sdcard/Download/gta-trim.kill-service}
 [ -e "$KILL_SERVICE_FILE" ] && ROCKSTAR="$ROCKSTAR|RockstarService\.exe"
 WORLD='pc/data/maps/.+\.img'         # city map archives: only open once a game is loaded
@@ -142,6 +151,9 @@ backup_saves() {
   list_backups | head -n "-$KEEP" | while read -r old; do rm -rf "${BACKUPS:?}/$old"; done
 }
 
+# Free swap and available memory in GB, for the log (Android kills DroiDeck near ~5 GB free swap).
+mem_free() { awk '/^SwapFree:/ {s=$2} /^MemAvailable:/ {m=$2} END {printf "swap free %.1f GB, mem available %.1f GB", s/1048576, m/1048576}' /proc/meminfo 2>/dev/null; }
+
 # Number of city map archives GTAIV.exe has open (file descriptors + memory maps).
 world_open() {
   local p n=0
@@ -156,7 +168,7 @@ if [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 524288 ]; then
 fi
 
 {
-  echo "=== $(date '+%F %T') v7 settings"
+  echo "=== $(date '+%F %T') v8 settings"
   [ -e "$OFF_FILE" ] || backup_saves "before launch"
   apply_ff_overrides
   apply_cmdline
@@ -178,17 +190,20 @@ trim() {
     sleep 5; t=$((t + 5))
   done
   [ "$n" -gt 0 ] || { echo "$(date '+%T') no gameplay within ${MAXWAIT}s, nothing done"; return 0; }
-  echo "$(date '+%T') gameplay detected ($n archives), settling ${SETTLE}s"
+  echo "$(date '+%T') gameplay detected ($n archives), settling ${SETTLE}s; $(mem_free)"
   sleep "$SETTLE"
   pgrep -f "$GAME" >/dev/null || { echo "$(date '+%T') game already exited, nothing done"; return 0; }
-  echo "$(date '+%T') closing stub:"; pgrep -af "$STUB" | cut -c1-120
-  pkill -KILL -f "$STUB"; sleep 1
+  if [ -n "$KILL_LAUNCHER" ]; then
+    echo "$(date '+%T') closing stub:"; pgrep -af "$STUB" | cut -c1-120
+    pkill -KILL -f "$STUB"; sleep 1
+  fi
   echo "$(date '+%T') closing Rockstar:"; pgrep -af "$ROCKSTAR" | cut -c1-120
   pkill -TERM -f "$ROCKSTAR"; sleep 5; pkill -KILL -f "$ROCKSTAR"
   sleep 20
   if pgrep -f "$GAME" >/dev/null; then echo "$(date '+%T') OK: game still running"
   else echo "$(date '+%T') WARNING: game exited after Rockstar processes were closed"; fi
-  pgrep -af "$ROCKSTAR" >/dev/null && echo "note: Social Club respawned by the game (expected)"
+  pgrep -af "$ROCKSTAR" >/dev/null && echo "note: Social Club respawned (expected)"
+  echo "$(date '+%T') after trim: $(mem_free)"
   TRIMMED=1
 }
 
@@ -202,6 +217,9 @@ watch_game() {
       TRIMMED=
       if pgrep -f 'RockstarService\.exe' >/dev/null; then echo "$(date '+%T') note: RockstarService still running"
       else echo "$(date '+%T') note: RockstarService not running"; fi
+      if pgrep -f 'Launcher\\Launcher\.exe' >/dev/null; then echo "$(date '+%T') note: Launcher still running"
+      else echo "$(date '+%T') note: Launcher not running"; fi
+      echo "$(date '+%T') 60 s after trim: $(mem_free)"
     fi
     [ $((t % SAVE_EVERY)) -eq 0 ] && backup_saves "while playing"
   done
@@ -212,7 +230,8 @@ watch_game() {
 (
   exec >>"$LOG" 2>&1 </dev/null
   case "$ROCKSTAR" in *RockstarService*) svc="closing RockstarService" ;; *) svc="keeping RockstarService" ;; esac
-  echo "=== $(date '+%F %T') start (v7: wait for gameplay, settle ${SETTLE}s, poll 5s, $svc)"
+  case "$ROCKSTAR" in *Launcher*) lch="closing stub + Launcher" ;; *) lch="keeping stub + Launcher" ;; esac
+  echo "=== $(date '+%F %T') start (v8: wait for gameplay, settle ${SETTLE}s, poll 5s, $lch, $svc)"
   if [ -e "$OFF_FILE" ]; then echo "disabled (gta-trim.off present)"; exit 0; fi
   TRIMMED=
   trim && watch_game

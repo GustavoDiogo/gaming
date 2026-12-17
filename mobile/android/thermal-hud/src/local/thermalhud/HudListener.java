@@ -26,6 +26,7 @@ import java.util.Map;
  * Shows the temperature badge on every display (phone panel and DeX monitor) while a DroiDeck
  * session runs. DroiDeck posts an ongoing "session" notification for exactly that time, so a
  * notification listener is the trigger; it works on DeX, where app-launch triggers do not.
+ * The same trigger switches the GTA overlay closer on and off ({@link CloserSwitch}).
  */
 public class HudListener extends NotificationListenerService
         implements SharedPreferences.OnSharedPreferenceChangeListener, DisplayManager.DisplayListener {
@@ -146,10 +147,15 @@ public class HudListener extends NotificationListenerService
                 }
             }
         } catch (RuntimeException e) {
-            Log.w(TAG, "cannot read active notifications", e);
+            // Seen right after a rebind (SecurityException "unknown notification listener").
+            // Not knowing is not "no session": keep the last state, or the closer would be
+            // switched off in the middle of a game. The next notification event retries.
+            Log.w(TAG, "cannot read active notifications; keeping session=" + sessionActive, e);
+            return;
         }
         sessionActive = active;
         droiddeckSession = active;
+        CloserSwitch.set(this, active);
     }
 
     private void apply() {

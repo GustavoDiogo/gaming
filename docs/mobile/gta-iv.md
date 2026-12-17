@@ -3,16 +3,17 @@
 Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
 `steamapps/compatdata/12210/pfx`. Saves: `pfx/drive_c/users/steamuser/Documents/Rockstar Games/GTA IV/Profiles/<id>/`.
 
-## Status (2026-12-15)
+## Status (2026-12-17)
 
 - Runs at ~45-60 fps on DeX, GPU-bound under the thermal cap (see `thermals-and-power.md`).
-- gta-trim **v7** (v6 + save backups) installed 2026-12-15 19:47 via Konsole; `/root` sha256 matches
-  the repo, and its first backup was identical to the profile folder. Backups while playing and
-  after exit: tested in a container, UNTESTED in a game session. v6 kept on the phone as
-  `/sdcard/Download/gta-trim-v6.sh` (to go back: install that file to `/root/gta-trim.sh`).
-- Thermal HUD **1.2** installed 2026-12-15: temperatures plus the overlay closer, now with the
-  gamepad-proof tap point and the give-up notification. Not yet seen on a real overlay (DeX was
-  unplugged before the self-test could run).
+- gta-trim **v8** (keep the Launcher) is in the repo and pushed to `/sdcard/Download/gta-trim.sh`
+  (2026-12-17), but **NOT yet installed**: `/root/gta-trim.sh` is still v7 until it is installed
+  from Konsole (see "gta-trim"). v7 kept on the phone as `/sdcard/Download/gta-trim-v7.sh`.
+  v8: tested in a container, UNTESTED in a game session.
+- Thermal HUD **1.3** installed 2026-12-17: switches the overlay closer on only during DroiDeck
+  sessions (see "Unexpected Error overlay"). Closer found and tapped a real overlay 2026-12-17
+  (Reload did not help); switching on during a running session VERIFIED, switching off when
+  a session ends UNTESTED.
 - **Being watched:** Rockstar's "Unexpected Error" overlay appears ~4-5 min after gta-trim closes
   the Launcher. On 2026-12-09 one Reload click closed it. On 2026-12-15 Reload no longer did:
   ~30 closer taps plus 3 clean manual clicks, overlay stayed, game kept rendering at 60 fps behind
@@ -60,11 +61,17 @@ DroiDeck was killed by Samsung's memory killer (lmkd), not crashing. Measured 20
 Source: `mobile/droiddeck/gta-iv/gta-trim.sh`; installed at `/root/gta-trim.sh` in the proot;
 Steam launch options for 12210 = `/root/gta-trim.sh %command%`.
 
-What v7 does: backs up the saves (see "Saves"), then waits until `GTAIV.exe` has the city map archives open (`pc/data/maps/*.img` in
-`/proc/<pid>/fd` and `maps`, readable only inside the proot), waits the settle time (5 s), kills
-`PlayGTAIV.exe` (the Steam stub) first, then Launcher/ErrorHandler/Social Club, and leaves
-`RockstarService.exe` running (v5 closed it too; `touch /sdcard/Download/gta-trim.kill-service`
-brings that back). The game respawns a smaller Social Club (~3.35 GB → swap free stays ~9-12 GB).
+What v8 does: backs up the saves (see "Saves"), then waits until `GTAIV.exe` has the city map archives open (`pc/data/maps/*.img` in
+`/proc/<pid>/fd` and `maps`, readable only inside the proot), waits the settle time (5 s), then
+closes only the Social Club helpers and `RockstarErrorHandler.exe`. It leaves `PlayGTAIV.exe` (the
+Steam stub), `Launcher.exe` and `RockstarService.exe` running, because the overlay below appears
+once the Launcher is gone (v7 and earlier closed stub + Launcher:
+`touch /sdcard/Download/gta-trim.kill-launcher` brings that back; v5 also closed RockstarService:
+`touch /sdcard/Download/gta-trim.kill-service`). Free swap and available memory are logged when
+gameplay is detected, right after the trim and 60 s later, plus whether the Launcher and
+RockstarService are still running. Under v7 the game respawned a smaller Social Club
+(~3.35 GB → swap free stayed ~9-12 GB); with the Launcher kept, expect ~0.7 GB less, and
+UNKNOWN whether the Launcher respawns its own Social Club.
 Steam's `LD_PRELOAD` is dropped for the wrapper's own commands and restored for the game; the log
 is cut to its last 2000 lines once it passes 512 KB. Before launch it
 can also apply FusionFix overrides from `/sdcard/Download/ff-overrides.txt` and a
@@ -74,7 +81,9 @@ Phone-side files (`/sdcard/Download`):
 
 - `gta-trim.log`: log of every run (v6 caps it; under v5 it reached ~660 KB, mostly ld.so noise).
 - `gta-saves/<date-time>/`: save backups, newest 30.
-- `gta-trim.kill-service`: when present, RockstarService is closed too (v5 behavior).
+- `gta-trim.kill-launcher`: when present, the stub and the Launcher are closed too (v7 behavior).
+- `gta-trim.kill-service`: when present, RockstarService is closed too (v5 behavior, with
+  `gta-trim.kill-launcher`).
 - `gta-trim.off`: when present, the wrapper does nothing but launch the game.
 - `gta-trim.settle`: settle seconds (digits only), overrides the default 5.
 
@@ -95,7 +104,8 @@ History (what failed, so nobody retries it):
 | v4 (12-04) | settle 5 s, poll 5 s, settle file | Works |
 | v5 (12-08) | + FusionFix override file, commandline file | Works. Overrides tested and reverted (see below) |
 | v6 (12-15) | keep RockstarService, quiet log, log cap | Installed. Tested in an Ubuntu container with fake processes (`test/gta-trim.test.sh`) and a proot dry run; One 26 min game session without the overlay, but RockstarService quits by itself ~31 s after the trim (seen twice), so v6 does not really keep it alive |
-| v7 (12-15) | + save backups; RockstarService state logged 60 s after the trim (v6 logged it too early) | Installed, first backup VERIFIED; in-game backups UNTESTED |
+| v7 (12-15) | + save backups; RockstarService state logged 60 s after the trim (v6 logged it too early) | Installed, first backup VERIFIED; in-game backups UNTESTED. Overlay came back 2026-12-17 (Reload useless) |
+| v8 (12-17) | keep stub + Launcher, close only Social Club + error handler; log free swap/memory and Launcher state | Container tests pass; pushed to `/sdcard/Download`, NOT yet installed in `/root` |
 
 Other dead ends:
 
@@ -159,6 +169,14 @@ RockstarService that gta-trim killed. Animated Chromium, so it also costs fps.
   stays broken: the closer cannot fix this case, and v6/v7 sparing RockstarService does not
   prevent the overlay. Check `settings get secure enabled_accessibility_services` before
   debugging the closer.
+- Built 2026-12-17:
+  1. Thermal HUD 1.3 switches the closer on when a DroiDeck session starts and off when it ends
+     (`CloserSwitch`), so the banking app works outside games. Needs
+     `pm grant local.thermalhud android.permission.WRITE_SECURE_SETTINGS` (granted 2026-12-17;
+     undo: `pm revoke` it, then the closer stays as set by hand). Switching on mid-session
+     VERIFIED 2026-12-17 (`overlay closer turned on` in logcat tag ThermalHud); off at session end
+     UNTESTED.
+  2. gta-trim v8 keeps the Launcher (see "gta-trim"). UNTESTED in a game session.
 
 ## Performance notes
 

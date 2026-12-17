@@ -39,9 +39,18 @@ adb shell am broadcast -a local.thermalhud.SELFTEST     # fake overlay on DeX; m
 adb logcat -s ThermalHud.Closer                          # "overlay found ... tapping Reload", "overlay closed"
 ```
 
-The app screen shows whether the closer is on and how many times it closed the overlay. Turn it
-off: `adb shell settings delete secure enabled_accessibility_services` (or Settings >
-Accessibility > Installed apps). Enabling the setting only sticks once the service is installed.
+The app screen shows whether the closer is on, whether it is switched automatically, and how many
+times it closed the overlay. Enabling the setting only sticks once the service is installed.
+
+**On only during DroiDeck sessions** (1.3, `CloserSwitch`): the notification listener adds the
+closer to `enabled_accessibility_services` when DroiDeck's session starts and removes it when the
+session ends, keeping any other services in the list. Some apps (a banking app, 2026-12-17)
+refuse to run while any accessibility service is on; this keeps them working outside games.
+Needs `adb shell pm grant local.thermalhud android.permission.WRITE_SECURE_SETTINGS`; without it
+the closer is never switched and stays as set by hand (`settings put` above, or Settings >
+Accessibility > Installed apps). Undo: `pm revoke` that permission. If the listener cannot read
+the notifications (seen once, right after a rebind), it keeps the last state instead of turning
+the closer off.
 It replaced a Mac-side adb watcher (needed the Mac awake and adb), which was dropped: phone fixes
 run on the phone (see `AGENTS.md`).
 
@@ -67,7 +76,7 @@ On another phone, check `dumpsys thermalservice` for the SKIN thresholds and upd
 
 ## Build and install
 
-No Gradle: `./build.sh` runs the unit tests (`LevelTest`, `CloserPolicyTest`, `OverlayMatchTest`; plain JDK) and builds
+No Gradle: `./build.sh` runs the unit tests (`LevelTest`, `A11yListTest`, `CloserPolicyTest`, `OverlayMatchTest`; plain JDK) and builds
 `build/thermal-hud.apk` with javac, d8, aapt2 and apksigner (openjdk@17, build-tools 36.1.0,
 android-36). The signing key is `~/.android/thermal-hud.keystore`, created on first build;
 reinstalling over an existing install needs the same key.
@@ -78,6 +87,7 @@ adb shell appops set local.thermalhud SYSTEM_ALERT_WINDOW allow
 adb shell cmd notification allow_listener local.thermalhud/local.thermalhud.HudListener 0
 adb shell cmd deviceidle whitelist +local.thermalhud
 adb shell pm grant local.thermalhud android.permission.POST_NOTIFICATIONS
+adb shell pm grant local.thermalhud android.permission.WRITE_SECURE_SETTINGS
 ```
 
 The app's screen shows the live reading, whether both permissions are granted, and a switch:

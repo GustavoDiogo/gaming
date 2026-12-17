@@ -112,7 +112,10 @@ public class MainActivity extends Activity {
         boolean on = enabled != null && enabled.contains(me);
         int closed = prefs.getInt(OverlayCloser.KEY_CLOSED, 0);
         long last = prefs.getLong(OverlayCloser.KEY_LAST, 0);
-        return (on ? "on" : "OFF (accessibility)") + ", closed " + closed + " time(s)"
+        String auto = CloserSwitch.granted(this)
+                ? " (auto: on during DroiDeck sessions)"
+                : " (manual: WRITE_SECURE_SETTINGS not granted)";
+        return (on ? "on" : "off") + auto + ", closed " + closed + " time(s)"
                 + (last > 0 ? ", last " + android.text.format.DateFormat.format("MM-dd HH:mm", last) : "");
     }
 
