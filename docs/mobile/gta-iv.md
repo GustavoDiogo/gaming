@@ -9,7 +9,11 @@ Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
 - gta-trim **v8** (keep the Launcher) installed 2026-12-17 19:00 via Konsole; `/root` sha256
   matches the repo. **FAILED** in its first session (see the history table), so
   `/sdcard/Download/gta-trim.kill-launcher` was created 2026-12-17 19:06: the installed v8 now
-  behaves like v7 (closes stub + Launcher). Undo: delete that file. v7 kept on the phone as
+  behaves like v7 (closes stub + Launcher). Undo: delete that file.
+- **Trim OFF since 2026-12-17 19:18** (`/sdcard/Download/gta-trim.off`, user decision): every way
+  of closing Rockstar mid-game ended in an unclosable popup that day. With the file present the
+  wrapper only launches the game: no trim, no save backups. Risk: Android's memory killer (swap
+  free fell to 4.6-5.1 GB in-game without the trim on 2026-12-03). Undo: delete the file. v7 kept on the phone as
   `/sdcard/Download/gta-trim-v7.sh` (to go back: install that file to `/root/gta-trim.sh`, or
   `touch /sdcard/Download/gta-trim.kill-launcher` for the same kills without Konsole).
 - Thermal HUD **1.3** installed 2026-12-17: switches the overlay closer on only during DroiDeck
