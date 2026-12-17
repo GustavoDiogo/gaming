@@ -1,0 +1,38 @@
+#!/bin/bash
+# Steam shortcut target for OpenMW inside DroiDeck. Installed at /root/openmw/openmw-launch.sh.
+#
+# 1. syncs mods from /sdcard/Download/morrowind-mods into openmw.cfg (openmw-mods.py sync)
+# 2. runs OpenMW (OpenGL through Zink on DroiDeck's Turnip Vulkan driver)
+# 3. after exit, copies the saves and OpenMW's log to /sdcard/Download
+#
+# Log: /sdcard/Download/openmw-launch.log (rewritten each launch).
+# Skip the mod sync for one launch: touch /sdcard/Download/morrowind-mods/sync.off
+here=$(cd "$(dirname "$0")" && pwd)
+out=/sdcard/Download
+exec >"$out/openmw-launch.log" 2>&1
+echo "openmw-launch $(date '+%F %T') args: $*"
+
+# DroiDeck's desktop session exports these; Steam's gaming-mode session may not.
+export MESA_LOADER_DRIVER_OVERRIDE="${MESA_LOADER_DRIVER_OVERRIDE:-zink}"
+export GALLIUM_DRIVER="${GALLIUM_DRIVER:-zink}"
+export LIBGL_KOPPER_DRI2="${LIBGL_KOPPER_DRI2:-true}"
+env | grep -E '^(DISPLAY|WAYLAND_DISPLAY|SDL_|MESA_|GALLIUM_|VK_ICD|ZINK_|TU_)' | sort
+
+if [ -e "$out/morrowind-mods/sync.off" ]; then
+  echo "mod sync skipped (sync.off)"
+else
+  python3 "$here/openmw-mods.py" sync || echo "mod sync FAILED (rc=$?); starting with the last openmw.cfg"
+fi
+
+bin=/usr/games/openmw
+"$bin" "$@"
+rc=$?
+echo "openmw exited rc=$rc $(date '+%F %T')"
+
+saves="${XDG_DATA_HOME:-$HOME/.local/share}/openmw/saves"
+if [ -d "$saves" ]; then
+  mkdir -p "$out/openmw-saves"
+  cp -r --preserve=timestamps "$saves/." "$out/openmw-saves/" && echo "saves copied to $out/openmw-saves"
+fi
+cp "${XDG_CONFIG_HOME:-$HOME/.config}/openmw/openmw.log" "$out/openmw.log" 2>/dev/null
+exit $rc

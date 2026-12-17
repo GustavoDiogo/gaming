@@ -16,11 +16,14 @@ Setup, tools and hard-won context for playing games, mobile first:
     games plus the GTA IV overlay closer (accessibility service).
   - `droiddeck/gta-iv/`: `gta-trim.sh`, the Steam launch wrapper for GTA IV inside DroiDeck,
     plus its one-time setup scripts.
+  - `droiddeck/morrowind/`: OpenMW for Morrowind inside DroiDeck: `.deb` build script, setup,
+    Steam launch wrapper and the mod sync (`openmw-mods.py`, `modlist.txt`).
 - `docs/mobile/`: what we learned. Read the relevant page before touching the phone:
   - `phone.md`: adb over Wi-Fi, DeX displays, input injection, network blockers.
   - `droiddeck.md`: DroiDeck (proot Ubuntu + Steam + Proton), how to get files into it.
   - `gta-iv.md`: GTA IV on DroiDeck: FusionFix, memory kills, gta-trim, the Rockstar overlay.
   - `thermals-and-power.md`: throttling thresholds, charging, MacroDroid automation.
+  - `morrowind.md`: Morrowind through OpenMW 0.51 (controller menus, mods without Vortex).
   - `emulators.md`: Eden (Switch).
 - `docs/pc/`: placeholder for PC gaming (not started). Game servers live in the homelab repo.
 - `tools/adb-phone`: adb wrapper for the phone (own adb server on port 5038).
@@ -60,6 +63,8 @@ Setup, tools and hard-won context for playing games, mobile first:
   needs the same key). Note: `build.sh test` wipes `build/`, so rebuild before installing.
 - gta-trim tests (Linux /proc + procps, so in an Ubuntu container like DroiDeck's proot):
   `docker run --rm -v "$PWD/mobile/droiddeck/gta-iv:/t:ro" ubuntu:24.04 bash /t/test/gta-trim.test.sh`
+- openmw-mods tests: `python3 -I -B -m unittest discover -s mobile/droiddeck/morrowind/test -v`
+- OpenMW `.deb` build (Docker, arm64): `mobile/droiddeck/morrowind/build-openmw.sh` (`JOBS<=4` on 8 GB)
 - Phone shell: `tools/adb-phone shell ...` (see `docs/mobile/phone.md` for pairing and blockers).
 
 ## Updating the docs

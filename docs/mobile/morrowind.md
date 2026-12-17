@@ -1,0 +1,75 @@
+# Morrowind on DroiDeck (OpenMW)
+
+Steam app 22320 (GOTY, English), installed 2026-12-17 at `steamapps/common/Morrowind`. We play it
+through **OpenMW 0.51**, a native arm64 engine inside DroiDeck's proot, not `Morrowind.exe` under
+Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/README.md`.
+
+## Status (2026-12-17)
+
+- OpenMW 0.51.0 installed in the proot (`openmw`, `openmw-data`, `openmw-launcher`
+  `0.51.0-1build1~dd2604.1`, plus 45 library packages from Ubuntu 26.04). VERIFIED
+  2026-12-17 20:13 in desktop mode on DeX: intro videos, title music, main menu at ~58 fps
+  (DroiDeck `[pacing]` 582 frames / 10 s). Renderer: `zink Vulkan 1.4 (Turnip Adreno 830)`, OpenGL
+  4.6 compatibility. OpenMW logged `Detected game controller: Xbox 360 Controller` (DroiDeck's
+  virtual pad; no physical controller was connected). Exit from the main menu was clean.
+- Steam shortcut "OpenMW (Morrowind)" added (`shortcuts.vdf`, backup
+  `shortcuts.vdf.bak-openmw-*` when one existed). **UNTESTED** from Gaming Mode.
+- Mods: Project Atlas (vanilla textures + GH patch) active. Patch for Purists, Morrowind
+  Optimization Patch and Graphic Herbalism are in the default `modlist.txt` and load once their
+  archives are in `/sdcard/Download/morrowind-mods`. Gameplay with mods, fps in the open world and
+  a physical controller in game: **UNTESTED**.
+
+## Why OpenMW and not Vortex + Morrowind.exe
+
+- Vortex is Windows-only (Electron + .NET). In DroiDeck it would run under Proton plus x86
+  emulation, in the same RAM that Android's memory killer already polices (see `gta-iv.md`).
+  Nexus announced SteamOS support for Vortex in 2026-01; not shipped as of 2026-12.
+- `Morrowind.exe` has no real controller support (only Steam Input key mapping).
+  OpenMW 0.50+ has gamepad controls and controller menus (`[GUI] controller menus = true`).
+- OpenMW loads most Morrowind mods. Not mods that need MWSE or MGE XE (Windows engine
+  extensions); OpenMW has its own Lua mods instead.
+
+## Getting OpenMW 0.51 onto Ubuntu 26.04
+
+- Ubuntu 26.04 (DroiDeck's proot) ships OpenMW **0.49**: no gamepad menus.
+- Ubuntu 26.10's 0.51 binaries need glibc 2.44 and ~80 newer core packages: installing them would
+  upgrade DroiDeck's userland (its Mesa is a `+droiddeck` build). DEAD, do not mix releases.
+- Working route: rebuild 26.10's source package against 26.04 on the Mac (Docker, arm64 native),
+  `mobile/droiddeck/morrowind/build-openmw.sh`. Needs `JOBS<=4` with an 8 GB Docker VM: 10 jobs
+  OOM-killed the compiler on the Lua binding files (2026-12-17). ~20 min. The packages need only
+  26.04 libraries (`libc6 >= 2.43`); a clean `ubuntu:26.04` container installed them without
+  upgrading glibc before they went to the phone.
+- Binaries are in `/usr/games` (not on root's PATH in the proot): `openmw`,
+  `openmw-iniimporter`, `openmw-launcher`, `openmw-wizard`.
+
+## How it is wired
+
+- `openmw-setup.sh` (once, Konsole, Steam closed): installs the `.deb`s, copies the scripts to
+  `/root/openmw/`, imports `Morrowind.ini` into `~/.config/openmw/openmw.cfg` (fallback values),
+  sets settings, syncs mods, adds the Steam shortcut. Log `/sdcard/Download/openmw-setup.log`.
+- `openmw-launch.sh` (shortcut target): mod sync, then `/usr/games/openmw`, then copies saves to
+  `/sdcard/Download/openmw-saves/` and the engine log to `/sdcard/Download/openmw.log`. Its own
+  log: `/sdcard/Download/openmw-launch.log`. Sets `MESA_LOADER_DRIVER_OVERRIDE`/`GALLIUM_DRIVER=zink`
+  only if the session didn't (desktop mode already does).
+- Settings written to `~/.config/openmw/settings.cfg` (backup `settings.cfg.bak-*` when changed):
+  `[GUI] controller menus = true`, `[Input] enable controller = true`, `[Video] window mode = 1`
+  (windowed fullscreen), `minimize on focus loss = false`, `framerate limit = 60`. Defaults already
+  suit the phone: shadows off, distant terrain off, graphic herbalism on, water shader off.
+- `openmw.cfg`'s `data=`, `content=`, `fallback-archive=` lines are rewritten from `modlist.txt` at
+  each launch (backup `openmw.cfg.bak-mods`). Mods extract to `/root/games/morrowind-mods/`.
+- Saves: `/root/.local/share/openmw/saves` (OpenMW's own, not Steam Cloud). The launch wrapper
+  copies them to `/sdcard/Download/openmw-saves/` after each session.
+
+## Undo
+
+- Remove OpenMW: in Konsole `apt-get remove openmw openmw-data openmw-launcher && apt-get autoremove`,
+  `rm -rf /root/openmw /root/games/morrowind-mods ~/.config/openmw` (saves:
+  `~/.local/share/openmw`).
+- Steam shortcut: delete it in Steam, or restore `userdata/<steam-user-id>/config/shortcuts.vdf.bak-openmw-*`
+  with Steam closed (no backup exists if the file was created new: then delete the file).
+
+## Gotchas
+
+- `timeout N openmw-launch.sh` does not stop OpenMW: it kills the wrapper only. Close OpenMW from
+  its menu (on DeX: `input mouse -d <logical id> tap <x> <y>` on Exit).
+- Ubuntu's dpkg build in Docker with `-j10` on 8 GB: `cc1plus` killed (OOM). Use `JOBS=4`.

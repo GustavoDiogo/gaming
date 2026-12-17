@@ -1,0 +1,224 @@
+"""Tests for openmw-mods.py. Run: python3 -I -B -m unittest discover -s mobile/droiddeck/morrowind/test -v"""
+import importlib.util
+import io
+import os
+import struct
+import tempfile
+import unittest
+import zipfile
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+SCRIPT = HERE.parent / "openmw-mods.py"
+
+
+def load(env):
+    with mock.patch.dict(os.environ, env):
+        spec = importlib.util.spec_from_file_location("openmw_mods", SCRIPT)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+    return m
+
+
+def make_zip(path, files):
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in files.items():
+            z.writestr(name, data)
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.mw = self.tmp / "Morrowind/Data Files"
+        self.mw.mkdir(parents=True)
+        for f in ("Morrowind.esm", "Tribunal.esm", "Bloodmoon.esm", "Morrowind.bsa", "Tribunal.bsa", "Bloodmoon.bsa"):
+            (self.mw / f).write_bytes(b"x")
+        self.inbox = self.tmp / "inbox"
+        self.inbox.mkdir()
+        self.cfgdir = self.tmp / "cfg"
+        self.m = load({"MW_DATA": str(self.mw), "OPENMW_CFG_DIR": str(self.cfgdir), "MODS_IN": str(self.inbox),
+                       "MODS_DIR": str(self.tmp / "mods"), "STEAM_ROOT": str(self.tmp / "Steam")})
+        self.out = io.StringIO()
+
+    def run_quiet(self, fn, *a):
+        with redirect_stdout(self.out):
+            return fn(*a)
+
+    def cfg_lines(self, prefix):
+        return [l for l in (self.cfgdir / "openmw.cfg").read_text().splitlines() if l.startswith(prefix)]
+
+
+class ModlistTest(Base):
+    def test_parse(self):
+        mods = self.run_quiet(self.m.parse_modlist,
+                              "# comment\n\nA* | auto | x.esp\nB* | 00 Core; 01 Opt | \nC* | auto | auto\nbad line\n")
+        self.assertEqual([(x.pattern, x.folders, x.plugins) for x in mods],
+                         [("A*", "auto", ["x.esp"]), ("B*", ["00 Core", "01 Opt"], []), ("C*", "auto", "auto")])
+        self.assertIn("line 6 ignored", self.out.getvalue())
+
+    def test_default_modlist_parses_and_is_seeded(self):
+        mods = self.run_quiet(self.m.load_modlist)
+        self.assertEqual(len(mods), 4)
+        self.assertTrue((self.inbox / "modlist.txt").exists())
+        self.assertEqual(mods[0].plugins, ["Patch for Purists.esm"])
+
+
+class SyncTest(Base):
+    def setUp(self):
+        super().setUp()
+        (self.cfgdir).mkdir()
+        (self.cfgdir / "openmw.cfg").write_text(
+            'fallback=LightAttenuation_UseConstant,0\nencoding=win1252\ndata="/old/path"\ncontent=Old.esp\n')
+        (self.inbox / "modlist.txt").write_text(
+            "Patch for Purists* | auto | Patch for Purists.esm\n"
+            "Morrowind Optimization Patch* | 00 Core; 01 Lake Fjalding Anti-Suck; 05 Missing | "
+            "Lake Fjalding Anti-Suck.ESP; Ghost.esp\n")
+        make_zip(self.inbox / "Patch for Purists-45096-4-0-2.zip",
+                 {"Patch for Purists/Patch for Purists.esm": "x", "Patch for Purists/readme.txt": "x"})
+        make_zip(self.inbox / "Morrowind Optimization Patch-45384-1-16.zip",
+                 {"00 Core/meshes/a.nif": "x", "01 Lake Fjalding Anti-Suck/Lake Fjalding Anti-Suck.esp": "x",
+                  "02 Weapon Sheathing Patch/meshes/b.nif": "x"})
+        make_zip(self.inbox / "Some Unknown Mod-1.zip",
+                 {"Data Files/textures/t.dds": "x", "Data Files/Extra.omwaddon": "x", "Data Files/Extra.bsa": "x"})
+
+    def test_sync_writes_cfg_in_order(self):
+        self.run_quiet(self.m.sync)
+        mods = self.tmp / "mods"
+        self.assertEqual(self.cfg_lines("data="), [
+            f'data="{self.mw}"',
+            f'data="{mods}/Patch for Purists-45096-4-0-2/Patch for Purists"',
+            f'data="{mods}/Morrowind Optimization Patch-45384-1-16/00 Core"',
+            f'data="{mods}/Morrowind Optimization Patch-45384-1-16/01 Lake Fjalding Anti-Suck"',
+            f'data="{mods}/Some Unknown Mod-1/Data Files"',
+        ])
+        self.assertEqual(self.cfg_lines("content="), [
+            "content=Morrowind.esm", "content=Tribunal.esm", "content=Bloodmoon.esm",
+            "content=Patch for Purists.esm", "content=Lake Fjalding Anti-Suck.esp", "content=Extra.omwaddon"])
+        self.assertEqual(self.cfg_lines("fallback-archive="), [
+            "fallback-archive=Morrowind.bsa", "fallback-archive=Tribunal.bsa", "fallback-archive=Bloodmoon.bsa",
+            "fallback-archive=Extra.bsa"])
+        # non-managed lines survive
+        self.assertEqual(self.cfg_lines("fallback="), ["fallback=LightAttenuation_UseConstant,0"])
+        self.assertEqual(self.cfg_lines("encoding="), ["encoding=win1252"])
+        log = self.out.getvalue()
+        self.assertIn("folder '05 Missing' not found", log)
+        self.assertIn("plugin 'Ghost.esp' not found", log)
+        self.assertIn("Some Unknown Mod-1.zip is not in modlist.txt", log)
+
+    def test_sync_is_idempotent_and_skips_reextract(self):
+        self.run_quiet(self.m.sync)
+        first = (self.cfgdir / "openmw.cfg").read_text()
+        self.out = io.StringIO()
+        self.run_quiet(self.m.sync)
+        self.assertEqual((self.cfgdir / "openmw.cfg").read_text(), first)
+        self.assertNotIn("extracting", self.out.getvalue())
+        self.assertIn("openmw.cfg unchanged", self.out.getvalue())
+
+    def test_removed_archive_is_pruned_and_dropped(self):
+        self.run_quiet(self.m.sync)
+        (self.inbox / "Some Unknown Mod-1.zip").unlink()
+        self.run_quiet(self.m.sync)
+        self.assertFalse((self.tmp / "mods/Some Unknown Mod-1").exists())
+        self.assertNotIn("content=Extra.omwaddon", self.cfg_lines("content="))
+
+    def test_commented_mod_is_off(self):
+        txt = (self.inbox / "modlist.txt").read_text().replace("Patch for Purists*", "# Patch for Purists*", 1)
+        (self.inbox / "modlist.txt").write_text(txt)
+        (self.inbox / "Patch for Purists-45096-4-0-2.zip").unlink()
+        self.run_quiet(self.m.sync)
+        self.assertNotIn("content=Patch for Purists.esm", self.cfg_lines("content="))
+
+    def test_archive_matched_by_two_lines_loads_once(self):
+        (self.inbox / "modlist.txt").write_text(
+            "Patch for Purists* | auto | Patch for Purists.esm\nPatch* | auto | auto\n")
+        self.run_quiet(self.m.sync)
+        purists = [l for l in self.cfg_lines("data=") if "Patch for Purists" in l]
+        self.assertEqual(len(purists), 1)
+
+    def test_broken_archive_does_not_stop_others(self):
+        (self.inbox / "Broken-1.zip").write_bytes(b"not a zip")
+        self.run_quiet(self.m.sync)
+        self.assertIn("ERROR extracting Broken-1.zip", self.out.getvalue())
+        self.assertIn("content=Patch for Purists.esm", self.cfg_lines("content="))
+
+    def test_option_folders_auto_picks_00(self):
+        make_zip(self.inbox / "Zed Options-2.zip", {"00 Core/meshes/a.nif": "x", "01 Alt/meshes/a.nif": "x"})
+        self.run_quiet(self.m.sync)
+        data = self.cfg_lines("data=")
+        self.assertIn(f'data="{self.tmp}/mods/Zed Options-2/00 Core"', data)
+        self.assertNotIn(f'data="{self.tmp}/mods/Zed Options-2/01 Alt"', data)
+
+    def test_cfg_quoting(self):
+        self.assertEqual(self.m.cfg_quote('/a & "b"'), '"/a && &"b&""')
+
+
+class SettingsTest(Base):
+    def test_set_ini(self):
+        txt = "[GUI]\nscaling factor = 1.2\ncontroller menus = false\n\n[Video]\nvsync mode = 1\n"
+        out = self.m.set_ini(txt, "GUI", "controller menus", "true")
+        out = self.m.set_ini(out, "Video", "window mode", "1")
+        out = self.m.set_ini(out, "Input", "enable controller", "true")
+        self.assertEqual(out, "[GUI]\nscaling factor = 1.2\ncontroller menus = true\n\n[Video]\nvsync mode = 1\n"
+                              "window mode = 1\n\n[Input]\nenable controller = true\n")
+        self.assertEqual(self.m.set_ini(out, "GUI", "controller menus", "true"), out)
+
+    def test_settings_file(self):
+        self.run_quiet(self.m.settings)
+        txt = (self.cfgdir / "settings.cfg").read_text()
+        self.assertIn("[GUI]\ncontroller menus = true", txt)
+        self.run_quiet(self.m.settings)
+        self.assertIn("already up to date", self.out.getvalue())
+        self.assertEqual(list(self.cfgdir.glob("settings.cfg.bak-*")), [])
+
+
+class ShortcutTest(Base):
+    def setUp(self):
+        super().setUp()
+        self.conf = self.tmp / "Steam/userdata/123/config"
+        self.conf.mkdir(parents=True)
+        self.no_steam = mock.patch.object(self.m.subprocess, "run", return_value=mock.Mock(returncode=1))
+        self.no_steam.start()
+        self.addCleanup(self.no_steam.stop)
+
+    def existing(self):
+        def s(k, v): return b"\x01" + k + b"\0" + v + b"\0"
+        def i(k, n): return b"\x02" + k + b"\0" + struct.pack("<i", n)
+        entry = i(b"appid", -12345) + s(b"AppName", b"Other") + s(b"Exe", b'"/x"') + b"\x00tags\0" + s(b"0", b"fav") + b"\x08"
+        return b"\x00shortcuts\0" + b"\x000\0" + entry + b"\x08" + b"\x08" + b"\x08"
+
+    def test_roundtrip_and_append(self):
+        raw = self.existing()
+        self.assertEqual(self.m.vdf_dump(self.m.vdf_load(raw)), raw)
+        (self.conf / "shortcuts.vdf").write_bytes(raw)
+        self.assertEqual(self.run_quiet(self.m.shortcut, "/root/openmw/openmw-launch.sh"), 0)
+        root = self.m.vdf_load((self.conf / "shortcuts.vdf").read_bytes())
+        sc = root[0][2]
+        self.assertEqual([k for _, k, _ in sc], ["0", "1"])
+        new = {k: v for _, k, v in sc[1][2]}
+        self.assertEqual(new["AppName"], "OpenMW (Morrowind)")
+        self.assertEqual(new["Exe"], '"/root/openmw/openmw-launch.sh"')
+        self.assertEqual(new["StartDir"], '"/root/openmw"')
+        self.assertLess(struct.unpack("<i", new["appid"][1])[0], 0)  # high bit set, stored signed
+        self.assertEqual(len(list(self.conf.glob("shortcuts.vdf.bak-openmw-*"))), 1)
+        # second run: no duplicate
+        self.run_quiet(self.m.shortcut, "/root/openmw/openmw-launch.sh")
+        self.assertEqual(len(self.m.vdf_load((self.conf / "shortcuts.vdf").read_bytes())[0][2]), 2)
+
+    def test_creates_file(self):
+        self.run_quiet(self.m.shortcut, "/root/openmw/openmw-launch.sh")
+        root = self.m.vdf_load((self.conf / "shortcuts.vdf").read_bytes())
+        self.assertEqual(root[0][1], "shortcuts")
+        self.assertEqual(len(root[0][2]), 1)
+
+    def test_aborts_when_steam_runs(self):
+        self.no_steam.stop()
+        with mock.patch.object(self.m.subprocess, "run", return_value=mock.Mock(returncode=0)):
+            self.assertEqual(self.run_quiet(self.m.shortcut, "/x"), 1)
+        self.no_steam.start()
+        self.assertFalse((self.conf / "shortcuts.vdf").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

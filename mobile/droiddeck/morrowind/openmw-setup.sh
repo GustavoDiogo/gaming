@@ -1,0 +1,48 @@
+#!/bin/bash
+# One-time OpenMW setup inside DroiDeck's proot. Run from Konsole in DroiDeck's desktop mode
+# with Steam closed, after pushing this folder and the .debs to /sdcard/Download/openmw-setup/:
+#
+#   bash /sdcard/Download/openmw-setup/openmw-setup.sh
+#
+# Idempotent: rerun it to update the installed scripts or packages. Log: /sdcard/Download/openmw-setup.log
+src=/sdcard/Download/openmw-setup
+dst=/root/openmw
+exec > >(tee /sdcard/Download/openmw-setup.log) 2>&1
+echo "openmw-setup $(date '+%F %T')"
+set -u
+
+if pgrep -f 'steamwebhelper|ubuntu12_32/steam' >/dev/null; then
+  echo "ABORT: Steam is running (the shortcut edit needs it closed)"; exit 1
+fi
+
+mkdir -p "$dst/debs"
+install -m 755 "$src/openmw-launch.sh" "$src/openmw-mods.py" "$dst/"
+install -m 644 "$src/modlist.txt" "$dst/"
+echo "scripts installed in $dst"
+
+if ls "$src"/debs/*.deb >/dev/null 2>&1; then
+  rm -f "$dst"/debs/*.deb
+  cp "$src"/debs/openmw_*.deb "$src"/debs/openmw-data_*.deb "$src"/debs/openmw-launcher_*.deb "$dst/debs/"
+  apt-get update -qq
+  # Local files: apt resolves their dependencies from Ubuntu 26.04 only.
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "$dst"/debs/*.deb || {
+    echo "ABORT: apt install failed"; exit 1; }
+fi
+[ -x /usr/games/openmw ] || { echo "ABORT: openmw not installed"; exit 1; }
+dpkg-query -W openmw openmw-data openmw-launcher
+
+ini="/root/.local/share/Steam/steamapps/common/Morrowind/Morrowind.ini"
+cfg="$HOME/.config/openmw/openmw.cfg"
+mkdir -p "$(dirname "$cfg")"
+if [ ! -s "$cfg" ]; then
+  : >"$cfg"
+  # Fallback values from Morrowind.ini; data/content lines are owned by openmw-mods.py.
+  /usr/games/openmw-iniimporter -i "$ini" -c "$cfg" && echo "Morrowind.ini imported"
+else
+  echo "openmw.cfg exists, not re-importing Morrowind.ini"
+fi
+
+python3 "$dst/openmw-mods.py" settings
+python3 "$dst/openmw-mods.py" sync
+python3 "$dst/openmw-mods.py" shortcut "$dst/openmw-launch.sh"
+echo "DONE"

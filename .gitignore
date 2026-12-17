@@ -8,3 +8,7 @@ build/
 
 # Logs pulled from the phone
 *.log
+
+# OpenMW .debs built by mobile/droiddeck/morrowind/build-openmw.sh
+mobile/droiddeck/morrowind/out/
+__pycache__/

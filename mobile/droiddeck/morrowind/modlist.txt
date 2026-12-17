@@ -1,0 +1,25 @@
+# OpenMW mod list for DroiDeck. One mod per line, in load order: later lines win.
+#
+#   archive name pattern | data folders | plugins
+#
+# - pattern: matched (case-insensitive, * wildcards) against archive names in
+#   /sdcard/Download/morrowind-mods. A mod whose archive is not there is simply skipped.
+# - data folders: "auto" (find it) or the archive's option folders, ; separated.
+# - plugins: ; separated, "auto" (every .esp/.esm/.omwaddon/.omwscripts found), or empty.
+# - Comment a line out with # to turn a mod off. Archives not listed here load last, auto-detected.
+#
+# Light "vanilla+" pack, order and folders from modding-openmw.com's "I Heart Vanilla" list.
+
+# Bug fixes. https://www.nexusmods.com/morrowind/mods/45096
+Patch for Purists*                    | auto | Patch for Purists.esm
+
+# Faster rendering + mesh fixes. https://www.nexusmods.com/morrowind/mods/45384
+Morrowind Optimization Patch*         | 00 Core; 01 Lake Fjalding Anti-Suck; 05 Graphic Herbalism Patch | Lake Fjalding Anti-Suck.ESP
+
+# Fewer draw calls in heavy areas (vanilla-look textures).
+# https://github.com/MelchiorDahrk/Project-Atlas/releases (also Nexus 45399)
+Project*Atlas*                        | 00 Core; 01 Textures - Vanilla; 07 Graphic Herbalism Patch |
+
+# Harvest plants by activating them (OpenMW's "graphic herbalism" setting is on by default).
+# Main file "Graphic Herbalism MWSE - OpenMW". https://www.nexusmods.com/morrowind/mods/46599
+Graphic Herbalism*                    | 00 Core + Vanilla Meshes |
