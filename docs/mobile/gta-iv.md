@@ -181,6 +181,12 @@ RockstarService that gta-trim killed. Animated Chromium, so it also costs fps.
   2. gta-trim v8 keeps the Launcher (see "gta-trim"), installed 2026-12-17. FAILED: the Launcher
      shows a "CEF browser crashed" dialog once its Social Club is closed. Switched back to v7
      behavior with `gta-trim.kill-launcher`.
+  - 2026-12-17 19:06 session with `gta-trim.kill-launcher` (= v7): trim 19:08:51, overlay
+    already at 19:09:40 (under 1 min, not ~5), Reload useless again (4 taps + backoff). Both v7
+    sessions today got the overlay; v8 got the Launcher's CEF crash dialog, and clicking OK there
+    closed the game. So far every way of closing Rockstar processes mid-game ends in a popup.
+    Untested idea: send Home (Social Club overlay key) from inside the proot; the 12-09 Home test
+    used adb keys, which never reach the game on DeX, so it proved nothing.
   - Closer side note: when the overlay window goes away because the session ends, the closer
     counts it as "overlay closed" (seen 18:59), so the app's closed counter can overcount.
 
