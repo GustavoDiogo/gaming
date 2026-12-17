@@ -6,10 +6,10 @@ Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
 ## Status (2026-12-17)
 
 - Runs at ~45-60 fps on DeX, GPU-bound under the thermal cap (see `thermals-and-power.md`).
-- gta-trim **v8** (keep the Launcher) is in the repo and pushed to `/sdcard/Download/gta-trim.sh`
-  (2026-12-17), but **NOT yet installed**: `/root/gta-trim.sh` is still v7 until it is installed
-  from Konsole (see "gta-trim"). v7 kept on the phone as `/sdcard/Download/gta-trim-v7.sh`.
-  v8: tested in a container, UNTESTED in a game session.
+- gta-trim **v8** (keep the Launcher) installed 2026-12-17 19:00 via Konsole; `/root` sha256
+  matches the repo. Tested in a container, UNTESTED in a game session. v7 kept on the phone as
+  `/sdcard/Download/gta-trim-v7.sh` (to go back: install that file to `/root/gta-trim.sh`, or
+  `touch /sdcard/Download/gta-trim.kill-launcher` for the same kills without Konsole).
 - Thermal HUD **1.3** installed 2026-12-17: switches the overlay closer on only during DroiDeck
   sessions (see "Unexpected Error overlay"). Closer found and tapped a real overlay 2026-12-17
   (Reload did not help); switching on during a running session VERIFIED, switching off when
@@ -105,7 +105,7 @@ History (what failed, so nobody retries it):
 | v5 (12-08) | + FusionFix override file, commandline file | Works. Overrides tested and reverted (see below) |
 | v6 (12-15) | keep RockstarService, quiet log, log cap | Installed. Tested in an Ubuntu container with fake processes (`test/gta-trim.test.sh`) and a proot dry run; One 26 min game session without the overlay, but RockstarService quits by itself ~31 s after the trim (seen twice), so v6 does not really keep it alive |
 | v7 (12-15) | + save backups; RockstarService state logged 60 s after the trim (v6 logged it too early) | Installed, first backup VERIFIED; in-game backups UNTESTED. Overlay came back 2026-12-17 (Reload useless) |
-| v8 (12-17) | keep stub + Launcher, close only Social Club + error handler; log free swap/memory and Launcher state | Container tests pass; pushed to `/sdcard/Download`, NOT yet installed in `/root` |
+| v8 (12-17) | keep stub + Launcher, close only Social Club + error handler; log free swap/memory and Launcher state | Installed 2026-12-17 19:00 (sha matches); container tests pass; UNTESTED in a game session |
 
 Other dead ends:
 
@@ -176,7 +176,9 @@ RockstarService that gta-trim killed. Animated Chromium, so it also costs fps.
      undo: `pm revoke` it, then the closer stays as set by hand). Switching on mid-session
      VERIFIED 2026-12-17 (`overlay closer turned on` in logcat tag ThermalHud); off at session end
      UNTESTED.
-  2. gta-trim v8 keeps the Launcher (see "gta-trim"). UNTESTED in a game session.
+  2. gta-trim v8 keeps the Launcher (see "gta-trim"), installed 2026-12-17. UNTESTED in a game
+     session: check `gta-trim.log` for "note: Launcher still running", the swap numbers, and
+     whether the overlay appears in the first ~10 min after the trim.
 
 ## Performance notes
 
