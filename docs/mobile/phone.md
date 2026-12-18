@@ -64,9 +64,13 @@
   `dumpsys input | grep -E "^ +[0-9]+: "` for input devices (a controller shows up there).
   The new hub (2026-12-18) has two hub chips, two Ethernet adapters (wch.cn and ASIX AX88772A)
   and a USB audio dongle behind it.
-- Permanent fix (NOT applied, needs the user's OK because it weakens USB protection while
-  locked): turn off the "block USB while locked" setting (`block_usb_lock` 0). Undo: set it back
-  to 1.
+- Permanent fix APPLIED 2026-12-18: Settings > Security and privacy > More security settings >
+  "Block USB connections while locked" OFF (`block_usb_lock` now 0). Per its own description it
+  only blocks once the phone has been locked for more than an hour. adb cannot write this key
+  (`settings put` and `content update` answer "Invalid command; no put performed"), so it was
+  switched in the Settings UI (`am start --display 0 -n
+  'com.android.settings/.Settings$SecurityAdvancedSettings'`, tap the switch). Trade-off: USB
+  devices can now connect while the phone is locked. Undo: turn the same switch back on.
 
 ## Input injection
 
