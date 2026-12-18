@@ -146,6 +146,21 @@ class SyncTest(Base):
         purists = [l for l in self.cfg_lines("data=") if "Patch for Purists" in l]
         self.assertEqual(len(purists), 1)
 
+    def test_off_line_keeps_archive_unloaded(self):
+        txt = (self.inbox / "modlist.txt").read_text() + "Some Unknown Mod* | off |\n"
+        (self.inbox / "modlist.txt").write_text(txt)
+        self.run_quiet(self.m.sync)
+        self.assertNotIn("content=Extra.omwaddon", self.cfg_lines("content="))
+        self.assertFalse(any("Some Unknown Mod" in l for l in self.cfg_lines("data=")))
+        self.assertIn("off in modlist.txt", self.out.getvalue())
+        self.assertNotIn("is not in modlist.txt", self.out.getvalue())
+
+    def test_pattern_matching_two_archives_warns(self):
+        (self.inbox / "modlist.txt").write_text("Patch* | auto | auto\n")
+        make_zip(self.inbox / "Patch Extra-1.zip", {"textures/t.dds": "x"})
+        self.run_quiet(self.m.sync)
+        self.assertIn("WARN modlist line 1 'Patch*' matches 2 archives", self.out.getvalue())
+
     def test_broken_archive_does_not_stop_others(self):
         (self.inbox / "Broken-1.zip").write_bytes(b"not a zip")
         self.run_quiet(self.m.sync)

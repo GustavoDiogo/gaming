@@ -43,6 +43,30 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     Magicka Regen); Beautiful Cities default (no Waterworks), light options, Atlas/GitD/Remiros
     patches, PfP/Animated Morrowind (OpenMW)/GitD dormers/TR patches; Remiros grass from its
     OpenMW folder + TR plugins, BCOM's edited versions win by load order.
+- **Second batch 2026-12-17 (user's Chrome tabs, 43 mods, mostly OpenMW Lua):** 38 installed +
+  dependencies Max Yari's Script Services, Inventory Extender Redone + Controller UI Lite (+ its
+  MWE tweaks), Advanced World Map (+ low-res textures), its Tracking add-on, ProximityTool,
+  HUDMarkers. Dry run of the full set (97 archives, 94 active, 93 content + 16 grass, 16 GB
+  extracted): no errors, no missing masters. INSTALLED on the phone 2026-12-17 22:38 (setup in
+  desktop-mode Konsole); VERIFIED 22:39 in desktop mode: 94 content files loaded, no error or
+  warning lines in the log, main menu shown, clean quit. In-game behaviour of the Lua mods:
+  **UNTESTED** (they start with a game).
+  - User choices: Inventory Extender Redone + Controller UI Lite (the original Inventory
+    Extender does not work with controller menus; Make A Profit needs the original: not
+    installed); Advanced World Map + Quest Markers Plus (not Dynamic Map / Horizontal Compass);
+    Morrowind Animation Overhaul (Animation Compilation and Alternative Animation off).
+  - Not installed: Best Friends Forever (needs OpenMW 0.52), Make A Profit, Dynamic Map,
+    Horizontal Compass, Alternative Animation, original Inventory Extender.
+  - Swaps: State-Based Magicka Regen replaces Fair Magicka Regen (its author: no two regen
+    mods); Magic Rebalance and Fixes replaces Better Balanced Combat's Effects module (BBC keeps
+    Base + Weapon Stats + TR modules); Better Clothes Definitive Edition replaces Better Clothes,
+    More Better Clothes and the hands fix. Replaced archives stay, marked `off` in modlist.txt.
+  - Known record conflict (OpenMW does not merge records): Unique Uniques loads last, so its new
+    looks win, and 71 unique weapons keep pre-BBC stats, 34 items pre-MRF values.
+  - Settings added: use additional anim sources, smooth animation transitions (animation mods),
+    max composite geometry size 16 (Distant Landscapes), auto use object specular maps (GitD maps).
+  - AURA is 1.26 GB (Nexus lists it as 0 MB). Two Nexus CDN links stalled at ~1 KB/s; fresh
+    links from the same session downloaded at once.
 - **Graphics (user asked for better graphics 2026-12-17):** layer 1 settings (distant land at
   4 cells, sky blending, radial/exponential fog, water shader with reflections and no
   refraction, per-pixel shader lighting, normal/parallax maps, soft particles, 16x anisotropy) and

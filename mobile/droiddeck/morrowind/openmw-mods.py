@@ -38,7 +38,7 @@ MASTER_BSAS = ["Morrowind.bsa", "Tribunal.bsa", "Bloodmoon.bsa"]
 ARCHIVE_EXT = (".7z", ".zip", ".rar")
 CONTENT_EXT = (".esm", ".esp", ".omwaddon", ".omwscripts", ".omwgame")
 DATA_DIRS = {"meshes", "textures", "icons", "bookart", "sound", "music", "splash", "fonts",
-             "video", "scripts", "l10n", "shaders", "distantland", "grass"}
+             "video", "scripts", "l10n", "shaders", "distantland", "grass", "animations"}
 MANAGED_KEYS = ("data=", "content=", "fallback-archive=", "groundcover=")
 GC = "groundcover:"  # modlist plugin prefix: load as OpenMW groundcover (grass), not as content
 FB = "fallback:"     # modlist entry "fallback: Key,Value": override that fallback= line while the mod is active
@@ -69,6 +69,9 @@ def parse_modlist(text):
         parts = [p.strip() for p in line.split("|")]
         if len(parts) != 3 or not parts[0]:
             log(f"modlist line {n} ignored (need 'pattern | folders | plugins'): {raw!r}")
+            continue
+        if parts[1].lower() == "off":
+            mods.append(Mod(parts[0], "off", [], n))
             continue
         folders = "auto" if parts[1].lower() in ("", "auto") else [f.strip() for f in parts[1].split(";") if f.strip()]
         plugins = "auto" if parts[2].lower() == "auto" else [p.strip() for p in parts[2].split(";") if p.strip()]
@@ -370,16 +373,22 @@ def sync():
     mods = load_modlist()
     used, plan = set(), []
     for mod in mods:
-        for a in archives:
-            if a not in used and fnmatch.fnmatch(a.name.lower(), mod.pattern.lower()):
-                used.add(a)
-                plan.append((mod, a))
+        hits = [a for a in archives if a not in used and fnmatch.fnmatch(a.name.lower(), mod.pattern.lower())]
+        if len(hits) > 1:
+            log(f"WARN modlist line {mod.line} '{mod.pattern}' matches {len(hits)} archives, using "
+                f"{hits[0].name}; the others load as unlisted: {[h.name for h in hits[1:]]}")
+        if hits:
+            used.add(hits[0])
+            plan.append((mod, hits[0]))
     for a in archives:  # archives the list doesn't know: load last, auto-detected
         if a not in used:
             log(f"{a.name} is not in modlist.txt: loading it last with auto-detected folders/plugins")
             plan.append((Mod(a.name, "auto", "auto", 0), a))
     entries, keep_dirs = [], set()
     for mod, a in plan:
+        if mod.folders == "off":
+            log(f"{a.name}: off in modlist.txt, not loaded")
+            continue
         top = extract(a)
         if top is None:
             continue
@@ -388,10 +397,10 @@ def sync():
         if dirs:
             entries.append((dirs, plugins))
             log(f"{a.name}: {len(dirs)} folder(s), plugins {plugins or '-'}")
-    for d in MODS_DIR.iterdir():  # extracted mods whose archive was removed from the inbox
+    for d in MODS_DIR.iterdir():  # extracted mods that are not active: archive removed or set "off"
         if d.is_dir() and not d.name.startswith(".tmp-") and d.name not in keep_dirs \
                 and (d / ".openmw-mods-source").exists():
-            log(f"removing {d.name} (its archive is gone)")
+            log(f"removing extracted {d.name} (archive removed or mod off; re-extracted if turned on)")
             shutil.rmtree(d, ignore_errors=True)
     changed = write_cfg(check_masters(entries))
     log(f"{len(entries)} mod(s) active; openmw.cfg {'updated' if changed else 'unchanged'}")
@@ -412,6 +421,10 @@ SETTINGS = [
     ("Groundcover", "density", "0.5"),          # phone GPU: half density, shorter distance
     ("Groundcover", "rendering distance", "4096.0"),
     ("Groundcover", "stomp intensity", "2"),    # what grass mods were made for (MOMW)
+    # Animation mods (Sit Down Please, Daily Chores, Consuming Animated, MAO) need these.
+    ("Game", "use additional anim sources", "true"),
+    ("Game", "smooth animation transitions", "true"),
+    ("Terrain", "max composite geometry size", "16.0"),  # Distant Landscapes of Tamriel
     # Graphics layer 1 (2026-12-17): distant land, water shader, per-pixel lighting, normal maps.
     ("Terrain", "distant terrain", "true"),
     ("Camera", "viewing distance", "32768.0"),  # 4 cells (8192 units each); vanilla is ~0.9
@@ -424,6 +437,7 @@ SETTINGS = [
     ("Shaders", "auto use object normal maps", "true"),
     ("Shaders", "auto use terrain normal maps", "true"),
     ("Shaders", "auto use terrain specular maps", "true"),
+    ("Shaders", "auto use object specular maps", "true"),  # _spec maps (GitD windows)
     ("Shaders", "apply lighting to environment maps", "true"),
     ("Shaders", "soft particles", "true"),
     ("Water", "shader", "true"),

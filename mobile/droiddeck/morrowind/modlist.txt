@@ -9,7 +9,8 @@
 # - plugins, ; separated: file names, "auto" (every .esp/.esm/.omwaddon/.omwscripts found),
 #   or empty. "groundcover: X.esp" loads X as grass. "fallback: Key,Value" overrides a
 #   fallback= line of openmw.cfg while the mod is installed.
-# - Comment a line out with # to turn a mod off. Archives not listed here load last, auto-detected.
+# - Turn a mod off: set its data folders to "off" (the archive stays, nothing loads). Commenting
+#   a line out is NOT enough: archives not listed here load last, auto-detected.
 #   Plugins whose masters are not enabled before them are skipped (see openmw-launch.log).
 #
 # Order and options follow modding-openmw.com where it covers the mod. Chosen 2026-12-17.
@@ -17,6 +18,8 @@
 # ---- Shared assets, fixes
 # https://www.nexusmods.com/morrowind/mods/44537 (needed by Tamriel Rebuilt, OAAB, BCOM)
 Tamriel Data*                         | 00 Data Files; 01 Data Files - Normal Maps | Tamriel_Data.esm; Tamriel_Data.omwscripts
+# https://www.nexusmods.com/morrowind/mods/58155 (Trimmed: the 8 GB-RAM variant; after Tamriel_Data, before TR)
+TamrielTrimmed*                       | . | TamrielTrimmed.esm
 # https://www.nexusmods.com/morrowind/mods/49042 (needed by Beautiful Cities)
 OAAB_Data*                            | 00 Core; 01 OpenMW Functions; 08 GitD Shacks Patch | OAAB_Data.esm; OAAB_Data.omwscripts
 # https://www.nexusmods.com/morrowind/mods/45096
@@ -60,10 +63,12 @@ Project*Atlas*                        | 00 Core; 01 Textures - MET; 02 Urns - Sm
 Psy_OMI*                              | auto |
 # https://www.nexusmods.com/morrowind/mods/44067
 Ingredients Mesh Replacer*            | auto |
-# https://www.nexusmods.com/morrowind/mods/42262, 36406, fix from 43795
-Better_Clothes*                       | . | Better Clothes_v1.1.esp
-MoreBetterClothes*                    | . | More Better Clothes.ESP
-BetterClothesMissingHandsFix*         | auto |
+# https://www.nexusmods.com/morrowind/mods/59678 Better Clothes Definitive Edition: covers every
+# Better Clothes item, replaces Better Clothes (42262), More Better Clothes (36406) and the hands fix.
+Better_Clothes*                       | off |
+MoreBetterClothes*                    | off |
+BetterClothesMissingHandsFix*         | off |
+Better Clothes Definitive Edition*    | auto | Better Clothes Definitive Edition.ESP
 # https://www.nexusmods.com/morrowind/mods/42509
 Better Morrowind Armor*               | Data Files | Better Morrowind Armor.esp
 # https://www.nexusmods.com/morrowind/mods/46069 (OpenMW version; settings.cfg weapon/shield sheathing on)
@@ -72,12 +77,16 @@ shield_sheathing_fix*                 | 01 vanilla |
 # https://www.nexusmods.com/morrowind/mods/46599 + ore UV fix from 43795
 Graphic Herbalism*                    | 00 Core + Vanilla Meshes |
 correct_uv_ore_gh_pluginless*         | auto |
-# https://www.nexusmods.com/morrowind/mods/43982
-Animation Compilation*                | auto |
+# https://www.nexusmods.com/morrowind/mods/43982: replaced by Morrowind Animation Overhaul (60253, user's pick)
+Animation Compilation*                | off |
+# https://www.nexusmods.com/morrowind/mods/60253 (base animations; after PfP's xbase_anim)
+Morrowind Animation Overhaul*         | auto |
 # https://www.nexusmods.com/morrowind/mods/45424
 Better Waterfalls*                    | 00 Core; 02 Tamriel Rebuilt Water |
 # https://www.nexusmods.com/morrowind/mods/45886 (Telvanni dormers come from BCOM's patch below)
-Glow in the Dahrk*                    | 00 Core; 01 Hi Res Window Texture Replacer; 07 Telvanni Tower Interior Glow OpenMW |
+Glow in the Dahrk-*                   | 00 Core; 01 Hi Res Window Texture Replacer; 07 Telvanni Tower Interior Glow OpenMW |
+# https://www.nexusmods.com/morrowind/mods/58029 (normal + specular maps for GitD's hi-res windows)
+Glow in the Dahrk - Normal*           | auto |
 # https://www.nexusmods.com/morrowind/mods/46232
 OpenMW Containers Animated*           | Containers Animated | Containers Animated.esp
 
@@ -98,13 +107,18 @@ Beautiful Cities of Morrowind - Patches* | 01 Patch for Purists; 05 Animated Mor
 # https://www.nexusmods.com/morrowind/mods/6006 (8.2 + patch; its TR add-on needs the 2015 TR_Data.esm: skipped)
 Morrowind Comes Alive-*               | . | MCA.esm
 Morrowind Comes Alive Patch*          | . | MCA.esm
-# https://www.nexusmods.com/morrowind/mods/46596: modules without "Extras" (its magicka regen
-# would double Fair Magicka Regen) + TR patch. Replaces Accurate Attack (same change).
-Better Balanced Combat*               | Main/Modules; Tamriel Rebuilt/Complete | Better Balanced Combat Base Module.esp; Better Balanced Combat Effects Module.esp; Better Balanced Combat Weapon Stats Module.esp; Better Balanced Combat - Tamriel Rebuilt Patch.esp
+# https://www.nexusmods.com/morrowind/mods/46596: Base + Weapon Stats modules and the matching TR
+# modules. Not "Extras" (magicka regen: State-Based Magicka Regen does it) and not "Effects"
+# (spell balance: Magic Rebalance and Fixes does it). Replaces Accurate Attack (same change).
+Better Balanced Combat*               | Main/Modules; Tamriel Rebuilt/Modules | Better Balanced Combat Base Module.esp; Better Balanced Combat Weapon Stats Module.esp; Better Balanced Combat - TR Patch Base Module.esp; Better Balanced Combat - TR Patch Weapon Stats Module.esp
+# https://www.nexusmods.com/morrowind/mods/58560 Magic Rebalance and Fixes (+ OAAB/TD item patches, Lua addon)
+Magic Rebalance And Fixes*            | 00 Core; 01 Patches; 02 OpenMW Lua | MRF-spells.omwaddon; MRF-spellspack.omwaddon; MRF-items.omwaddon; MRF-unique-items.omwaddon; MRF-OAAB-items.omwaddon; MRF-TD-items.omwaddon; MRF.omwscripts
+# https://www.nexusmods.com/morrowind/mods/58254 (replaces Fair Magicka Regen: its author advises against two regen mods)
+State-Based Magicka Regen*            | 00 Core | state-based-magicka-regen.omwscripts
 # https://www.nexusmods.com/morrowind/mods/42796 (the "Faster" variant)
 RUN FASTER*                           | Run Faster | RunFaster-Faster.ESP
-# https://www.nexusmods.com/morrowind/mods/39350
-Fair Magicka Regen*                   | . | Fair Magicka Regen 2.0b.esp
+# https://www.nexusmods.com/morrowind/mods/39350: replaced by State-Based Magicka Regen (58254)
+Fair Magicka Regen*                   | off |
 # https://www.nexusmods.com/morrowind/mods/9967 (+ patch 1.1, which replaces the plugin)
 BetterSounds-*                        | Data Files | Better_Sounds.esp
 BetterSounds_Patch*                   | Data Files | Better_Sounds.esp; BS_BM_WeatherChange.esp
@@ -119,3 +133,59 @@ LovelyLoadingScreens*                 | auto |
 HD Concept-art splash*                | auto |
 # https://www.nexusmods.com/morrowind/mods/39329 (16:9; the readme's "rename to mw_intro.bik")
 16x9 Version*                         | auto | fallback: Movies_New_Game,mw_intro_16x9_en.bik
+
+# ---- OpenMW Lua mods (2026-12-17 batch). Libraries first, then what needs them.
+# https://www.nexusmods.com/morrowind/mods/60256 Max Yari's Script Services (needed by Sneak is Good Now, Combat Juice)
+Max Yari Script Services*             | . | MaxYariScriptServices.omwscripts
+# https://www.nexusmods.com/morrowind/mods/60303 UI Toolkit (needed by IER, Controller UI Lite, Alchemy Redone, Questman)
+UIToolkit*                            | auto | UIToolkit.omwscripts
+# https://www.nexusmods.com/morrowind/mods/58053 (library; Best Friends Forever, which uses it, needs OpenMW 0.52: skipped)
+Follower Detection Util*              | . | FollowerDetectionUtil.omwscripts
+# https://www.nexusmods.com/morrowind/mods/60835 Inventory Extender Redone + 60836 Controller UI Lite (+ its MWE tweaks):
+# IER with OpenMW's controller menus (user's pick). Original Inventory Extender and Make A Profit: not installed.
+Inventory Extender Redone*            | auto | InventoryExtenderRedone.omwscripts
+TPA ControllerUI*                     | auto | TPA_ControllerUI.omwscripts
+# https://www.nexusmods.com/morrowind/mods/58064 Magic Window Extender, then Controller UI Lite's MWE tweaks over it
+Magic Window Extender*                | . | MagicWindowExtender.omwscripts; removeSpellFix.omwaddon
+MWE Tweaks*                           | auto |
+# https://www.nexusmods.com/morrowind/mods/59968, 59559, 59493, 58020 (Completionist: base + TR patch)
+InventoryCamera*                      | . | InventoryCamera.omwscripts
+TPA Alchemy Redone*                   | auto | TPA_Alchemy_Redone.omwscripts
+Questman*                             | . | questman.omwscripts
+Completionist*                        | . | Completionist.omwscripts; Completionist - TR Patch.omwscripts
+# Map + quest markers (user's pick): https://www.nexusmods.com/morrowind/mods/57881 (+ low-res map textures),
+# 58324, 57112, 57286, then 58701 Quest Markers Plus (after ProximityTool). Dynamic Map and Horizontal Compass: not installed.
+Advanced World Map v*                 | . | Advanced World Map.omwscripts; Advanced World Map - Gridmap.omwscripts
+Low res textures*                     | auto |
+Advanced World Map - Tracking*        | . | Advanced World Map - Tracking.omwscripts
+HUDMarkers*                           | auto | auto
+proximityTool*                        | . | proximityTool.omwscripts
+Quest Markers Plus*                   | . | quest_markers_plus.omwscripts
+# Gameplay: https://www.nexusmods.com/morrowind/mods/57952, 58589, 58691, 58693 (after TD + TR), 59782 (+ TR config), 58167
+Merits of Service*                    | . | MeritsOfService.omwscripts
+Commercium*                           | auto | FairTrade.omwscripts
+NiftySpellPack*                       | . | NiftySpellPack.omwaddon
+Unofficial Tamriel Rebuilt Spells*    | auto | Unofficial TR Spells.omwscripts
+Keychain*                             | . | keychain.omwscripts
+Config for Tamriel Rebuilt*           | . |
+Pretty Loot*                          | . | PrettyLoot.omwscripts
+# https://www.nexusmods.com/morrowind/mods/58990 Unique Uniques ("All" plugin; its More Unique assets folder too)
+Unique Uniques*                       | 00 Core; 05 More Unique Uniques; 01 All Uniques (Items, Creatures, Books, Jewelry, More Unique) | Unique Uniques.ESP
+# Combat: https://www.nexusmods.com/morrowind/mods/58299, 58307, 59154, 59155, 60362 (needs MSS), 58511 (GMSTs after BBC)
+Arrow Stick*                          | . | ArrowStick.omwscripts
+Ammo Count HUD*                       | . | AmmoCountHUD.omwscripts
+Move Like This*                       | . | MoveLikeThis.omwscripts
+CantTouchThis*                        | auto | cantouchthis.omwscripts
+The Combat Juice*                     | . | CombatJuice.omwscripts
+Bullseye*                             | . | Bullseye.omwscripts; BullseyeGMSTs.omwaddon
+# Stealth, world, NPCs: 58441 (needs MSS), 58443, 59428 AURA, 60051, 58986, 59046, 59069, 60121, 60161
+# (settings.cfg: use additional anim sources + smooth animation transitions on)
+Sneak Is Good Now*                    | . | SneakIsGoodNow.omwaddon; SneakIsGoodNow.omwscripts
+AnimatedLanternsAndSigns*             | . | AnimatedLanterns.omwaddon; AnimatedLanterns.omwscripts
+AURA*                                 | auto | auto
+Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts
+(OpenMW) Immersive FPV*               | . | OMW_FPV.omwaddon; OMW_FPV.omwscripts
+Sit Down Please*                      | . | SitDownPlease.omwscripts
+Consuming Animated*                   | . | Consuming Animated.omwscripts
+NpcPersonality*                       | auto | npcpersonality.omwscripts
+Daily Chores*                         | . | Daily Chores.omwscripts
