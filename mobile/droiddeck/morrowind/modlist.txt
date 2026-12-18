@@ -214,7 +214,9 @@ NpcPersonality*                       | auto | npcpersonality.omwscripts
 # player.lua). The voice packs are folders in the inbox, extracted on the Mac (one 5.7 GB copy).
 # 54137 "OpenMW Voices of Vvardenfell patch" is NOT used: a second voice player (double lines).
 Voices Of Vvardenfell - Scripts*      | 00 OpenMW | Voices of Vvardenfell.omwscripts
-Voices Of Vvardenfell - Voices*       | auto |
+# main voices: core + Patch for Purists folder (installed) + the two extras (Skyrim-style Neloth,
+# alternate Almalexia with a voice effect)
+Voices Of Vvardenfell - Voices*       | 00 Core; 01 Patch for Purists; 11 FurbyZone's Skyrim Neloth; 12 FurbyZone's Almalexia |
 Voices Of Vvardenfell Extended*       | auto |
 Kezyma Voices Of Vvardenfell - Script Patch* | . |
 OpenMW Voices of Vvardenfell patch*   | off |
