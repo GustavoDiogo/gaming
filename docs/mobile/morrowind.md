@@ -99,13 +99,25 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - INSTALLED 2026-12-17 23:28 (desktop Konsole): 103 mods, settings incl. smooth movement;
     test launch 23:29 clean (101 content files, no error lines, 59 FPS at the menu). The master
     check skipped N'Garde's ngardencgdescription.omwaddon (needs StatsWindow.ESP from Stats
-    Window Extender, not installed); removed from the list.
+    Window Extender, not installed then; see below).
   - Voices pushed 2026-12-18 ~00:30: main pack as a tar unpacked on the phone with the shell's
     tar (44,884 files, 3.3 GB, folders 00 Core, 01 Patch for Purists, 11 Skyrim Neloth,
     12 Almalexia), Extended as its 4 BSAs (3.3 GB). Phone free space after: 6.1 GB (98% used),
     the practical limit for more mods. Container dry run of the voice entries against the real
     files: 4 folders in place, 4 BSAs registered, one voice script. In-game voice playback:
     **UNTESTED** (DeX unplugged, phone asleep; applies at the next launch, no Konsole needed).
+    2026-12-18 10:06 launch: the sync registered the 4 voice folders and the 4 Extended BSAs,
+    no voice Lua errors.
+  - **Missed dependency, fixed 2026-12-18:** NCG 3.1.3 *requires* Stats Window Extender
+    (57727): its player script checks for `StatsWindow.omwscripts` + `StatsWindow.ESP` and,
+    when either is missing, shows "install and enable the following plugins" and turns itself
+    off. So NCG did nothing in the 10:06 session. Added before State-Based Magicka Regen (both
+    NCG and SBMR use `I.StatsWindow`; its page: load it before the mods that use it), and
+    N'Garde's ngardencgdescription.omwaddon is back on. Container dry run with the real
+    archives: order StatsWindow.ESP, StatsWindow.omwscripts, SBMR, NCG, N'Garde + description,
+    master check passed. Pushed to the inbox 10:10; applies at the next launch. With controller
+    menus on, its window replacer stays off (one-time notice); the vanilla stats menu is used
+    unless a toggle button is bound in its script settings. NCG working in game: **UNTESTED**.
 - **Graphics (user asked for better graphics 2026-12-17):** layer 1 settings (distant land at
   4 cells, sky blending, radial/exponential fog, water shader with reflections and no
   refraction, per-pixel shader lighting, normal/parallax maps, soft particles, 16x anisotropy) and

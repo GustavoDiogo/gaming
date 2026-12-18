@@ -115,6 +115,10 @@ Morrowind Comes Alive Patch*          | . | MCA.esm
 Better Balanced Combat*               | Main/Modules; Tamriel Rebuilt/Modules | Better Balanced Combat Base Module.esp; Better Balanced Combat Weapon Stats Module.esp; Better Balanced Combat - TR Patch Base Module.esp; Better Balanced Combat - TR Patch Weapon Stats Module.esp
 # https://www.nexusmods.com/morrowind/mods/58560 Magic Rebalance and Fixes (+ OAAB/TD item patches, Lua addon)
 Magic Rebalance And Fixes*            | 00 Core; 01 Patches; 02 OpenMW Lua | MRF-spells.omwaddon; MRF-spellspack.omwaddon; MRF-items.omwaddon; MRF-unique-items.omwaddon; MRF-OAAB-items.omwaddon; MRF-TD-items.omwaddon; MRF.omwscripts
+# https://www.nexusmods.com/morrowind/mods/57727 Stats Window Extender: required by Natural Character Growth
+# (its check names StatsWindow.omwscripts + StatsWindow.ESP); "load BEFORE" NCG, State-Based Magicka Regen, NGarde.
+# With controller menus on, its window replacer stays off (one-time notice); bind a button in its settings to open it.
+Stats Window Extender*                | . | StatsWindow.ESP; StatsWindow.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58254 (replaces Fair Magicka Regen: its author advises against two regen mods)
 State-Based Magicka Regen*            | 00 Core | state-based-magicka-regen.omwscripts
 # https://www.nexusmods.com/morrowind/mods/42796 (the "Faster" variant)
@@ -226,7 +230,7 @@ OpenMW Voices of Vvardenfell patch*   | off |
 Bullseye*                             | . | Bullseye.omwscripts; BullseyeGMSTs.omwaddon
 # https://www.nexusmods.com/morrowind/mods/58658 N'Garde active block/parry: after Bullseye and
 # Move-Like-This (their pages). Its ngardencgdescription.omwaddon (NCG skill text) needs
-# StatsWindow.ESP (Stats Window Extender, not installed): left out.
-NGarde*                               | auto | ngarde.omwscripts
+# StatsWindow.ESP (Stats Window Extender, loaded above).
+NGarde*                               | auto | ngarde.omwscripts; ngardencgdescription.omwaddon
 # Animated Lanterns: "keep the .omwaddon at the very bottom of your load order".
 AnimatedLanternsAndSigns*             | . | AnimatedLanterns.omwaddon; AnimatedLanterns.omwscripts
