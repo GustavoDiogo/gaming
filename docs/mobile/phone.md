@@ -49,6 +49,25 @@
   `uiautomator dump --display-id 0`, then `KEYCODE_SLEEP`.
 - DeX home: `input -d <logical id> keyevent 3`.
 
+## USB hub: video works, controllers and other USB devices don't
+
+- Cause (2026-12-18, VERIFIED): Samsung's "block USB while locked" (`settings get secure
+  block_usb_lock` = 1, the factory default). If the hub is plugged in while the phone is locked
+  (it locks itself the moment you dock), the kernel blocks every device behind the hub. Logcat
+  shows `usbrestrict` with `WORDS=timesecurerestrict` and `UsbHostManagerJNI: usb_device_open
+  failed`. DeX video still works because DisplayPort alt mode is not USB data. Unlocking later
+  does **not** bring the blocked devices back.
+- Fix without replugging: with the phone unlocked, `tools/adb-phone shell svc usb resetUsbPort`.
+  The DeX screen blinks once and everything behind the hub comes back (`usbDeviceAdded` lines in
+  logcat, a `securerelease` event first). Unplug and replug while unlocked does the same.
+- Check what the hub exposes: `logcat -b all -d | grep usbDeviceAdded`, and
+  `dumpsys input | grep -E "^ +[0-9]+: "` for input devices (a controller shows up there).
+  The new hub (2026-12-18) has two hub chips, two Ethernet adapters (wch.cn and ASIX AX88772A)
+  and a USB audio dongle behind it.
+- Permanent fix (NOT applied, needs the user's OK because it weakens USB protection while
+  locked): turn off the "block USB while locked" setting (`block_usb_lock` 0). Undo: set it back
+  to 1.
+
 ## Input injection
 
 - The `input` source goes before `-d`: `input mouse -d 14 tap X Y` (not `input -d 14 mouse ...`).
