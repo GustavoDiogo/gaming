@@ -67,9 +67,11 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     max composite geometry size 16 (Distant Landscapes), auto use object specular maps (GitD maps).
   - AURA is 1.26 GB (Nexus lists it as 0 MB). Two Nexus CDN links stalled at ~1 KB/s; fresh
     links from the same session downloaded at once.
-- **Fixes after the first game, 2026-12-17 23:00** (staged on the phone, `openmw-mods.py`
-  install from desktop-mode Konsole **pending**; until then the installed sync leaves Distant
-  Seafloor out instead of misplacing it):
+- **Fixes after the first game, 2026-12-17 23:00**, INSTALLED 23:18 (desktop Konsole) and
+  VERIFIED 23:20: launch log loads Morrowind, Tribunal, distant_seafloor_2.00.esm, Bloodmoon;
+  95 mods, no error lines at startup, menu at the new GUI scale, badge 60 FPS. The DeX logical
+  display id changes between sessions (6 -> 7): read it from `dumpsys window displays` before
+  sending keys.
   - Distant Seafloor must load BEFORE Bloodmoon.esm (its page; otherwise Solstheim becomes
     seafloor). The user caught it. modlist syntax `before Bloodmoon.esm: X.esm`.
   - Load-order rules from every mod page applied: NPC Personality below the animation mods,
