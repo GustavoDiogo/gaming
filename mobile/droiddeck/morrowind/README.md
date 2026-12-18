@@ -36,6 +36,11 @@ bash /sdcard/Download/openmw-setup/openmw-setup.sh
 3. Press Play on Morrowind in Steam. The launch extracts new archives and rewrites
    `openmw.cfg`. Result: `/sdcard/Download/openmw-launch.log`.
 
+`modlist.txt` options (see its header): `.` for the archive's top folder, `a/b` for nested
+option folders, `groundcover: X.esp` for grass plugins, `fallback: Key,Value` to override an
+`openmw.cfg` fallback line (the HD intro uses it), plugins whose masters are not loaded before
+them are skipped with an `ERROR` line in the launch log instead of stopping OpenMW.
+
 Remove a mod: delete its archive (its extracted folder is removed at the next launch) or comment
 its line out. Mods that need MWSE or MGE XE (Windows engine extensions) do not work in OpenMW.
 `openmw.cfg`'s `data=`, `content=` and `fallback-archive=` lines belong to the sync: changes made

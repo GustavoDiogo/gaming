@@ -4,22 +4,118 @@
 #
 # - pattern: matched (case-insensitive, * wildcards) against archive names in
 #   /sdcard/Download/morrowind-mods. A mod whose archive is not there is simply skipped.
-# - data folders: "auto" (find it) or the archive's option folders, ; separated.
-# - plugins: ; separated, "auto" (every .esp/.esm/.omwaddon/.omwscripts found), or empty.
+# - data folders: "auto" (find it), "." (the archive's top), or option folders, ; separated.
+#   "a/b" means folder a, then its subfolder b.
+# - plugins, ; separated: file names, "auto" (every .esp/.esm/.omwaddon/.omwscripts found),
+#   or empty. "groundcover: X.esp" loads X as grass. "fallback: Key,Value" overrides a
+#   fallback= line of openmw.cfg while the mod is installed.
 # - Comment a line out with # to turn a mod off. Archives not listed here load last, auto-detected.
+#   Plugins whose masters are not enabled before them are skipped (see openmw-launch.log).
 #
-# Light "vanilla+" pack, order and folders from modding-openmw.com's "I Heart Vanilla" list.
+# Order and options follow modding-openmw.com where it covers the mod. Chosen 2026-12-17.
 
-# Bug fixes. https://www.nexusmods.com/morrowind/mods/45096
+# ---- Shared assets, fixes
+# https://www.nexusmods.com/morrowind/mods/44537 (needed by Tamriel Rebuilt, OAAB, BCOM)
+Tamriel Data*                         | 00 Data Files; 01 Data Files - Normal Maps | Tamriel_Data.esm; Tamriel_Data.omwscripts
+# https://www.nexusmods.com/morrowind/mods/49042 (needed by Beautiful Cities)
+OAAB_Data*                            | 00 Core; 01 OpenMW Functions; 08 GitD Shacks Patch | OAAB_Data.esm; OAAB_Data.omwscripts
+# https://www.nexusmods.com/morrowind/mods/45096
 Patch for Purists*                    | auto | Patch for Purists.esm
 
-# Faster rendering + mesh fixes. https://www.nexusmods.com/morrowind/mods/45384
-Morrowind Optimization Patch*         | 00 Core; 01 Lake Fjalding Anti-Suck; 05 Graphic Herbalism Patch | Lake Fjalding Anti-Suck.ESP
+# ---- Bodies, heads, faces
+# https://www.nexusmods.com/morrowind/mods/3880 (needed by Better Clothes/Armor/Heads)
+Better Bodies*                        | Underwear/Data Files | Better Bodies.esp
+# https://www.nexusmods.com/morrowind/mods/42226
+Better Heads*                         | . | Better Heads.esm; Better Heads Tribunal addon.esm; Better Heads Bloodmoon addon.esm
+# https://www.nexusmods.com/morrowind/mods/14435 (the 4 packs only provide the BSAs the compilation uses)
+THE Argonian and Khajiit Facepack*    | auto |
+THE Breton*Facepack*                  | auto |
+THE Elven Facepack*                   | auto |
+THE Nord and Orc Facepack*            | auto |
+THE Facepack Compilation*             | auto | THE Facepack Compilation.esm
+# https://www.nexusmods.com/morrowind/mods/47617 (after Better Heads: wins on vanilla heads)
+kart_facelift_meshes*                 | auto |
+kart_facelift_textures*               | auto |
 
-# Fewer draw calls in heavy areas (vanilla-look textures).
-# https://github.com/MelchiorDahrk/Project-Atlas/releases (also Nexus 45399)
-Project*Atlas*                        | 00 Core; 01 Textures - Vanilla; 07 Graphic Herbalism Patch |
+# ---- Textures: MET first, specific replacers after it
+# https://www.nexusmods.com/morrowind/mods/46221
+Morrowind Enhanced Textures*          | auto |
+# https://www.nexusmods.com/morrowind/mods/42575 (2K + Bloodmoon + OpenMW normal/parallax maps)
+Landscape Retexture 2.6 2K*           | auto |
+Bloodmoon Landscape Retexture*        | auto |
+OpenMW Normal Map And Parallax Patch* | auto |
+# https://www.nexusmods.com/morrowind/mods/43520 (Shacks Docks and Ships, HQ)
+HQ Textures*                          | HQ/Data Files |
+# https://www.nexusmods.com/morrowind/mods/43940
+Ordo Arkitektora HQ*                  | auto |
+# https://www.nexusmods.com/morrowind/mods/3879
+Real Signposts*                       | . | RealSignposts.esp
 
-# Harvest plants by activating them (OpenMW's "graphic herbalism" setting is on by default).
-# Main file "Graphic Herbalism MWSE - OpenMW". https://www.nexusmods.com/morrowind/mods/46599
+# ---- Meshes
+# https://www.nexusmods.com/morrowind/mods/45384
+Morrowind Optimization Patch*         | 00 Core; 01 Lake Fjalding Anti-Suck; 02 Weapon Sheathing Patch; 05 Graphic Herbalism Patch | Lake Fjalding Anti-Suck.ESP
+# https://www.nexusmods.com/morrowind/mods/45399 (MET-style atlas textures, GitD + GH patches)
+Project*Atlas*                        | 00 Core; 01 Textures - MET; 02 Urns - Smoothed; 03 Redware - Smoothed; 04 Emperor Parasols - Smoothed; 06 Glow in the Dahrk Patch; 07 Graphic Herbalism Patch |
+# https://www.nexusmods.com/morrowind/mods/29906
+Psy_OMI*                              | auto |
+# https://www.nexusmods.com/morrowind/mods/44067
+Ingredients Mesh Replacer*            | auto |
+# https://www.nexusmods.com/morrowind/mods/42262, 36406, fix from 43795
+Better_Clothes*                       | . | Better Clothes_v1.1.esp
+MoreBetterClothes*                    | . | More Better Clothes.ESP
+BetterClothesMissingHandsFix*         | auto |
+# https://www.nexusmods.com/morrowind/mods/42509
+Better Morrowind Armor*               | Data Files | Better Morrowind Armor.esp
+# https://www.nexusmods.com/morrowind/mods/46069 (OpenMW version; settings.cfg weapon/shield sheathing on)
+WeaponSheathing*                      | auto |
+shield_sheathing_fix*                 | 01 vanilla |
+# https://www.nexusmods.com/morrowind/mods/46599 + ore UV fix from 43795
 Graphic Herbalism*                    | 00 Core + Vanilla Meshes |
+correct_uv_ore_gh_pluginless*         | auto |
+# https://www.nexusmods.com/morrowind/mods/43982
+Animation Compilation*                | auto |
+# https://www.nexusmods.com/morrowind/mods/45424
+Better Waterfalls*                    | 00 Core; 02 Tamriel Rebuilt Water |
+# https://www.nexusmods.com/morrowind/mods/45886 (Telvanni dormers come from BCOM's patch below)
+Glow in the Dahrk*                    | 00 Core; 01 Hi Res Window Texture Replacer; 07 Telvanni Tower Interior Glow OpenMW |
+# https://www.nexusmods.com/morrowind/mods/46232
+OpenMW Containers Animated*           | Containers Animated | Containers Animated.esp
+
+# ---- Lands and cities
+# https://www.nexusmods.com/morrowind/mods/42145
+Tamriel Rebuilt*                      | 00 Core; 01 Faction Integration | TR_Mainland.esm; TR_Factions.esp; tamrielrebuilt.omwscripts
+# https://www.nexusmods.com/morrowind/mods/50796 (hides the world edge with distant land on)
+Distant_Seafloor*                     | 00 Core; 01 Patch for vanilla Solstheim location | distant_seafloor_2.00.esm; distant seafloor bloodmoon edges fix.esp
+# https://www.nexusmods.com/morrowind/mods/46733 (grass; BCOM's edited versions below win by load order)
+Remiros' Groundcover*                 | 00 Core OpenMW; 03 TR Plugins | groundcover: Rem_AC.esp; groundcover: Rem_AI.esp; groundcover: Rem_AL.esp; groundcover: Rem_BC.esp; groundcover: Rem_GL.esp; groundcover: Rem_WG.esp; groundcover: Rem_Solstheim.esp; groundcover: Rem_AC_TR.esp; groundcover: Rem_AI_TR.esp; groundcover: Rem_AL_TR.esp; groundcover: Rem_AT_TR.esp; groundcover: Rem_BC_TR.esp; groundcover: Rem_GL_TR.esp; groundcover: Rem_RR_TR.esp; groundcover: Rem_VM_TR.esp; groundcover: Rem_WG_TR.esp
+# https://www.nexusmods.com/morrowind/mods/49231: default BCOM (no Waterworks), light options,
+# Atlas + GitD patches, Remiros grass patches; patches for PfP, Animated Morrowind (OpenMW), GitD dormers, TR
+Resources - Animated Morrowind*       | auto |
+Beautiful Cities of Morrowind - BCOM Core* | 00 Core; 02 Options/07 Taller Seyda Neen Lighthouse; 02 Options/09 Concept Art Ghostfence Pillars; 02 Options/16 Maar Gan; 04 Project Atlas and GiTD Patches/01 Project Atlas Patch; 04 Project Atlas and GiTD Patches/02 GITD + Atlas; 05 Grass Patches/01 Remiros Groundcover | Beautiful cities of Morrowind.ESP; BCOM_pathgrid_reset.ESP; BCOM - Taller Lighthouse.ESP; BCoM_Maar_Gan.ESP
+Beautiful Cities of Morrowind - Patches* | 01 Patch for Purists; 05 Animated Morrowind for OpenMW; 17 GITD Telvanni Dormers; 22 Tamriel Rebuilt patch | BCOM_PfP_patch.ESP; Animated_Morrowind - merged - OpenMW.esp; GITD_Telvanni_Dormers.ESP; TR_BCOM_Patch.ESP
+
+# ---- NPCs, gameplay, sound
+# https://www.nexusmods.com/morrowind/mods/6006 (8.2 + patch; its TR add-on needs the 2015 TR_Data.esm: skipped)
+Morrowind Comes Alive-*               | . | MCA.esm
+Morrowind Comes Alive Patch*          | . | MCA.esm
+# https://www.nexusmods.com/morrowind/mods/46596: modules without "Extras" (its magicka regen
+# would double Fair Magicka Regen) + TR patch. Replaces Accurate Attack (same change).
+Better Balanced Combat*               | Main/Modules; Tamriel Rebuilt/Complete | Better Balanced Combat Base Module.esp; Better Balanced Combat Effects Module.esp; Better Balanced Combat Weapon Stats Module.esp; Better Balanced Combat - Tamriel Rebuilt Patch.esp
+# https://www.nexusmods.com/morrowind/mods/42796 (the "Faster" variant)
+RUN FASTER*                           | Run Faster | RunFaster-Faster.ESP
+# https://www.nexusmods.com/morrowind/mods/39350
+Fair Magicka Regen*                   | . | Fair Magicka Regen 2.0b.esp
+# https://www.nexusmods.com/morrowind/mods/9967 (+ patch 1.1, which replaces the plugin)
+BetterSounds-*                        | Data Files | Better_Sounds.esp
+BetterSounds_Patch*                   | Data Files | Better_Sounds.esp; BS_BM_WeatherChange.esp
+
+# ---- Interface, loading screens, intro
+# https://www.nexusmods.com/morrowind/mods/46854 (HD buttons only; OpenMW 0.51 has the fonts)
+HD texture buttons*                   | auto |
+# https://www.nexusmods.com/morrowind/mods/43039 (its Morrowind.ini font part does not apply to OpenMW)
+Skyrim UI Overhaul*                   | Data Files |
+# https://www.nexusmods.com/morrowind/mods/42313, 43081
+LovelyLoadingScreens*                 | auto |
+HD Concept-art splash*                | auto |
+# https://www.nexusmods.com/morrowind/mods/39329 (16:9; the readme's "rename to mw_intro.bik")
+16x9 Version*                         | auto | fallback: Movies_New_Game,mw_intro_16x9_en.bik

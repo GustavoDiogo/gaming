@@ -22,10 +22,36 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   (Steam's x86 overlay libraries; OpenMW is arm64).
 - A non-Steam shortcut "OpenMW (Morrowind)" also exists (`shortcuts.vdf`, backup
   `shortcuts.vdf.bak-openmw-*` when one existed). Same wrapper.
-- Mods: Project Atlas (vanilla textures + GH patch) active. Patch for Purists, Morrowind
-  Optimization Patch and Graphic Herbalism are in the default `modlist.txt` and load once their
-  archives are in `/sdcard/Download/morrowind-mods`. Gameplay with mods, fps in the open world and
-  a physical controller in game: **UNTESTED**.
+- **Mod set 2026-12-17 (user's Nexus picks + dependencies): 53 archives**, load order and options
+  in `mobile/droiddeck/morrowind/modlist.txt` (the comments name every mod and why). Downloaded on
+  the Mac (Nexus free tier, ~2.3 MB/s) and pushed to `/sdcard/Download/morrowind-mods` (4.9 GB;
+  extracted 13 GB in `/root/games/morrowind-mods`). Dry run of the full list in an `ubuntu:26.04`
+  container with 7zip + unrar: all folders and plugins found, no plugin with a missing master.
+  INSTALLED on the phone 2026-12-17 21:50 via `openmw-setup.sh` in desktop-mode Konsole: 53 mods
+  active. VERIFIED 21:51 in desktop mode: OpenMW loaded all 42 content files + 16 groundcover
+  plugins with no errors, HD concept-art main menu shown; quit cleanly.
+  - The proot's `unrar` is unrar-free: it fails on solid and newer RARs (Better Heads, Better
+    Sounds patch). Setup now installs `7zip-rar` (multiverse) so 7-Zip extracts them. Undo:
+    `apt-get remove 7zip-rar`.
+  - Added dependencies: Better Bodies (Better Clothes/Armor/Heads), the 4 THE facepacks
+    (the compilation's BSAs), OAAB_Data (Beautiful Cities), Tamriel_Data (Tamriel Rebuilt).
+  - Not installed: MWSE (Windows engine extender; OpenMW has Lua), Better Dialogue Font and the
+    main TrueType-fonts file (OpenMW 0.51 ships TrueType fonts), Morrowind Graphics Guide Shaders
+    (MGE XE only), Accurate Attack (replaced by Better Balanced Combat, same change), Comes Alive's
+    TR add-on (needs the 2015 `TR_Data.esm`).
+  - Choices: Better Balanced Combat without its Extras module (magicka regen would double Fair
+    Magicka Regen); Beautiful Cities default (no Waterworks), light options, Atlas/GitD/Remiros
+    patches, PfP/Animated Morrowind (OpenMW)/GitD dormers/TR patches; Remiros grass from its
+    OpenMW folder + TR plugins, BCOM's edited versions win by load order.
+- **Graphics (user asked for better graphics 2026-12-17):** layer 1 settings (distant land at
+  4 cells, sky blending, radial/exponential fog, water shader with reflections and no
+  refraction, per-pixel shader lighting, normal/parallax maps, soft particles, 16x anisotropy) and
+  layer 2 mods (Distant Seafloor, Glow in the Dahrk, Landscape Retexture normal/parallax patch,
+  Tamriel_Data normal maps). Layer 3 (shadows, MOMW Post Processing Pack, MSAA) not applied:
+  only after measuring fps and skin temperature with layers 1-2. All in `SETTINGS` of
+  `openmw-mods.py`, written by `openmw-mods.py settings` (setup).
+- Gameplay with the full mod set, fps in the open world and a physical controller in game:
+  **UNTESTED**.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
@@ -79,6 +105,10 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   with Steam closed (no backup exists if the file was created new: then delete the file).
 
 ## Gotchas
+
+- Mouse clicks on OpenMW's menu over adb (`input mouse -d <id> tap`) worked once (20:13) and
+  were ignored later (21:52) after Konsole had focus. At the main menu with no game running,
+  `pkill -TERM -f /usr/games/openmw` from a new Konsole quits it cleanly ("Quitting peacefully").
 
 - `timeout N openmw-launch.sh` does not stop OpenMW: it kills the wrapper only. Close OpenMW from
   its menu (on DeX: `input mouse -d <logical id> tap <x> <y>` on Exit).

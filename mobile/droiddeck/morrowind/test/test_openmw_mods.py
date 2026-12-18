@@ -22,6 +22,12 @@ def load(env):
     return m
 
 
+def plugin(*masters):
+    """Minimal TES3 plugin: a header record holding MAST subrecords."""
+    sub = b"".join(b"MAST" + struct.pack("<i", len(m) + 1) + m.encode() + b"\0" for m in masters)
+    return b"TES3" + struct.pack("<i", len(sub)) + b"\0" * 8 + sub
+
+
 def make_zip(path, files):
     with zipfile.ZipFile(path, "w") as z:
         for name, data in files.items():
@@ -60,9 +66,12 @@ class ModlistTest(Base):
 
     def test_default_modlist_parses_and_is_seeded(self):
         mods = self.run_quiet(self.m.load_modlist)
-        self.assertEqual(len(mods), 4)
+        lines = [l for l in self.m.DEFAULT_MODLIST.read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
+        self.assertEqual(len(mods), len(lines))  # every non-comment line parses
+        self.assertNotIn("ignored", self.out.getvalue())
         self.assertTrue((self.inbox / "modlist.txt").exists())
-        self.assertEqual(mods[0].plugins, ["Patch for Purists.esm"])
+        purists = next(m for m in mods if m.pattern.startswith("Patch for Purists"))
+        self.assertEqual(purists.plugins, ["Patch for Purists.esm"])
 
 
 class SyncTest(Base):
@@ -149,6 +158,75 @@ class SyncTest(Base):
         data = self.cfg_lines("data=")
         self.assertIn(f'data="{self.tmp}/mods/Zed Options-2/00 Core"', data)
         self.assertNotIn(f'data="{self.tmp}/mods/Zed Options-2/01 Alt"', data)
+
+    def test_groundcover_plugins(self):
+        (self.inbox / "modlist.txt").write_text("Grass* | auto | groundcover: Rem_AC.esp; Grass.esp; groundcover: Missing.esp\n")
+        make_zip(self.inbox / "Grass Mod-1.zip", {"Rem_AC.esp": "x", "Grass.esp": "x", "meshes/g.nif": "x"})
+        self.run_quiet(self.m.sync)
+        self.assertEqual(self.cfg_lines("groundcover="), ["groundcover=Rem_AC.esp"])
+        self.assertIn("content=Grass.esp", self.cfg_lines("content="))
+        self.assertNotIn("content=Rem_AC.esp", self.cfg_lines("content="))
+        self.assertIn("plugin 'groundcover: Missing.esp' not found", self.out.getvalue())
+        # a rerun drops the old groundcover lines instead of duplicating them
+        self.run_quiet(self.m.sync)
+        self.assertEqual(self.cfg_lines("groundcover="), ["groundcover=Rem_AC.esp"])
+
+    def test_root_and_nested_folders(self):
+        (self.inbox / "modlist.txt").write_text(
+            "Alive* | .; Addons | Alive.esm; Alive - TR.esp\n"
+            "Bodies* | Underwear/Data Files | Bodies.esp\n")
+        make_zip(self.inbox / "Alive-8.zip", {"Alive.esm": "x", "Meshes/m.nif": "x", "Addons/Alive - TR.esp": "x"})
+        make_zip(self.inbox / "Bodies-2.zip", {"Nude/Data Files/Bodies.esp": "nude", "Underwear/Data Files/Bodies.esp": "uw",
+                                               "Underwear/Data Files/Meshes/b.nif": "x"})
+        self.run_quiet(self.m.sync)
+        mods = self.tmp / "mods"
+        self.assertEqual(self.cfg_lines("data=")[1:4], [
+            f'data="{mods}/Alive-8"', f'data="{mods}/Alive-8/Addons"', f'data="{mods}/Bodies-2/Underwear/Data Files"'])
+        self.assertEqual(self.cfg_lines("content=")[3:6], ["content=Alive.esm", "content=Alive - TR.esp", "content=Bodies.esp"])
+
+    def test_plugin_with_missing_master_is_not_enabled(self):
+        (self.inbox / "modlist.txt").write_text(
+            "Base* | auto | Base.esm\nAddon* | auto | Good.esp; Old.esp; Early.esp\n")
+        make_zip(self.inbox / "Base-1.zip", {"Base.esm": plugin("Morrowind.esm")})
+        make_zip(self.inbox / "Addon-1.zip", {"Good.esp": plugin("Morrowind.esm", "Base.esm"),
+                                              "Old.esp": plugin("TR_Data.esm"),
+                                              "Early.esp": plugin("Later.esm")})
+        self.run_quiet(self.m.sync)
+        content = self.cfg_lines("content=")
+        self.assertIn("content=Good.esp", content)
+        self.assertNotIn("content=Old.esp", content)
+        self.assertNotIn("content=Early.esp", content)
+        self.assertIn("ERROR Old.esp needs ['TR_Data.esm']", self.out.getvalue())
+
+    def test_read_masters(self):
+        p = self.tmp / "x.esp"
+        p.write_bytes(plugin("Morrowind.esm", "Tamriel_Data.esm"))
+        self.assertEqual(self.m.read_masters(p), ["Morrowind.esm", "Tamriel_Data.esm"])
+        (self.tmp / "y.esp").write_bytes(b"junk")
+        self.assertEqual(self.m.read_masters(self.tmp / "y.esp"), [])
+
+    def test_fallback_override_and_restore(self):
+        cfg = self.cfgdir / "openmw.cfg"
+        cfg.write_text(cfg.read_text() + "fallback=Movies_New_Game,mw_intro.bik\n")
+        (self.inbox / "modlist.txt").write_text("Intro* | auto | fallback: Movies_New_Game,mw_intro_hd.bik\n")
+        make_zip(self.inbox / "Intro HD-1.zip", {"Video/mw_intro_hd.bik": "x"})
+        self.run_quiet(self.m.sync)
+        self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,mw_intro_hd.bik"])
+        self.run_quiet(self.m.sync)  # idempotent
+        self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,mw_intro_hd.bik"])
+        (self.inbox / "Intro HD-1.zip").unlink()
+        self.run_quiet(self.m.sync)
+        self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,mw_intro.bik"])
+        self.assertFalse((self.cfgdir / ".openmw-mods-fallbacks.json").exists())
+
+    def test_fallback_added_then_removed_when_absent_originally(self):
+        (self.inbox / "modlist.txt").write_text("Intro* | auto | fallback: Movies_New_Game,hd.bik\n")
+        make_zip(self.inbox / "Intro HD-1.zip", {"Video/hd.bik": "x"})
+        self.run_quiet(self.m.sync)
+        self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,hd.bik"])
+        (self.inbox / "Intro HD-1.zip").unlink()
+        self.run_quiet(self.m.sync)
+        self.assertEqual(self.cfg_lines("fallback=Movies"), [])
 
     def test_cfg_quoting(self):
         self.assertEqual(self.m.cfg_quote('/a & "b"'), '"/a && &"b&""')

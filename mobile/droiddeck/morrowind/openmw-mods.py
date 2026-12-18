@@ -13,6 +13,7 @@ Paths can be overridden with environment variables (used by the tests): MW_DATA,
 MODS_IN, MODS_DIR, STEAM_ROOT.
 """
 import fnmatch
+import json
 import os
 import shutil
 import struct
@@ -38,8 +39,10 @@ ARCHIVE_EXT = (".7z", ".zip", ".rar")
 CONTENT_EXT = (".esm", ".esp", ".omwaddon", ".omwscripts", ".omwgame")
 DATA_DIRS = {"meshes", "textures", "icons", "bookart", "sound", "music", "splash", "fonts",
              "video", "scripts", "l10n", "shaders", "distantland", "grass"}
-MANAGED_KEYS = ("data=", "content=", "fallback-archive=")
-MARK = "# managed by openmw-mods.py: data/content/fallback-archive lines are rewritten at launch"
+MANAGED_KEYS = ("data=", "content=", "fallback-archive=", "groundcover=")
+GC = "groundcover:"  # modlist plugin prefix: load as OpenMW groundcover (grass), not as content
+FB = "fallback:"     # modlist entry "fallback: Key,Value": override that fallback= line while the mod is active
+MARK = "# managed by openmw-mods.py: data/content/fallback-archive/groundcover lines are rewritten at launch"
 
 
 def log(msg):
@@ -178,6 +181,19 @@ def find_named(top, name):
     return None
 
 
+def find_path(top, spec):
+    """'.' = the archive's top folder; 'a/b' = folder a (found at any depth), then its child b."""
+    if spec.strip() in (".", "./"):
+        return top
+    first, *rest = [p for p in spec.split("/") if p.strip()]
+    d = find_named(top, first.strip())
+    for part in rest:
+        if d is None:
+            return None
+        d = next((s for s in subdirs(d) if s.name.lower() == part.strip().lower()), None)
+    return d
+
+
 def content_files(dirs):
     out = []
     for d in dirs:
@@ -193,7 +209,7 @@ def resolve(mod, top):
     else:
         dirs = []
         for f in mod.folders:
-            d = find_named(top, f)
+            d = find_path(top, f)
             if d is None:
                 log(f"{top.name}: folder {f!r} not found, skipped")
             else:
@@ -207,11 +223,65 @@ def resolve(mod, top):
     else:
         plugins = []
         for p in mod.plugins:
-            if p.lower() in present:
-                plugins.append(present[p.lower()])
+            if p.lower().startswith(FB):
+                plugins.append(FB + p[len(FB):].strip())
+                continue
+            gc = p.lower().startswith(GC)
+            name = p[len(GC):].strip() if gc else p
+            if name.lower() in present:
+                plugins.append((GC if gc else "") + present[name.lower()])
             else:
                 log(f"{top.name}: plugin {p!r} not found, not enabled (OpenMW would refuse to start)")
     return dirs, plugins
+
+
+# ---------------------------------------------------------------- masters
+
+def read_masters(path):
+    """Master files named in a TES3 plugin header (MAST subrecords); [] if unreadable."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(16)
+            if head[:4] != b"TES3":
+                return []
+            data = f.read(struct.unpack("<i", head[4:8])[0])
+    except OSError:
+        return []
+    out, i = [], 0
+    while i + 8 <= len(data):
+        name, size = data[i:i + 4], struct.unpack("<i", data[i + 4:i + 8])[0]
+        if name == b"MAST":
+            out.append(data[i + 8:i + 8 + size].split(b"\0")[0].decode("latin-1"))
+        i += 8 + size
+    return out
+
+
+def check_masters(entries):
+    """Drop plugins whose masters are not enabled before them: OpenMW refuses to start otherwise."""
+    loaded = {m.lower() for m in MASTERS if (MW_DATA / m).exists()}
+    out = []
+    for dirs, plugins in entries:
+        files = {}
+        for d in dirs:
+            for e in d.iterdir():
+                if e.is_file():
+                    files[e.name.lower()] = e
+        keep = []
+        for p in plugins:
+            if p.startswith(FB):
+                keep.append(p)
+                continue
+            name = p[len(GC):] if p.startswith(GC) else p
+            missing = [m for m in read_masters(files.get(name.lower(), Path("/nonexistent")))
+                       if m.lower() not in loaded]
+            if missing:
+                log(f"ERROR {name} needs {missing} enabled before it: not enabled")
+                continue
+            keep.append(p)
+            if not p.startswith(GC):
+                loaded.add(name.lower())
+        out.append((dirs, keep))
+    return out
 
 
 # ---------------------------------------------------------------- openmw.cfg
@@ -236,12 +306,23 @@ def write_cfg(mod_entries):
             bsas += sorted((e.name for e in d.iterdir() if e.is_file() and e.name.lower().endswith(".bsa")),
                            key=str.lower)
     content = [m for m in MASTERS if (MW_DATA / m).exists()]
+    groundcover, fallbacks = [], {}
     for _, plugins in mod_entries:
-        content += [p for p in plugins if p.lower() not in {c.lower() for c in content}]
+        for p in plugins:
+            if p.startswith(FB):
+                key, _, value = p[len(FB):].partition(",")
+                fallbacks[key.strip()] = value.strip()
+            elif p.startswith(GC):
+                if p[len(GC):].lower() not in {g.lower() for g in groundcover}:
+                    groundcover.append(p[len(GC):])
+            elif p.lower() not in {c.lower() for c in content}:
+                content.append(p)
+    keep = apply_fallbacks(keep, fallbacks)
     lines = keep + ["", MARK]
     lines += [f"data={cfg_quote(d)}" for d in data]
     lines += [f"fallback-archive={b}" for b in bsas]
     lines += [f"content={c}" for c in content]
+    lines += [f"groundcover={g}" for g in groundcover]
     new = "\n".join(lines) + "\n"
     if cfg.exists() and cfg.read_text(encoding="utf-8") == new:
         return False
@@ -251,6 +332,35 @@ def write_cfg(mod_entries):
     tmp.write_text(new, encoding="utf-8")
     tmp.replace(cfg)
     return True
+
+
+def apply_fallbacks(lines, overrides):
+    """Set fallback=Key,Value for active overrides; restore the original value once a mod is gone."""
+    state_file = CFG_DIR / ".openmw-mods-fallbacks.json"
+    state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
+    out, seen = [], set()
+    for line in lines:
+        if line.startswith("fallback="):
+            key, _, value = line[len("fallback="):].partition(",")
+            if key in overrides:
+                state.setdefault(key, value)
+                line = f"fallback={key},{overrides[key]}"
+                seen.add(key)
+            elif key in state:
+                original = state.pop(key)
+                if original is None:  # the line did not exist before the mod added it
+                    continue
+                line = f"fallback={key},{original}"
+        out.append(line)
+    for key in overrides:
+        if key not in seen:
+            state.setdefault(key, None)
+            out.append(f"fallback={key},{overrides[key]}")
+    if state:
+        state_file.write_text(json.dumps(state), encoding="utf-8")
+    elif state_file.exists():
+        state_file.unlink()
+    return out
 
 
 def sync():
@@ -283,7 +393,7 @@ def sync():
                 and (d / ".openmw-mods-source").exists():
             log(f"removing {d.name} (its archive is gone)")
             shutil.rmtree(d, ignore_errors=True)
-    changed = write_cfg(entries)
+    changed = write_cfg(check_masters(entries))
     log(f"{len(entries)} mod(s) active; openmw.cfg {'updated' if changed else 'unchanged'}")
     return 0
 
@@ -296,6 +406,29 @@ SETTINGS = [
     ("Video", "window mode", "1"),              # windowed fullscreen = the session's size
     ("Video", "minimize on focus loss", "false"),
     ("Video", "framerate limit", "60"),         # thermals: no point above the display rate
+    ("Game", "weapon sheathing", "true"),       # uses Weapon Sheathing's meshes when installed
+    ("Game", "shield sheathing", "true"),
+    ("Groundcover", "enabled", "true"),         # grass mods; their plugins load as groundcover=
+    ("Groundcover", "density", "0.5"),          # phone GPU: half density, shorter distance
+    ("Groundcover", "rendering distance", "4096.0"),
+    ("Groundcover", "stomp intensity", "2"),    # what grass mods were made for (MOMW)
+    # Graphics layer 1 (2026-12-17): distant land, water shader, per-pixel lighting, normal maps.
+    ("Terrain", "distant terrain", "true"),
+    ("Camera", "viewing distance", "32768.0"),  # 4 cells (8192 units each); vanilla is ~0.9
+    ("Fog", "sky blending", "true"),
+    ("Fog", "radial fog", "true"),
+    ("Fog", "exponential fog", "true"),
+    ("General", "anisotropy", "16"),
+    ("Shaders", "force per pixel lighting", "true"),
+    ("Shaders", "lighting method", "shaders"),
+    ("Shaders", "auto use object normal maps", "true"),
+    ("Shaders", "auto use terrain normal maps", "true"),
+    ("Shaders", "auto use terrain specular maps", "true"),
+    ("Shaders", "apply lighting to environment maps", "true"),
+    ("Shaders", "soft particles", "true"),
+    ("Water", "shader", "true"),
+    ("Water", "refraction", "false"),           # refraction doubles the water cost
+    ("Water", "reflection detail", "2"),        # sky + terrain + buildings, not actors
 ]
 
 

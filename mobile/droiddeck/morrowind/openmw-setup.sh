@@ -29,6 +29,13 @@ if ls "$src"/debs/*.deb >/dev/null 2>&1; then
     echo "ABORT: apt install failed"; exit 1; }
 fi
 [ -x /usr/games/openmw ] || { echo "ABORT: openmw not installed"; exit 1; }
+# RAR support for 7-Zip (multiverse). The proot's unrar is unrar-free: it fails on solid and
+# newer RARs (Better Heads, Better Sounds patch, 2026-12-17).
+# (dpkg-query -W alone succeeds for known-but-not-installed packages: check the status.)
+if ! dpkg-query -W -f '${Status}' 7zip-rar 2>/dev/null | grep -q 'install ok installed'; then
+  apt-get update -qq
+  DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends 7zip-rar || echo "WARN: 7zip-rar not installed"
+fi
 dpkg-query -W openmw openmw-data openmw-launcher
 
 ini="/root/.local/share/Steam/steamapps/common/Morrowind/Morrowind.ini"
