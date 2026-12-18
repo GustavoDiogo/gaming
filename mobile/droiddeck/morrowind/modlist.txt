@@ -223,7 +223,8 @@ OpenMW Voices of Vvardenfell patch*   | off |
 # Bullseye: "load BullseyeGMSTs.omwaddon after any combat-affecting mods or simply last".
 Bullseye*                             | . | Bullseye.omwscripts; BullseyeGMSTs.omwaddon
 # https://www.nexusmods.com/morrowind/mods/58658 N'Garde active block/parry: after Bullseye and
-# Move-Like-This (their pages); its NCG description plugin since NCG is installed
-NGarde*                               | auto | ngarde.omwscripts; ngardencgdescription.omwaddon
+# Move-Like-This (their pages). Its ngardencgdescription.omwaddon (NCG skill text) needs
+# StatsWindow.ESP (Stats Window Extender, not installed): left out.
+NGarde*                               | auto | ngarde.omwscripts
 # Animated Lanterns: "keep the .omwaddon at the very bottom of your load order".
 AnimatedLanternsAndSigns*             | . | AnimatedLanterns.omwaddon; AnimatedLanterns.omwscripts
