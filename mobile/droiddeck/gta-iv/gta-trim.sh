@@ -1,5 +1,5 @@
 #!/bin/bash
-# Steam launch wrapper for GTA IV on DroiDeck (v8).
+# Steam launch wrapper for GTA IV on DroiDeck (v9).
 # Once the game is IN GAMEPLAY (city map archives open), close the Rockstar Launcher +
 # Social Club (~0.5 GB resident plus swap) so Android's memory killer stops closing DroiDeck.
 # v2 closed them a fixed 90 s after GTAIV.exe started; if the player was still on the
@@ -34,6 +34,16 @@
 # Costs ~0.7 GB more than v7; free swap and memory are logged at the trim and 60 s later to see
 # whether that is affordable. Back to v7 (also close stub + Launcher):
 # touch /sdcard/Download/gta-trim.kill-launcher
+# v9 (2026-12-17): v8 FAILED (closing Social Club with the Launcher alive -> "CEF browser crashed"
+# dialog, whose OK closes the game), and v7 brings the "Unexpected Error" overlay back. Default is
+# now FREEZE: once in gameplay, stop (SIGSTOP) the Social Club renderer processes instead of
+# closing anything. They used ~0.75 of a core with the game paused (2026-12-17) and are only
+# Chromium page renderers; their browser, the Launcher and RockstarService stay running, so
+# nothing should see a crash or lose its connection (hypothesis under test). New renderers are
+# frozen as they appear; all are resumed when the game exits. Whether SIGSTOP holds under
+# DroiDeck's proot is checked 10 s after the freeze and logged ("freeze holding" or WARNING).
+# Resume them mid-game (and freeze nothing while the file exists):
+# touch /sdcard/Download/gta-trim.thaw. gta-trim.kill-launcher still selects v7 (close, no freeze).
 # Disable (until the file is deleted): touch /sdcard/Download/gta-trim.off
 # Remove: clear GTA IV's launch options in Steam (backup of localconfig.vdf kept).
 # Steam's overlay preload is meant for the game, not for this script's own tools (every pgrep
@@ -52,6 +62,8 @@ ROCKSTAR='SocialClubHelper\.exe|RockstarErrorHandler\.exe'
 KILL_LAUNCHER_FILE=${GTA_TRIM_KILL_LAUNCHER:-/sdcard/Download/gta-trim.kill-launcher}
 KILL_LAUNCHER=
 [ -e "$KILL_LAUNCHER_FILE" ] && { KILL_LAUNCHER=1; ROCKSTAR="$ROCKSTAR"'|Launcher\\Launcher\.exe'; }
+FREEZE='SocialClubHelper\.exe .*--type=renderer'   # v9 default: stop these, close nothing
+THAW_FILE=${GTA_TRIM_THAW:-/sdcard/Download/gta-trim.thaw}
 KILL_SERVICE_FILE=${GTA_TRIM_KILL_SERVICE:-/sdcard/Download/gta-trim.kill-service}
 [ -e "$KILL_SERVICE_FILE" ] && ROCKSTAR="$ROCKSTAR|RockstarService\.exe"
 WORLD='pc/data/maps/.+\.img'         # city map archives: only open once a game is loaded
@@ -168,13 +180,53 @@ if [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 524288 ]; then
 fi
 
 {
-  echo "=== $(date '+%F %T') v8 settings"
+  echo "=== $(date '+%F %T') v9 settings"
   [ -e "$OFF_FILE" ] || backup_saves "before launch"
   apply_ff_overrides
   apply_cmdline
 } >>"$LOG" 2>&1
 
-# Wait for gameplay, then close the stub and Rockstar. Returns 1 when the game never ran.
+# Process state letter from /proc/<pid>/stat (T = stopped), and its CPU ticks (utime + stime).
+pstate() { awk '{sub(/^.*\) /, ""); print $1}' "/proc/$1/stat" 2>/dev/null; }
+pticks() { awk '{sub(/^.*\) /, ""); print $12 + $13}' "/proc/$1/stat" 2>/dev/null; }
+
+# Stop every Social Club renderer not stopped yet; prints one line per newly frozen pid.
+freeze_new() {
+  local p
+  [ -e "$THAW_FILE" ] && return 0
+  for p in $(pgrep -f "$FREEZE"); do
+    [ "$(pstate "$p")" = T ] && continue
+    kill -STOP "$p" 2>/dev/null && echo "$(date '+%T') froze pid $p"
+  done
+}
+# Resume every Social Club renderer. $1 = why, for the log.
+thaw_all() {
+  local p n=0
+  for p in $(pgrep -f "$FREEZE"); do
+    [ "$(pstate "$p")" = T ] || continue
+    kill -CONT "$p" 2>/dev/null && n=$((n + 1))
+  done
+  [ "$n" -gt 0 ] && echo "$(date '+%T') resumed $n Social Club renderer(s) ($1)"
+  return 0
+}
+# 10 s after the freeze: are the renderers still stopped and not using CPU? (proot traces every
+# process, so a stop might not hold there.)
+check_freeze() {
+  local p n=0 held=0 before after
+  declare -A t0
+  for p in $(pgrep -f "$FREEZE"); do t0[$p]=$(pticks "$p"); done
+  sleep 10
+  for p in "${!t0[@]}"; do
+    [ -d "/proc/$p" ] || continue
+    n=$((n + 1)); before=${t0[$p]}; after=$(pticks "$p")
+    [ "$(pstate "$p")" = T ] && [ "$after" = "$before" ] && held=$((held + 1))
+  done
+  if [ "$n" -gt 0 ] && [ "$held" = "$n" ]; then echo "$(date '+%T') freeze holding: $held/$n renderers stopped, no CPU used"
+  else echo "$(date '+%T') WARNING freeze not holding: $held/$n renderers stopped with no CPU used"; fi
+}
+
+# Wait for gameplay, then freeze Social Club (v9) or close the stub and Rockstar (kill-launcher).
+# Returns 1 when the game never ran.
 trim() {
   local p t=0 n=0
   for _ in $(seq 1 120); do pgrep -f "$GAME" >/dev/null && break; sleep 5; done
@@ -193,10 +245,20 @@ trim() {
   echo "$(date '+%T') gameplay detected ($n archives), settling ${SETTLE}s; $(mem_free)"
   sleep "$SETTLE"
   pgrep -f "$GAME" >/dev/null || { echo "$(date '+%T') game already exited, nothing done"; return 0; }
-  if [ -n "$KILL_LAUNCHER" ]; then
-    echo "$(date '+%T') closing stub:"; pgrep -af "$STUB" | cut -c1-120
-    pkill -KILL -f "$STUB"; sleep 1
+  if [ -z "$KILL_LAUNCHER" ]; then
+    if [ -e "$THAW_FILE" ]; then echo "$(date '+%T') gta-trim.thaw present: nothing frozen"
+    else
+      echo "$(date '+%T') freezing Social Club renderers:"; pgrep -af "$FREEZE" | cut -c1-120
+      freeze_new; check_freeze
+    fi
+    pgrep -f "$GAME" >/dev/null && echo "$(date '+%T') OK: game still running" \
+      || echo "$(date '+%T') WARNING: game exited after the freeze"
+    echo "$(date '+%T') after trim: $(mem_free)"
+    TRIMMED=1; FROZE=1
+    return 0
   fi
+  echo "$(date '+%T') closing stub:"; pgrep -af "$STUB" | cut -c1-120
+  pkill -KILL -f "$STUB"; sleep 1
   echo "$(date '+%T') closing Rockstar:"; pgrep -af "$ROCKSTAR" | cut -c1-120
   pkill -TERM -f "$ROCKSTAR"; sleep 5; pkill -KILL -f "$ROCKSTAR"
   sleep 20
@@ -222,18 +284,22 @@ watch_game() {
       echo "$(date '+%T') 60 s after trim: $(mem_free)"
     fi
     [ $((t % SAVE_EVERY)) -eq 0 ] && backup_saves "while playing"
+    if [ -n "$FROZE" ]; then
+      if [ -e "$THAW_FILE" ]; then thaw_all "gta-trim.thaw present"; else freeze_new; fi
+    fi
   done
   echo "$(date '+%T') game exited"
+  [ -n "$FROZE" ] && thaw_all "game exited"
   backup_saves "after exit"
 }
 
 (
   exec >>"$LOG" 2>&1 </dev/null
   case "$ROCKSTAR" in *RockstarService*) svc="closing RockstarService" ;; *) svc="keeping RockstarService" ;; esac
-  case "$ROCKSTAR" in *Launcher*) lch="closing stub + Launcher" ;; *) lch="keeping stub + Launcher" ;; esac
-  echo "=== $(date '+%F %T') start (v8: wait for gameplay, settle ${SETTLE}s, poll 5s, $lch, $svc)"
+  case "$ROCKSTAR" in *Launcher*) lch="closing stub + Launcher, $svc" ;; *) lch="freezing Social Club renderers, closing nothing" ;; esac
+  echo "=== $(date '+%F %T') start (v9: wait for gameplay, settle ${SETTLE}s, poll 5s, $lch)"
   if [ -e "$OFF_FILE" ]; then echo "disabled (gta-trim.off present)"; exit 0; fi
-  TRIMMED=
+  TRIMMED=; FROZE=
   trim && watch_game
 ) &
 [ -n "${GAME_LD_PRELOAD+x}" ] && export LD_PRELOAD="$GAME_LD_PRELOAD"

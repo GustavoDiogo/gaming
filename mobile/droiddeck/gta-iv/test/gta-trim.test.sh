@@ -6,7 +6,7 @@ set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 W=$(mktemp -d); trap 'pkill -f "fake-gta-test" 2>/dev/null; rm -rf "$W"' EXIT
 fails=0
-export GTA_SAVES="$W/saves" GTA_BACKUPS="$W/backups" GTA_SAVE_EVERY=5 GTA_SERVICE_CHECK=5
+export GTA_SAVES="$W/saves" GTA_BACKUPS="$W/backups" GTA_SAVE_EVERY=5 GTA_SERVICE_CHECK=5 GTA_TRIM_THAW="$W/thaw"
 mkdir -p "$W/saves/ABCD1234"; echo one >"$W/saves/ABCD1234/SGTA400"; echo cfg >"$W/saves/ABCD1234/other.dat"
 ok()   { echo "ok   $1"; }
 fail() { echo "FAIL $1"; fails=$((fails + 1)); }
@@ -21,8 +21,13 @@ start_rockstar() {
   fake 'C:\Program Files\Rockstar Games\Launcher\Launcher.exe'
   fake 'C:\Program Files\Rockstar Games\Launcher\RockstarService.exe'
   fake 'C:\Program Files\Rockstar Games\Launcher\ThirdParty\Crashpad\RockstarErrorHandler.exe'
-  fake 'C:\Program Files\Rockstar Games\Social Club\SocialClubHelper.exe --type=renderer'
+  fake 'C:\Program Files\Rockstar Games\Social Club\SocialClubHelper.exe --type=renderer --rgsc-is-launcher=1'
+  fake 'C:\Program Files\Rockstar Games\Social Club\SocialClubHelper.exe --type=gpu-process'
+  fake 'C:\Program Files\Rockstar Games\Social Club\SocialClubHelper.exe --rgsc-is-launcher=1'
 }
+REND='SocialClubHelper\.exe --type=renderer'
+# state letters (T = stopped) of every process matching $1, sorted and joined
+states() { local p; for p in $(pgrep -f "$1"); do awk '{sub(/^.*\) /, ""); print $1}' "/proc/$p/stat"; done | sort | tr -d '\n'; }
 # the game: holds a city map archive open, like GTAIV.exe once a game is loaded
 start_game() { (exec 3<"$W/game/pc/data/maps/a.img"; exec -a 'S:\steamapps\common\Grand Theft Auto IV\GTAIV\GTAIV.exe fake-gta-test' sleep 600) & }
 alive() { pgrep -f "$1" >/dev/null; }
@@ -36,24 +41,41 @@ run_case() {  # $1 = name, $2 = 1 to create the kill-service file, $3 = 1 for ki
     GTA_GAMEDIR="$W/game" GTA_FF_OVR="$W/none" GTA_CMDLINE_SRC="$W/none" \
     LD_PRELOAD=/nonexistent/gameoverlayrenderer.so \
     bash "$HERE/gta-trim.sh" true
-  for _ in $(seq 1 40); do grep -q "OK: game still running\|WARNING" "$log" 2>/dev/null && break; sleep 1; done
+  for _ in $(seq 1 40); do grep -q "OK: game still running\|WARNING: game" "$log" 2>/dev/null && break; sleep 1; done
   echo "--- $1 log:"; sed 's/^/    /' "$log"
 }
 
 run_case keep 0
 log="$W/keep.log"
-grep -q "start (v8: .*keeping stub + Launcher, keeping RockstarService)" "$log" && ok "keep: logs v8, keeping stub, Launcher, RockstarService" || fail "keep: start line"
-alive 'RockstarService\.exe' && ok "keep: RockstarService still running" || fail "keep: RockstarService was killed"
-alive 'Launcher\\Launcher\.exe' && ok "keep: Launcher still running" || fail "keep: Launcher was killed"
-alive '\\PlayGTAIV\.exe' && ok "keep: stub still running" || fail "keep: stub was killed"
-alive 'SocialClubHelper\.exe' && fail "keep: Social Club survived" || ok "keep: Social Club closed"
-alive 'RockstarErrorHandler\.exe' && fail "keep: error handler survived" || ok "keep: error handler closed"
-grep -q "closing stub" "$log" && fail "keep: logged closing the stub" || ok "keep: stub not touched"
-grep -qE "gameplay detected .*swap free [0-9.]+ GB, mem available [0-9.]+ GB" "$log" && ok "keep: memory logged at gameplay" || fail "keep: no memory at gameplay"
-grep -qE "after trim: swap free [0-9.]+ GB" "$log" && ok "keep: memory logged after trim" || fail "keep: no memory after trim"
-alive '\\GTAIV\.exe' && ok "keep: game untouched" || fail "keep: game was killed"
-grep -q "ld.so" "$log" && fail "keep: ld.so noise in log" || ok "keep: no ld.so noise"
-grep -q "OK: game still running" "$log" && ok "keep: reports game still running" || fail "keep: no OK line"
+grep -q "start (v9: .*freezing Social Club renderers, closing nothing)" "$log" && ok "freeze: logs v9 freeze mode" || fail "freeze: start line"
+alive 'RockstarService\.exe' && ok "freeze: RockstarService still running" || fail "freeze: RockstarService was killed"
+alive 'Launcher\\Launcher\.exe' && ok "freeze: Launcher still running" || fail "freeze: Launcher was killed"
+alive '\\PlayGTAIV\.exe' && ok "freeze: stub still running" || fail "freeze: stub was killed"
+alive 'RockstarErrorHandler\.exe' && ok "freeze: error handler still running" || fail "freeze: error handler was killed"
+[ "$(states "$REND")" = T ] && ok "freeze: Social Club renderer stopped, not killed" || fail "freeze: renderer state '$(states "$REND")'"
+[ "$(states 'SocialClubHelper\.exe --type=gpu-process')" != T ] && [ "$(states 'SocialClubHelper\.exe --rgsc')" != T ] \
+  && ok "freeze: Social Club browser and GPU process not stopped" || fail "freeze: stopped more than renderers"
+grep -q "froze pid" "$log" && ok "freeze: logs frozen pid" || fail "freeze: no froze line"
+grep -q "freeze holding: 1/1 renderers stopped" "$log" && ok "freeze: verified holding" || fail "freeze: no holding line"
+grep -qE "closing (stub|Rockstar)" "$log" && fail "freeze: logged closing something" || ok "freeze: nothing closed"
+grep -qE "gameplay detected .*swap free [0-9.]+ GB, mem available [0-9.]+ GB" "$log" && ok "freeze: memory logged at gameplay" || fail "freeze: no memory at gameplay"
+grep -qE "after trim: swap free [0-9.]+ GB" "$log" && ok "freeze: memory logged after trim" || fail "freeze: no memory after trim"
+alive '\\GTAIV\.exe' && [ "$(states '\\GTAIV\.exe')" != T ] && ok "freeze: game untouched" || fail "freeze: game killed or stopped"
+grep -q "ld.so" "$log" && fail "freeze: ld.so noise in log" || ok "freeze: no ld.so noise"
+grep -q "OK: game still running" "$log" && ok "freeze: reports game still running" || fail "freeze: no OK line"
+# a renderer that appears later is frozen too
+fake 'C:\Program Files\Rockstar Games\Social Club\SocialClubHelper.exe --type=renderer --rgsc-is-launcher=0'
+for _ in $(seq 1 12); do [ "$(states "$REND")" = TT ] && break; sleep 1; done
+[ "$(states "$REND")" = TT ] && ok "freeze: new renderer frozen too" || fail "freeze: new renderer state '$(states "$REND")'"
+# gta-trim.thaw resumes them mid-game and keeps them running
+: >"$W/thaw"
+for _ in $(seq 1 12); do [ "$(states "$REND")" = SS ] && break; sleep 1; done
+[ "$(states "$REND")" = SS ] && grep -q "resumed 2 Social Club renderer(s) (gta-trim.thaw present)" "$log" \
+  && ok "thaw file: renderers resumed" || fail "thaw file: state '$(states "$REND")'"
+sleep 6; [ "$(states "$REND")" = SS ] && ok "thaw file: not frozen again" || fail "thaw file: refrozen"
+rm -f "$W/thaw"
+for _ in $(seq 1 12); do [ "$(states "$REND")" = TT ] && break; sleep 1; done
+[ "$(states "$REND")" = TT ] && ok "thaw file removed: frozen again" || fail "thaw removed: state '$(states "$REND")'"
 
 # Save backups, in the same session (the game is still running here).
 backups() { ls -1 "$W/backups" 2>/dev/null | wc -l; }
@@ -69,7 +91,10 @@ echo noise >"$W/saves/ABCD1234/other.dat"; sleep 12
 echo two >"$W/saves/ABCD1234/SGTA400"
 waitlog "saves: backed up .*while playing" "$log" && [ "$(cat "$W/backups/$(newest)/ABCD1234/SGTA400")" = two ] \
   && ok "saves: backed up while playing" || fail "saves: while playing"
-echo three >"$W/saves/ABCD1234/SGTA401"; pkill -f fake-gta-test
+echo three >"$W/saves/ABCD1234/SGTA401"; pkill -f 'GTAIV\\GTAIV\.exe fake-gta-test'
+waitlog "resumed 2 Social Club renderer(s) (game exited)" "$log" && [ "$(states "$REND")" = SS ] \
+  && ok "game exit: renderers resumed" || fail "game exit: state '$(states "$REND")'"
+pkill -f fake-gta-test
 waitlog "saves: backed up .*\(while playing\|after exit\)" "$log"; waitlog "game exited" "$log"; sleep 2
 [ "$(cat "$W/backups/$(newest)/ABCD1234/SGTA401" 2>/dev/null)" = three ] && ok "saves: last save kept after exit" || fail "saves: after exit"
 [ "$(cat "$W/backups/$(ls -1 "$W/backups" | head -1)/ABCD1234/SGTA400")" = one ] && ok "saves: older version still there" || fail "saves: old version lost"
@@ -78,11 +103,13 @@ pgrep -f "gta-trim.sh true" >/dev/null && fail "wrapper still running after the 
 
 run_case launcher 0 1
 log="$W/launcher.log"
-grep -q "closing stub + Launcher, keeping RockstarService" "$log" && ok "kill-launcher file: logged" || fail "kill-launcher file: start line"
+grep -q "v9: .*closing stub + Launcher, keeping RockstarService" "$log" && ok "kill-launcher file: logged" || fail "kill-launcher file: start line"
 alive 'Launcher\\Launcher\.exe' && fail "kill-launcher file: Launcher survived" || ok "kill-launcher file: Launcher closed (v7 behavior)"
 alive '\\PlayGTAIV\.exe' && fail "kill-launcher file: stub survived" || ok "kill-launcher file: stub closed"
 alive 'RockstarService\.exe' && ok "kill-launcher file: RockstarService kept" || fail "kill-launcher file: RockstarService killed"
 waitlog "note: Launcher not running" "$log" && ok "launcher: logged as not running" || fail "launcher: wrong state logged"
+alive 'SocialClubHelper\.exe' && fail "kill-launcher file: Social Club survived" || ok "kill-launcher file: Social Club closed, not frozen"
+grep -q "froze pid" "$log" && fail "kill-launcher file: froze something" || ok "kill-launcher file: no freeze"
 pkill -f fake-gta-test; sleep 1
 
 run_case kill 1 1

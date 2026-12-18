@@ -6,6 +6,14 @@ Steam app 12210. Game dir `steamapps/common/Grand Theft Auto IV/GTAIV`, prefix
 ## Status (2026-12-17)
 
 - Runs at ~45-60 fps on DeX, GPU-bound under the thermal cap (see `thermals-and-power.md`).
+- gta-trim **v9** (freeze Social Club renderers, close nothing) written 2026-12-17 21:50, tests
+  pass in the container; PUSHED to `/sdcard/Download/gta-trim.sh` (sha256 `41eb7189...`), **NOT
+  installed** in `/root` yet (needs Konsole, so the session must end). Install step: in Konsole,
+  `install -m 755 /sdcard/Download/gta-trim.sh /root/gta-trim.sh`, then over adb
+  `rm /sdcard/Download/gta-trim.off /sdcard/Download/gta-trim.kill-launcher` (both are needed:
+  with `kill-launcher` present v9 still behaves like v7). v8 kept as
+  `/sdcard/Download/gta-trim-v8.sh`. Why: with trim off the Social Club renderers used ~0.75 of a
+  core all session (2026-12-17 21:37, game paused) and the phone sat at skin 45 °C (status 3).
 - gta-trim **v8** (keep the Launcher) installed 2026-12-17 19:00 via Konsole; `/root` sha256
   matches the repo. **FAILED** in its first session (see the history table), so
   `/sdcard/Download/gta-trim.kill-launcher` was created 2026-12-17 19:06: the installed v8 now
@@ -67,9 +75,19 @@ DroiDeck was killed by Samsung's memory killer (lmkd), not crashing. Measured 20
 Source: `mobile/droiddeck/gta-iv/gta-trim.sh`; installed at `/root/gta-trim.sh` in the proot;
 Steam launch options for 12210 = `/root/gta-trim.sh %command%`.
 
-What v8 does: backs up the saves (see "Saves"), then waits until `GTAIV.exe` has the city map archives open (`pc/data/maps/*.img` in
+What v9 does: backs up the saves (see "Saves"), waits for gameplay as below, then **stops**
+(SIGSTOP) every `SocialClubHelper.exe --type=renderer` process and closes nothing. The Social
+Club browser and GPU processes, the Launcher, the stub and RockstarService keep running, so no
+CEF crash dialog and no lost connection are expected (UNTESTED on the phone). Renderers that
+appear later are stopped within 5 s; all are resumed when the game exits. 10 s after the freeze
+the log says `freeze holding: N/N renderers stopped` or `WARNING freeze not holding` (proot
+traces every process, so a stop might not hold there). To resume them mid-game:
+`touch /sdcard/Download/gta-trim.thaw` (nothing is frozen while the file exists; delete it to
+freeze again). `gta-trim.kill-launcher` still selects the v7 path below instead.
+
+What v8 did (its default is gone in v9; the kill path is kept): backs up the saves (see "Saves"), then waits until `GTAIV.exe` has the city map archives open (`pc/data/maps/*.img` in
 `/proc/<pid>/fd` and `maps`, readable only inside the proot), waits the settle time (5 s), then
-closes only the Social Club helpers and `RockstarErrorHandler.exe`. It leaves `PlayGTAIV.exe` (the
+closed only the Social Club helpers and `RockstarErrorHandler.exe` (FAILED, see the table). It left `PlayGTAIV.exe` (the
 Steam stub), `Launcher.exe` and `RockstarService.exe` running, because the overlay below appears
 once the Launcher is gone (v7 and earlier closed stub + Launcher:
 `touch /sdcard/Download/gta-trim.kill-launcher` brings that back; v5 also closed RockstarService:
@@ -111,6 +129,7 @@ History (what failed, so nobody retries it):
 | v5 (12-08) | + FusionFix override file, commandline file | Works. Overrides tested and reverted (see below) |
 | v6 (12-15) | keep RockstarService, quiet log, log cap | Installed. Tested in an Ubuntu container with fake processes (`test/gta-trim.test.sh`) and a proot dry run; One 26 min game session without the overlay, but RockstarService quits by itself ~31 s after the trim (seen twice), so v6 does not really keep it alive |
 | v7 (12-15) | + save backups; RockstarService state logged 60 s after the trim (v6 logged it too early) | Installed, first backup VERIFIED; in-game backups UNTESTED. Overlay came back 2026-12-17 (Reload useless) |
+| v9 (12-17) | freeze (SIGSTOP) the Social Club renderers instead of closing anything; resume on game exit or `gta-trim.thaw`; check the freeze holds under proot | Container tests pass; pushed, NOT installed. Phone UNTESTED: does SIGSTOP hold under proot, does the game or Launcher notice frozen renderers? |
 | v8 (12-17) | keep stub + Launcher, close only Social Club + error handler; log free swap/memory and Launcher state | FAILED 2026-12-17 19:04: the Launcher's built-in browser IS Social Club (CEF), so with the Launcher alive, closing Social Club gave a modal "The CEF browser for the Rockstar Games Launcher crashed and could not restart" dialog over the game. Game kept running behind it, no Social Club respawned, swap free 7.6 -> 9.8 GB. Closing Social Club without closing the Launcher is DEAD. `gta-trim.kill-launcher` now set (= v7) |
 
 Other dead ends:
