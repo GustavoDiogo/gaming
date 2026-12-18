@@ -61,6 +61,10 @@ LIVE and VERIFIED since 2026-12-03:
 - Before debugging "fast charging didn't come back", read the timestamped writes:
   `dumpsys settings | grep -A8 "History (adaptive_fast_charging)"`. The notification clears
   ~16 s after the session ends, so a short lag is normal (2026-12-10 false alarm).
+- Macros silent for days (2026-12-17): MacroDroid's System Log said "MacroDroid is currently
+  disabled by the switch on the home page" since 2026-12-13 (last macro run 2026-12-10). The
+  history shows only the last 5 writes, so no recent `macrodroid.helper` entry means no run. Check
+  the home-page switch first (MacroDroid menu > System Log shows triggers, actions, helper results).
 - Undo: disable the two macros. Manual: `settings put system adaptive_fast_charging 1`.
 
 ## Background apps (RAM)
