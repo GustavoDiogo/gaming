@@ -168,11 +168,16 @@ proximityTool*                        | . | proximityTool.omwscripts
 Quest Markers Plus*                   | . | quest_markers_plus.omwscripts
 # Gameplay: https://www.nexusmods.com/morrowind/mods/57952, 58589, 58691, 58693 (after TD + TR), 59782 (+ TR config), 58167
 Merits of Service*                    | . | MeritsOfService.omwscripts
+# https://www.nexusmods.com/morrowind/mods/57801 Natural Character Growth: Skyrim-like levelling from skill use
+# (no level-up menu); after UI Toolkit; "not compatible with levelling mods" (none installed)
+Natural Character Growth*             | 00 Core; 01 NCG - Normal | ncg.omwscripts; ncg.omwaddon
 Commercium*                           | auto | FairTrade.omwscripts
 NiftySpellPack*                       | . | NiftySpellPack.omwaddon
 Unofficial Tamriel Rebuilt Spells*    | auto | Unofficial TR Spells.omwscripts
 Keychain*                             | . | keychain.omwscripts
 Config for Tamriel Rebuilt*           | . |
+# https://www.nexusmods.com/morrowind/mods/54950 QuickLoot (loot without opening; Pretty Loot uses its quest-item lists)
+QuickLoot*                            | auto | QuickLoot.omwscripts
 Pretty Loot*                          | . | PrettyLoot.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58990 Unique Uniques ("All" plugin; its More Unique assets folder too)
 Unique Uniques*                       | 00 Core; 05 More Unique Uniques; 01 All Uniques (Items, Creatures, Books, Jewelry, More Unique) | Unique Uniques.ESP
@@ -180,8 +185,14 @@ Unique Uniques*                       | 00 Core; 05 More Unique Uniques; 01 All 
 Arrow Stick*                          | . | ArrowStick.omwscripts
 Ammo Count HUD*                       | . | AmmoCountHUD.omwscripts
 Move Like This*                       | . | MoveLikeThis.omwscripts
-CantTouchThis*                        | auto | cantouchthis.omwscripts
+# 59155 Can't Touch This: off, its author: "Do not use both mods at the same time, N'Garde fully
+# incorporates everything this mod possibly has to offer".
+CantTouchThis*                        | off |
+# https://www.nexusmods.com/morrowind/mods/55508 (Combat Juice: "put The Combat Juice after it")
+OpenMW Impact Effects*                | . | Impact Effects.omwscripts
 The Combat Juice*                     | . | CombatJuice.omwscripts
+# https://www.nexusmods.com/morrowind/mods/56584 Dynamic Reticle + Oblivion-style enemy HP/stamina bars (needs MSS)
+Dynamic Reticle*                      | . | DynamicReticle.omwscripts
 # Stealth, world, NPCs: 58441 (needs MSS), 59428 AURA, 60051, 58986, 59046, 59069, 60161, then 60121
 # (NPC Personality: "below the animation mods ... and below Consuming Animated"). Lanterns (58443) at the end
 # (settings.cfg: use additional anim sources + smooth animation transitions on)
@@ -189,13 +200,30 @@ Sneak Is Good Now*                    | . | SneakIsGoodNow.omwaddon; SneakIsGood
 AURA*                                 | auto | auto
 Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts
 (OpenMW) Immersive FPV*               | . | OMW_FPV.omwaddon; OMW_FPV.omwscripts
+# https://www.nexusmods.com/morrowind/mods/55327 Dynamic Camera (inertia, target lock; needs MSS), then
+# Immersive FPV's patch for it (overrides one of its scripts)
+Dynamic Camera 55327*                 | . | DynamicCamera.omwscripts
+Dynamic Camera Effects And Target Lock Patch* | . |
 Sit Down Please*                      | . | SitDownPlease.omwscripts
 Consuming Animated*                   | . | Consuming Animated.omwscripts
 Daily Chores*                         | . | Daily Chores.omwscripts
 NpcPersonality*                       | auto | npcpersonality.omwscripts
 
+# ---- Voiced dialogue: https://www.nexusmods.com/morrowind/mods/52279 Kezyma's Voices of Vvardenfell
+# (its own OpenMW 0.51 script) + 59648 Extended (lines VoV lacks; its script patch replaces VoV's
+# player.lua). The voice packs are folders in the inbox, extracted on the Mac (one 5.7 GB copy).
+# 54137 "OpenMW Voices of Vvardenfell patch" is NOT used: a second voice player (double lines).
+Voices Of Vvardenfell - Scripts*      | 00 OpenMW | Voices of Vvardenfell.omwscripts
+Voices Of Vvardenfell - Voices*       | auto |
+Voices Of Vvardenfell Extended*       | auto |
+Kezyma Voices Of Vvardenfell - Script Patch* | . |
+OpenMW Voices of Vvardenfell patch*   | off |
+
 # ---- Last on purpose (their pages say so):
 # Bullseye: "load BullseyeGMSTs.omwaddon after any combat-affecting mods or simply last".
 Bullseye*                             | . | Bullseye.omwscripts; BullseyeGMSTs.omwaddon
+# https://www.nexusmods.com/morrowind/mods/58658 N'Garde active block/parry: after Bullseye and
+# Move-Like-This (their pages); its NCG description plugin since NCG is installed
+NGarde*                               | auto | ngarde.omwscripts; ngardencgdescription.omwaddon
 # Animated Lanterns: "keep the .omwaddon at the very bottom of your load order".
 AnimatedLanternsAndSigns*             | . | AnimatedLanterns.omwaddon; AnimatedLanterns.omwscripts

@@ -83,6 +83,21 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - In-game, first session (Seyda Neen, census office): 40-60 fps, skin 37-38 °C. Lua errors
     seen once: Quest Markers Plus compass `cell` nil during load, NPC Personality "Object has no
     animation".
+- **"Smooth and more modern" set, 2026-12-17 23:30** (user: Skyrim/Oblivion feel; all approved):
+  Dynamic Camera (+ Immersive FPV's patch), N'Garde active block/parry (replaces Can't Touch This,
+  per its author), Dynamic Reticle + Oblivion-style enemy bars, QuickLoot, Impact Effects,
+  Natural Character Growth (no level-up menu), settings smooth movement + turn to movement
+  direction. Voiced NPCs: Kezyma's Voices of Vvardenfell 0.4.1 (ships its own OpenMW 0.51
+  script) + Voices of Vvardenfell Extended BSA + its script patch; the separate "OpenMW Voices of
+  Vvardenfell patch" (54137) stays off (second voice player). Skipped: Animation Blending (its
+  archive is MWSE-only; OpenMW blends natively with smooth animation transitions on).
+  - Voice packs: 2.98 GB + 2.74 GB. Archive + extracted copy would need ~11.5 GB of the 13 GB
+    free, so they go in as folders in the inbox (extracted on the Mac, used in place by the sync:
+    one copy). Nexus free tier gave ~0.5-1 MB/s per file, about an hour.
+  - Lua require scan over 1,249 files: the only unresolved requires are optional (pcall or
+    vfs.fileExists guarded) or in NCG's developer tools folder.
+  - Status: small mods and the mod list on the phone; voice packs downloading; install of the
+    new `openmw-mods.py` (inbox folders, movement settings) pending desktop mode.
 - **Graphics (user asked for better graphics 2026-12-17):** layer 1 settings (distant land at
   4 cells, sky blending, radial/exponential fog, water shader with reflections and no
   refraction, per-pixel shader lighting, normal/parallax maps, soft particles, 16x anisotropy) and

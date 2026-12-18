@@ -106,7 +106,10 @@ def source_tag(archive):
 
 
 def extract(archive):
-    """Extract once into MODS_DIR/<stem>; re-extract when the archive changes. Returns the dir."""
+    """Extract once into MODS_DIR/<stem>; re-extract when the archive changes. Returns the dir.
+    A folder in the inbox is used where it is."""
+    if archive.is_dir():
+        return archive
     dest = MODS_DIR / archive_stem(archive.name)
     tag = source_tag(archive)
     marker = dest / ".openmw-mods-source"
@@ -401,7 +404,11 @@ def apply_fallbacks(lines, overrides):
 
 def sync():
     MODS_DIR.mkdir(parents=True, exist_ok=True)
-    archives = sorted((p for p in MODS_IN.glob("*") if p.is_file() and p.name.lower().endswith(ARCHIVE_EXT)),
+    # Archives, plus folders used in place (already extracted, e.g. multi-GB voice packs: one copy
+    # on the phone instead of archive + extracted copy).
+    archives = sorted((p for p in MODS_IN.glob("*")
+                       if (p.is_file() and p.name.lower().endswith(ARCHIVE_EXT))
+                       or (p.is_dir() and not p.name.startswith("."))),
                       key=lambda p: p.name.lower()) if MODS_IN.is_dir() else []
     mods = load_modlist()
     used, plan = set(), []
@@ -462,6 +469,10 @@ SETTINGS = [
     # Animation mods (Sit Down Please, Daily Chores, Consuming Animated, MAO) need these.
     ("Game", "use additional anim sources", "true"),
     ("Game", "smooth animation transitions", "true"),
+    # User 2026-12-17: "smooth and more modern". Smooth movement is also required by N'Garde;
+    # turn to movement direction turns the lower body toward diagonal/strafe movement.
+    ("Game", "smooth movement", "true"),
+    ("Game", "turn to movement direction", "true"),
     ("Terrain", "max composite geometry size", "16.0"),  # Distant Landscapes of Tamriel
     # Graphics layer 1 (2026-12-17): distant land, water shader, per-pixel lighting, normal maps.
     ("Terrain", "distant terrain", "true"),

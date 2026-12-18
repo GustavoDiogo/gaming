@@ -161,6 +161,19 @@ class SyncTest(Base):
         self.run_quiet(self.m.sync)
         self.assertIn("WARN modlist line 1 'Patch*' matches 2 archives", self.out.getvalue())
 
+    def test_inbox_folder_used_in_place(self):
+        (self.inbox / "modlist.txt").write_text("Voices Pack* | auto | auto\n")
+        pack = self.inbox / "Voices Pack 1.0"
+        (pack / "Sound" / "Vo").mkdir(parents=True)
+        (pack / "Sound" / "Vo" / "a.mp3").write_bytes(b"x")
+        (pack / "Voices.bsa").write_bytes(b"x")
+        self.run_quiet(self.m.sync)
+        self.assertIn(f'data="{pack}"', self.cfg_lines("data="))
+        self.assertIn("fallback-archive=Voices.bsa", self.cfg_lines("fallback-archive="))
+        self.assertFalse((self.tmp / "mods" / "Voices Pack 1.0").exists())  # no copy made
+        self.run_quiet(self.m.sync)  # and never pruned
+        self.assertTrue(pack.exists())
+
     def test_broken_archive_does_not_stop_others(self):
         (self.inbox / "Broken-1.zip").write_bytes(b"not a zip")
         self.run_quiet(self.m.sync)

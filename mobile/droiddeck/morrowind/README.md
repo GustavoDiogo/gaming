@@ -41,6 +41,9 @@ option folders, `groundcover: X.esp` for grass plugins, `fallback: Key,Value` to
 `openmw.cfg` fallback line (the HD intro uses it), plugins whose masters are not loaded before
 them are skipped with an `ERROR` line in the launch log instead of stopping OpenMW.
 
+A **folder** in the inbox (instead of an archive) is used where it is, never copied or pruned:
+for multi-GB packs that should exist once on the phone (the voice packs are pushed this way).
+
 Remove a mod: delete its archive (its extracted folder is removed at the next launch) or comment
 its line out. Mods that need MWSE or MGE XE (Windows engine extensions) do not work in OpenMW.
 `openmw.cfg`'s `data=`, `content=` and `fallback-archive=` lines belong to the sync: changes made
