@@ -15,6 +15,7 @@ MODS_IN, MODS_DIR, STEAM_ROOT.
 import fnmatch
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -41,6 +42,8 @@ DATA_DIRS = {"meshes", "textures", "icons", "bookart", "sound", "music", "splash
              "video", "scripts", "l10n", "shaders", "distantland", "grass", "animations"}
 MANAGED_KEYS = ("data=", "content=", "fallback-archive=", "groundcover=")
 GC = "groundcover:"  # modlist plugin prefix: load as OpenMW groundcover (grass), not as content
+BEFORE_RE = re.compile(r"^before\s+(\S+\.es[mp])\s*:\s*(.+)$", re.I)  # "before Bloodmoon.esm: X.esm"
+BF = "before:"       # internal form: "before:<master>|<plugin>"
 FB = "fallback:"     # modlist entry "fallback: Key,Value": override that fallback= line while the mod is active
 MARK = "# managed by openmw-mods.py: data/content/fallback-archive/groundcover lines are rewritten at launch"
 
@@ -229,6 +232,14 @@ def resolve(mod, top):
             if p.lower().startswith(FB):
                 plugins.append(FB + p[len(FB):].strip())
                 continue
+            early = BEFORE_RE.match(p)
+            if early:
+                target, name = early.group(1), early.group(2).strip()
+                if name.lower() in present:
+                    plugins.append(f"{BF}{target}|{present[name.lower()]}")
+                else:
+                    log(f"{top.name}: plugin {name!r} not found, not enabled")
+                continue
             gc = p.lower().startswith(GC)
             name = p[len(GC):].strip() if gc else p
             if name.lower() in present:
@@ -274,6 +285,19 @@ def check_masters(entries):
             if p.startswith(FB):
                 keep.append(p)
                 continue
+            if p.startswith(BF):
+                target, name = p[len(BF):].split("|", 1)
+                # Loads before `target`: only the vanilla masters ahead of it are available.
+                ahead = [m.lower() for m in MASTERS[:[x.lower() for x in MASTERS].index(target.lower())]] \
+                    if target.lower() in [x.lower() for x in MASTERS] else list(loaded)
+                missing = [m for m in read_masters(files.get(name.lower(), Path("/nonexistent")))
+                           if m.lower() not in ahead]
+                if missing:
+                    log(f"ERROR {name} needs {missing}, which cannot load before {target}: not enabled")
+                    continue
+                keep.append(p)
+                loaded.add(name.lower())
+                continue
             name = p[len(GC):] if p.startswith(GC) else p
             missing = [m for m in read_masters(files.get(name.lower(), Path("/nonexistent")))
                        if m.lower() not in loaded]
@@ -312,7 +336,16 @@ def write_cfg(mod_entries):
     groundcover, fallbacks = [], {}
     for _, plugins in mod_entries:
         for p in plugins:
-            if p.startswith(FB):
+            if p.startswith(BF):
+                target, name = p[len(BF):].split("|", 1)
+                if name.lower() in {c.lower() for c in content}:
+                    continue
+                idx = next((i for i, c in enumerate(content) if c.lower() == target.lower()), None)
+                if idx is None:
+                    content.append(name)
+                else:
+                    content.insert(idx, name)
+            elif p.startswith(FB):
                 key, _, value = p[len(FB):].partition(",")
                 fallbacks[key.strip()] = value.strip()
             elif p.startswith(GC):
@@ -411,6 +444,11 @@ def sync():
 
 SETTINGS = [
     ("GUI", "controller menus", "true"),        # 0.50+ gamepad menus
+    # User 2026-12-17: HUD and text too small at 1920x1080 on the DeX monitor. Scaling covers
+    # menus, HUD bars and Lua HUD mods (compass, quest markers); font size the dialogue text.
+    ("GUI", "scaling factor", "1.5"),
+    ("GUI", "font size", "18"),
+    ("GUI", "subtitles", "true"),
     ("Input", "enable controller", "true"),
     ("Video", "window mode", "1"),              # windowed fullscreen = the session's size
     ("Video", "minimize on focus loss", "false"),

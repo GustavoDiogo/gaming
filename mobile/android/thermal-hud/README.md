@@ -4,7 +4,23 @@ Small Android app for the Galaxy S25+ (SM-S936B) that draws a temperature badge 
 phone panel and on a DeX monitor. It appears automatically while a DroiDeck session runs (it watches
 DroiDeck's ongoing "session" notification) and disappears when the session stops.
 
-`SKIN 44.8°  BAT 44.4°  HOT - STOP`
+`58 FPS  SKIN 44.8°  BAT 44.4°  HOT - STOP`
+
+## FPS (1.4, 2026-12-17)
+
+The game's frame rate comes from SurfaceFlinger's frame counter for DroiDeck's game surface
+(layer `droiddeck_wayland_game#<id>`): every badge refresh (2 s) `FpsMeter` runs
+`dumpsys SurfaceFlinger --frontend` off the main thread and divides frames gained by time
+elapsed (`FrameRate.java`, tested against two real captures). It works for any game DroiDeck
+shows, measures what reaches the screen, and matched DroiDeck's own `[pacing] N game frames`
+log (58 vs 57.9). FPS appears from the second refresh of a session; a paused game reads 0.
+
+- Needs `adb shell pm grant local.thermalhud android.permission.DUMP` (granted 2026-12-17).
+  Without it the badge shows no FPS and is otherwise unchanged. Undo: `pm revoke` it.
+- Cost: one dumpsys per 2 s (~25 ms, 150 KB). DroiDeck's frame-arrival spread was the same with
+  and without a dump every 2 s (2026-12-17, Morrowind).
+- Dead end: `dumpsys SurfaceFlinger --latency <layer>` (per-frame history) stopped updating
+  for this layer mid-session while the game kept drawing, so it read 0 FPS. Do not go back to it.
 
 | Color | Meaning | Rule |
 | --- | --- | --- |

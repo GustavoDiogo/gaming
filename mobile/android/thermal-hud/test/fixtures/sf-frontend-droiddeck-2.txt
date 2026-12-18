@@ -1,0 +1,54 @@
+  Layer [18630] fc77ef ThermalHUD#18630
+    invisible reason=nothing to draw
+    bounds={-19200,-23400,23400,19200} toDisplayTransform={ tx=1384.0000 ty=18.0000 }
+  Layer [17627] cb24650 ActivityRecordInputSink com.droiddeck.launcher/.SessionActivity#17627
+    invisible reason=layer not reachable from root
+    bounds={48,128,1154,1872} toDisplayTransform={ scale x=0.9500 y=0.9500  tx=48.0000 ty=128.0000 }
+  Layer [18415] a39092b SurfaceView[com.droiddeck.launcher/com.droiddeck.launcher.SessionActivity]@0#18415
+    invisible reason=nothing to draw
+    bounds={0,0,1080,1920}
+  Layer [18412] 71f69ec com.droiddeck.launcher/com.droiddeck.launcher.SessionActivity#18412
+    invisible reason=nothing to draw
+    bounds={0,0,1080,1920}
+  Layer [18411] ActivityRecord{122723127 u0 com.droiddeck.launcher/.SessionActivity t9450}#18411
+    invisible reason=nothing to draw
+    bounds={0,0,1080,1920}
+  Layer [16086] ActivityRecord{268167892 u0 com.droiddeck.launcher/.MainActivity t9450}#16086
+    invisible reason=hidden by parent or layer flag
+    bounds={-19200,-23400,23400,19200}
+  Layer [17619] ActivityRecord{99028302 u0 com.droiddeck.launcher/.SessionActivity t9450}#17619
+    invisible reason=layer not reachable from root
+    bounds={48,128,1154,1872} toDisplayTransform={ scale x=0.9500 y=0.9500  tx=48.0000 ty=128.0000 }
+  Layer [17404] b16a0b2 com.droiddeck.launcher/com.droiddeck.launcher.MainActivity#17404
+    invisible reason=hidden by parent or layer flag
+    bounds={-19200,-23400,23400,19200}
+  Layer [18628] c69fe1b ThermalHUD#18628
+    invisible reason=nothing to draw
+    bounds={-19200,-23400,23400,19200} toDisplayTransform={ tx=544.0000 ty=18.0000 }
+  Layer [18632] VRI-ThermalHUD$_26610#18632
+    visible reason= buffer=114289079746573 frame=100 alpha=0.799805
+    bounds={1384,18,72,1902} toDisplayTransform={ tx=1384.0000 ty=18.0000 }
+  Layer [18413] VRI-com.droiddeck.launcher/com.droiddeck.launcher.SessionActivity$_21592#18413
+    visible reason= buffer=92736933855798 frame=660
+    bounds={0,0,1080,1920}
+  Layer [18463] droiddeck_wayland_game#18463
+    visible reason= buffer=92736933855974 frame=51658 contentDirty
+    bounds={0,0,1080,1920} toDisplayTransform={ scale x=1.5000 y=1.5000 }
+  Layer [18416] a39092b SurfaceView[com.droiddeck.launcher/com.droiddeck.launcher.SessionActivity]@0(BLAST)#18416
+    visible reason= buffer=92736933855833 frame=11
+    bounds={0,0,1080,1920}
+  Layer [18414] Bounds for - com.droiddeck.launcher/com.droiddeck.launcher.SessionActivity@0#18414
+    visible reason= color{< 0, 0, 0, 1 >}
+    bounds={0,0,1080,1920}
+  Layer [18417] Background for a39092b SurfaceView[com.droiddeck.launcher/com.droiddeck.launcher.SessionActivity]@0#18417
+    visible reason= color{< 0, 0, 0, 1 >}
+    bounds={0,0,1080,1920}
+  Layer [18419] 9102dd1 ActivityRecordInputSink com.droiddeck.launcher/.SessionActivity#18419
+    invisible reason=nothing to draw
+    bounds={0,0,1080,1920}
+  Layer [16091] 9d90ae6 ActivityRecordInputSink com.droiddeck.launcher/.FrontEndActivity#16091
+    invisible reason=hidden by parent or layer flag
+    bounds={-19200,-23400,23400,19200}
+  Layer [18631] VRI-ThermalHUD$_26610#18631
+    visible reason= buffer=114289079746560 frame=1 alpha=0.799805
+    bounds={544,18,72,867} toDisplayTransform={ tx=544.0000 ty=18.0000 }

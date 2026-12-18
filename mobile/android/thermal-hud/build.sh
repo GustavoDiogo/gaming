@@ -16,11 +16,14 @@ rm -rf build && mkdir -p build/classes build/test-classes build/dex
 # Unit tests: Level, OverlayMatch, CloserPolicy and A11yList are plain Java, so they run on the JDK.
 javac -d build/test-classes src/local/thermalhud/Level.java src/local/thermalhud/OverlayMatch.java \
   src/local/thermalhud/CloserPolicy.java src/local/thermalhud/A11yList.java \
+  src/local/thermalhud/FrameRate.java \
   test/local/thermalhud/LevelTest.java test/local/thermalhud/OverlayMatchTest.java \
-  test/local/thermalhud/CloserPolicyTest.java test/local/thermalhud/A11yListTest.java
+  test/local/thermalhud/CloserPolicyTest.java test/local/thermalhud/A11yListTest.java \
+  test/local/thermalhud/FrameRateTest.java
 java -cp build/test-classes local.thermalhud.LevelTest
 java -cp build/test-classes local.thermalhud.A11yListTest
 java -cp build/test-classes local.thermalhud.CloserPolicyTest
+java -cp build/test-classes local.thermalhud.FrameRateTest test/fixtures
 java -Djava.awt.headless=true -cp build/test-classes local.thermalhud.OverlayMatchTest test/fixtures
 [[ "${1:-}" == test ]] && exit 0
 

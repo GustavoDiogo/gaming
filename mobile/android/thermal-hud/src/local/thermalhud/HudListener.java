@@ -43,6 +43,7 @@ public class HudListener extends NotificationListenerService
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Map<Integer, Badge> badges = new HashMap<>();
     private Readings readings;
+    private final FpsMeter fpsMeter = new FpsMeter();
     private SharedPreferences prefs;
     private DisplayManager displays;
     private boolean sessionActive;
@@ -226,6 +227,7 @@ public class HudListener extends NotificationListenerService
 
     private void refresh() {
         readings.read();
+        fpsMeter.sample();   // async: the value shows on the next tick
         for (Badge b : badges.values()) {
             render(b);
         }
@@ -233,13 +235,14 @@ public class HudListener extends NotificationListenerService
 
     private void render(Badge b) {
         int level = readings.level();
-        b.view.setText(Level.format(readings.skinC, readings.batteryC, level));
+        b.view.setText(Level.format(fpsMeter.fps, readings.skinC, readings.batteryC, level));
         b.view.setTextColor(Level.color(level));
     }
 
     private void hideAll() {
         handler.removeCallbacks(tick);
         ticking = false;
+        fpsMeter.reset();
         for (Badge b : badges.values()) {
             removeQuietly(b);
         }

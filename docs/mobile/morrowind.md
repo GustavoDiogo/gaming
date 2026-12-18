@@ -67,6 +67,20 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     max composite geometry size 16 (Distant Landscapes), auto use object specular maps (GitD maps).
   - AURA is 1.26 GB (Nexus lists it as 0 MB). Two Nexus CDN links stalled at ~1 KB/s; fresh
     links from the same session downloaded at once.
+- **Fixes after the first game, 2026-12-17 23:00** (staged on the phone, `openmw-mods.py`
+  install from desktop-mode Konsole **pending**; until then the installed sync leaves Distant
+  Seafloor out instead of misplacing it):
+  - Distant Seafloor must load BEFORE Bloodmoon.esm (its page; otherwise Solstheim becomes
+    seafloor). The user caught it. modlist syntax `before Bloodmoon.esm: X.esm`.
+  - Load-order rules from every mod page applied: NPC Personality below the animation mods,
+    Bullseye's GMSTs and Animated Lanterns' .omwaddon last.
+  - Completionist logged `module not found: scripts.ZModUtils.UI`: Zerkish ModUtils (56795)
+    added (its requirement hid in colour markup). A scan of all 1,168 Lua files' `require`s
+    against the installed modules found no other gap.
+  - GUI scaling factor 1.5, font size 18, subtitles on (user: HUD and text too small on DeX).
+  - In-game, first session (Seyda Neen, census office): 40-60 fps, skin 37-38 °C. Lua errors
+    seen once: Quest Markers Plus compass `cell` nil during load, NPC Personality "Object has no
+    animation".
 - **Graphics (user asked for better graphics 2026-12-17):** layer 1 settings (distant land at
   4 cells, sky blending, radial/exponential fog, water shader with reflections and no
   refraction, per-pixel shader lighting, normal/parallax maps, soft particles, 16x anisotropy) and

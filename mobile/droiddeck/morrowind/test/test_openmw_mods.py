@@ -243,6 +243,20 @@ class SyncTest(Base):
         self.run_quiet(self.m.sync)
         self.assertEqual(self.cfg_lines("fallback=Movies"), [])
 
+    def test_plugin_loaded_before_bloodmoon(self):
+        (self.inbox / "modlist.txt").write_text(
+            "Seafloor* | auto | before Bloodmoon.esm: Seafloor.esm; Seafloor fix.esp\n"
+            "Bad* | auto | before Bloodmoon.esm: NeedsBM.esm\n")
+        make_zip(self.inbox / "Seafloor-2.zip", {"Seafloor.esm": plugin(), "Seafloor fix.esp": plugin("Seafloor.esm")})
+        make_zip(self.inbox / "Bad-1.zip", {"NeedsBM.esm": plugin("Morrowind.esm", "Bloodmoon.esm")})
+        self.run_quiet(self.m.sync)
+        content = [l[len("content="):] for l in self.cfg_lines("content=")]
+        self.assertEqual(content[:5], ["Morrowind.esm", "Tribunal.esm", "Seafloor.esm", "Bloodmoon.esm", "Seafloor fix.esp"])
+        self.assertNotIn("NeedsBM.esm", content)
+        self.assertIn("ERROR NeedsBM.esm needs ['Bloodmoon.esm'], which cannot load before Bloodmoon.esm", self.out.getvalue())
+        self.run_quiet(self.m.sync)  # idempotent: no duplicate entry
+        self.assertEqual([l for l in self.cfg_lines("content=")].count("content=Seafloor.esm"), 1)
+
     def test_cfg_quoting(self):
         self.assertEqual(self.m.cfg_quote('/a & "b"'), '"/a && &"b&""')
 

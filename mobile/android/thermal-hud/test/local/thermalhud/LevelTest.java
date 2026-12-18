@@ -34,6 +34,8 @@ public final class LevelTest {
 
         // Text.
         eqs("format", Level.format(44.44f, nan, Level.YELLOW), "SKIN 44.4°  BAT --  WARM");
+        eqs("format with fps", Level.format(59, 37.94f, 32.3f, Level.GREEN), "59 FPS  SKIN 37.9°  BAT 32.3°  OK");
+        eqs("format fps unknown", Level.format(-1, 37.94f, 32.3f, Level.GREEN), "SKIN 37.9°  BAT 32.3°  OK");
         check("colors differ", Level.color(Level.GREEN) != Level.color(Level.YELLOW)
                 && Level.color(Level.YELLOW) != Level.color(Level.RED));
 

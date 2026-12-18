@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="local.thermalhud"
-    android:versionCode="4"
-    android:versionName="1.3">
+    android:versionCode="5"
+    android:versionName="1.4">
 
     <!-- Draw the temperature badge over the game (granted with appops over adb). -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
@@ -11,6 +11,9 @@
     <!-- Switch the overlay closer on only during DroiDeck sessions (CloserSwitch; granted with
          pm grant over adb). -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <!-- Game FPS on the badge: SurfaceFlinger frame timing of DroiDeck's game layer through
+         dumpsys (FpsMeter; granted with pm grant over adb). Without it the badge shows no FPS. -->
+    <uses-permission android:name="android.permission.DUMP" />
 
     <application
         android:label="Thermal HUD"

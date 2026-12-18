@@ -69,7 +69,13 @@ final class Level {
     }
 
     static String format(float skinC, float batteryC, int level) {
-        return "SKIN " + deg(skinC) + "  BAT " + deg(batteryC) + "  " + label(level);
+        return format(-1, skinC, batteryC, level);
+    }
+
+    /** With the game's frame rate first; fps below 0 (unknown) leaves it out. */
+    static String format(int fps, float skinC, float batteryC, int level) {
+        String temps = "SKIN " + deg(skinC) + "  BAT " + deg(batteryC) + "  " + label(level);
+        return fps < 0 ? temps : fps + " FPS  " + temps;
     }
 
     private static String deg(float c) {

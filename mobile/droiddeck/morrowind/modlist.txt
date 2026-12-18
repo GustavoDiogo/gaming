@@ -8,7 +8,8 @@
 #   "a/b" means folder a, then its subfolder b.
 # - plugins, ; separated: file names, "auto" (every .esp/.esm/.omwaddon/.omwscripts found),
 #   or empty. "groundcover: X.esp" loads X as grass. "fallback: Key,Value" overrides a
-#   fallback= line of openmw.cfg while the mod is installed.
+#   fallback= line of openmw.cfg while the mod is installed. "before Bloodmoon.esm: X.esm" loads X
+#   ahead of that vanilla master (mods whose page says so, e.g. Distant Seafloor).
 # - Turn a mod off: set its data folders to "off" (the archive stays, nothing loads). Commenting
 #   a line out is NOT enough: archives not listed here load last, auto-detected.
 #   Plugins whose masters are not enabled before them are skipped (see openmw-launch.log).
@@ -93,8 +94,9 @@ OpenMW Containers Animated*           | Containers Animated | Containers Animate
 # ---- Lands and cities
 # https://www.nexusmods.com/morrowind/mods/42145
 Tamriel Rebuilt*                      | 00 Core; 01 Faction Integration | TR_Mainland.esm; TR_Factions.esp; tamrielrebuilt.omwscripts
-# https://www.nexusmods.com/morrowind/mods/50796 (hides the world edge with distant land on)
-Distant_Seafloor*                     | 00 Core; 01 Patch for vanilla Solstheim location | distant_seafloor_2.00.esm; distant seafloor bloodmoon edges fix.esp
+# https://www.nexusmods.com/morrowind/mods/50796 (hides the world edge with distant land on).
+# Its page: "You must load this BEFORE Bloodmoon.esm", otherwise Solstheim becomes seafloor.
+Distant_Seafloor*                     | 00 Core; 01 Patch for vanilla Solstheim location | before Bloodmoon.esm: distant_seafloor_2.00.esm; distant seafloor bloodmoon edges fix.esp
 # https://www.nexusmods.com/morrowind/mods/46733 (grass; BCOM's edited versions below win by load order)
 Remiros' Groundcover*                 | 00 Core OpenMW; 03 TR Plugins | groundcover: Rem_AC.esp; groundcover: Rem_AI.esp; groundcover: Rem_AL.esp; groundcover: Rem_BC.esp; groundcover: Rem_GL.esp; groundcover: Rem_WG.esp; groundcover: Rem_Solstheim.esp; groundcover: Rem_AC_TR.esp; groundcover: Rem_AI_TR.esp; groundcover: Rem_AL_TR.esp; groundcover: Rem_AT_TR.esp; groundcover: Rem_BC_TR.esp; groundcover: Rem_GL_TR.esp; groundcover: Rem_RR_TR.esp; groundcover: Rem_VM_TR.esp; groundcover: Rem_WG_TR.esp
 # https://www.nexusmods.com/morrowind/mods/49231: default BCOM (no Waterworks), light options,
@@ -152,6 +154,9 @@ MWE Tweaks*                           | auto |
 InventoryCamera*                      | . | InventoryCamera.omwscripts
 TPA Alchemy Redone*                   | auto | TPA_Alchemy_Redone.omwscripts
 Questman*                             | . | questman.omwscripts
+# https://www.nexusmods.com/morrowind/mods/56795 Zerkish ModUtils: Lua library Completionist requires
+# (missed at first: its requirement sits in colour markup; caught by "module not found" in the log)
+ZModUtils*                            | auto |
 Completionist*                        | . | Completionist.omwscripts; Completionist - TR Patch.omwscripts
 # Map + quest markers (user's pick): https://www.nexusmods.com/morrowind/mods/57881 (+ low-res map textures),
 # 58324, 57112, 57286, then 58701 Quest Markers Plus (after ProximityTool). Dynamic Map and Horizontal Compass: not installed.
@@ -171,21 +176,26 @@ Config for Tamriel Rebuilt*           | . |
 Pretty Loot*                          | . | PrettyLoot.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58990 Unique Uniques ("All" plugin; its More Unique assets folder too)
 Unique Uniques*                       | 00 Core; 05 More Unique Uniques; 01 All Uniques (Items, Creatures, Books, Jewelry, More Unique) | Unique Uniques.ESP
-# Combat: https://www.nexusmods.com/morrowind/mods/58299, 58307, 59154, 59155, 60362 (needs MSS), 58511 (GMSTs after BBC)
+# Combat: https://www.nexusmods.com/morrowind/mods/58299, 58307, 59154, 59155, 60362 (needs MSS); Bullseye (58511) is at the end
 Arrow Stick*                          | . | ArrowStick.omwscripts
 Ammo Count HUD*                       | . | AmmoCountHUD.omwscripts
 Move Like This*                       | . | MoveLikeThis.omwscripts
 CantTouchThis*                        | auto | cantouchthis.omwscripts
 The Combat Juice*                     | . | CombatJuice.omwscripts
-Bullseye*                             | . | Bullseye.omwscripts; BullseyeGMSTs.omwaddon
-# Stealth, world, NPCs: 58441 (needs MSS), 58443, 59428 AURA, 60051, 58986, 59046, 59069, 60121, 60161
+# Stealth, world, NPCs: 58441 (needs MSS), 59428 AURA, 60051, 58986, 59046, 59069, 60161, then 60121
+# (NPC Personality: "below the animation mods ... and below Consuming Animated"). Lanterns (58443) at the end
 # (settings.cfg: use additional anim sources + smooth animation transitions on)
 Sneak Is Good Now*                    | . | SneakIsGoodNow.omwaddon; SneakIsGoodNow.omwscripts
-AnimatedLanternsAndSigns*             | . | AnimatedLanterns.omwaddon; AnimatedLanterns.omwscripts
 AURA*                                 | auto | auto
 Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts
 (OpenMW) Immersive FPV*               | . | OMW_FPV.omwaddon; OMW_FPV.omwscripts
 Sit Down Please*                      | . | SitDownPlease.omwscripts
 Consuming Animated*                   | . | Consuming Animated.omwscripts
-NpcPersonality*                       | auto | npcpersonality.omwscripts
 Daily Chores*                         | . | Daily Chores.omwscripts
+NpcPersonality*                       | auto | npcpersonality.omwscripts
+
+# ---- Last on purpose (their pages say so):
+# Bullseye: "load BullseyeGMSTs.omwaddon after any combat-affecting mods or simply last".
+Bullseye*                             | . | Bullseye.omwscripts; BullseyeGMSTs.omwaddon
+# Animated Lanterns: "keep the .omwaddon at the very bottom of your load order".
+AnimatedLanternsAndSigns*             | . | AnimatedLanterns.omwaddon; AnimatedLanterns.omwscripts
