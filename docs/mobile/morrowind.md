@@ -147,14 +147,21 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     `enable shadows = false` and `framerate limit = 60` while keeping all post-processing
     (volumetric clouds, godrays, bloom, HDR, color grading), per-pixel normal/parallax maps, water
     shader, distant land, and grass. In-game FPS/thermals: **UNTESTED**.
-  - INSTALLED 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods active).
-    VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml` and all
-    5 shader dirs with zero error lines in `openmw-launch.log`. In-game fps/thermals with shadows
-    + volumetric clouds + SSAO active: **UNTESTED** (press `F2` in-game to toggle/tune shaders).
+  - **HUD & UI sizing (2026-12-22):** `BigHUD.zip` in `/sdcard/Download/morrowind-mods/` (not in
+    `modlist.txt`, auto-loads last with `mygui/openmw_hud.layout`, `MCA_AddWorldArt_Fix.esp`, and
+    Lua patches) had `270×34` bars and a `240×240` minimap. Resized in place (halved, then bumped
+    ~30% per user) to **`176×22`** health/magicka/fatigue/enemy bars and **`156×156`** minimap
+    (pushed 00:03; auto-applied on relaunch). Also lowered `GUI` `scaling factor` (`1.5` → `1.25`)
+    and `font size` (`18` → `15`) in `openmw-mods.py` (pushed to `/sdcard/Download/openmw-setup/`
+    00:32; pending `openmw-setup.sh` in Desktop Mode to write `settings.cfg`). Undo: restore
+    `openmw-mods.py` / `settings.cfg.bak-*` or re-edit `mygui/openmw_hud.layout` in `BigHUD.zip`.
+  - INSTALLED Layer 3 base 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods
+    active). VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml`
+    and all 5 shader dirs with zero error lines in `openmw-launch.log`.
   - Undo Layer 3: restore `~/.config/openmw/settings.cfg.bak-*` and `shaders.yaml.bak-postproc-*`
     (or revert `openmw-mods.py` + rerun `openmw-setup.sh`, and remove `momw-post-processing-pack.zip`).
-- Gameplay with the full mod set, fps in the open world and a physical controller in game:
-  **UNTESTED**.
+- Open-world gameplay with the full 108-mod set and physical gamepad in Gaming Mode: VERIFIED
+  2026-12-22 (no crashes or Lua errors; Step-5 FPS/thermals with shadows off still **UNTESTED**).
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
