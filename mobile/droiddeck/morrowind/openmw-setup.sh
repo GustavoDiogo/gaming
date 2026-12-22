@@ -51,13 +51,20 @@ fi
 
 python3 "$dst/openmw-mods.py" settings
 python3 "$dst/openmw-mods.py" sync
-# Install MOMW Post Processing Pack's tuned shaders.yaml preset if present.
+# Install MOMW Post Processing Pack's shaders.yaml preset (tuned for Adreno 830 clouds quality).
 sh_src="/root/games/morrowind-mods/momw-post-processing-pack/00 RecommendedConfig/shaders.yaml"
 sh_dst="$HOME/.config/openmw/shaders.yaml"
-if [ -f "$sh_src" ] && ! cmp -s "$sh_src" "$sh_dst" 2>/dev/null; then
-  [ -f "$sh_dst" ] && cp -p "$sh_dst" "$sh_dst.bak-postproc-$(date +%Y%m%d%H%M%S)"
-  cp "$sh_src" "$sh_dst"
-  echo "installed MOMW shaders.yaml preset"
+if [ -f "$sh_src" ]; then
+  sh_tmp=$(mktemp)
+  sed -e 's/sampling_quality: 3\.5/sampling_quality: 2.0/' \
+      -e 's/cloud_detail: 3/cloud_detail: 2/' \
+      -e 's/mist_swirling: true/mist_swirling: false/' "$sh_src" >"$sh_tmp"
+  if ! cmp -s "$sh_tmp" "$sh_dst" 2>/dev/null; then
+    [ -f "$sh_dst" ] && cp -p "$sh_dst" "$sh_dst.bak-postproc-$(date +%Y%m%d%H%M%S)"
+    cp "$sh_tmp" "$sh_dst"
+    echo "installed tuned MOMW shaders.yaml preset"
+  fi
+  rm -f "$sh_tmp"
 fi
 python3 "$dst/openmw-mods.py" shortcut "$dst/openmw-launch.sh"
 # Steam's own Morrowind entry starts OpenMW too (Play button, playtime).

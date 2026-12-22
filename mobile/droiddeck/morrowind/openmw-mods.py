@@ -459,7 +459,7 @@ SETTINGS = [
     ("Input", "enable controller", "true"),
     ("Video", "window mode", "1"),              # windowed fullscreen = the session's size
     ("Video", "minimize on focus loss", "false"),
-    ("Video", "framerate limit", "60"),         # thermals: no point above the display rate
+    ("Video", "framerate limit", "30"),         # exact 60 Hz half-rate: eliminates 1/2/3/4 judder + cools SKIN
     ("Game", "weapon sheathing", "true"),       # uses Weapon Sheathing's meshes when installed
     ("Game", "shield sheathing", "true"),
     ("Groundcover", "enabled", "true"),         # grass mods; their plugins load as groundcover=
@@ -480,7 +480,7 @@ SETTINGS = [
     # terrain shadows), water refraction off / reflection detail 1, lighter post-processing chain.
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
-    ("Terrain", "object paging active grid", "true"),
+    ("Terrain", "object paging active grid", "false"),  # avoids cell-border mesh rebuild stutters
     ("Camera", "viewing distance", "32768.0"),  # 4 cells (8192 units each); vanilla is ~0.9
     ("Fog", "sky blending", "true"),
     ("Fog", "radial fog", "true"),

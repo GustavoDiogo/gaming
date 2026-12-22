@@ -134,10 +134,14 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     **42.0 °C / Thermal Status 2**, 2026-12-22 00:04). Step-1 downgrade (2× 1024 shadows, no
     `ssao_hq`, kept terrain shadows + water refraction) dropped `SKIN` to **39.6–41.0 °C (Status 1)**
     but stayed at **22–24 FPS** (2026-12-22 00:11) due to multi-pass draw-call overhead. Step-2
-    preset **INSTALLED** 2026-12-22 00:13 via `openmw-setup.sh`: 1× `1024` shadow map (`2048` dist,
-    `terrain shadows = false`, actor/object/player/indoor shadows on), water `refraction = false` /
-    `reflection detail = 1`, post-processing `clouds,godrays,bloom_soft,hdr,war_adjustments` +
-    underwater (dropped `FollowerAA`). In-game FPS/thermals: **UNTESTED**.
+    preset (1× `1024` shadow map, `2048` dist, `terrain shadows = false`, water `refraction = false`
+    / `reflection detail = 1`, dropped `FollowerAA`) jumped FPS to **33.6 FPS** (`SKIN` 41.3 °C,
+    2026-12-22 00:17) but bounced 1/2/3/4+ refreshes apart (stutter). Step-3 pacing fix
+    **INSTALLED** 2026-12-22 00:19 via `openmw-setup.sh`: `framerate limit = 30` (exact 60 Hz
+    half-rate), `object paging active grid = false` (keeps `object paging = true` for distant
+    terrain, removes cell-border rebuild stutters), and tuned `shaders.yaml` (`clouds`
+    `sampling_quality: 2.0`, `cloud_detail: 2`, `mist_swirling: false`). In-game pacing/thermals:
+    **UNTESTED**.
   - INSTALLED 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods active).
     VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml` and all
     5 shader dirs with zero error lines in `openmw-launch.log`. In-game fps/thermals with shadows
