@@ -49,8 +49,9 @@ Setup, tools and hard-won context for playing games, mobile first:
   the date. Keep backups of game config files before editing (`*.bak-<what>-<date>`).
 - **Keep only the current version** of every script, app and config in the repo, the one that is
   installed on the phone. Update it in place and let git history hold the old ones: no
-  `-v2`/`-old`/`.bak` copies, archive folders or dated snapshots in the tree. Commit each change
-  to something on the phone in the same session it is installed, so the repo matches the phone.
+  `-v2`/`-old`/`.bak` copies, archive folders or dated snapshots in the tree. Commit and push each
+  change to something on the phone in the same session it is installed, so the repo and remote
+  match the phone. (Always `git push` after committing; user rule, 2026-12-22.)
 - **Mark results honestly** in the docs: VERIFIED (seen working, how), UNTESTED, or FAILED/DEAD
   (and why), each with a date. Dead ends stay documented so nobody retries them.
 
