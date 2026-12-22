@@ -143,11 +143,10 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     to **52.4 °C** (`SKIN` 39.5 °C) and reached **26.5–30.3 FPS** (2026-12-22 00:22). Step-4
     (3-cell view, 1× `512` shadow map, sky-only water reflection, grass `0.35`, `godrays` `N: 25`)
     cooled AP further to **50.8 °C** (`SKIN` 39.2 °C) but still dipped **23–29 FPS** (00:28) due to
-    the extra shadow scene-graph pass. Step-5 staged in `openmw-mods.py` (pushed to
-    `/sdcard/Download/openmw-setup/`, pending `openmw-setup.sh` in Desktop Mode): `enable shadows = false`
-    and `framerate limit = 60` while keeping all post-processing (volumetric clouds, godrays, bloom,
-    HDR, color grading), per-pixel normal/parallax maps, water shader, distant land, and grass.
-    **UNTESTED** in game.
+    the extra shadow scene-graph pass. Step-5 **INSTALLED** 2026-12-22 00:30 via `openmw-setup.sh`:
+    `enable shadows = false` and `framerate limit = 60` while keeping all post-processing
+    (volumetric clouds, godrays, bloom, HDR, color grading), per-pixel normal/parallax maps, water
+    shader, distant land, and grass. In-game FPS/thermals: **UNTESTED**.
   - INSTALLED 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods active).
     VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml` and all
     5 shader dirs with zero error lines in `openmw-launch.log`. In-game fps/thermals with shadows
