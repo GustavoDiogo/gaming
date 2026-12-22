@@ -141,10 +141,9 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     half-rate), `object paging active grid = false`, and tuned `shaders.yaml` (`clouds`
     `sampling_quality: 2.0`, `cloud_detail: 2`, `mist_swirling: false`), which cut AP temp by ~10 °C
     to **52.4 °C** (`SKIN` 39.5 °C) and reached **26.5–30.3 FPS** (2026-12-22 00:22). Step-4
-    micro-trim staged in `openmw-mods.py` + `openmw-setup.sh` (pushed to
-    `/sdcard/Download/openmw-setup/`, pending `openmw-setup.sh` in Desktop Mode): 3-cell view
-    (`24576.0`), `512` shadow map (`1536` dist), water `reflection detail = 0` (sky only), grass
-    `0.35` / `3072.0`, and `godrays` `N: 25`. **UNTESTED** in game.
+    micro-trim **INSTALLED** 2026-12-22 00:24 via `openmw-setup.sh`: 3-cell view (`24576.0`), `512`
+    shadow map (`1536` dist), water `reflection detail = 0` (sky only), grass `0.35` / `3072.0`,
+    and `godrays` `N: 25`. In-game pacing/thermals: **UNTESTED**.
   - INSTALLED 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods active).
     VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml` and all
     5 shader dirs with zero error lines in `openmw-launch.log`. In-game fps/thermals with shadows
