@@ -463,8 +463,8 @@ SETTINGS = [
     ("Game", "weapon sheathing", "true"),       # uses Weapon Sheathing's meshes when installed
     ("Game", "shield sheathing", "true"),
     ("Groundcover", "enabled", "true"),         # grass mods; their plugins load as groundcover=
-    ("Groundcover", "density", "0.65"),         # denser grass (layer 3 overhaul)
-    ("Groundcover", "rendering distance", "5120.0"),
+    ("Groundcover", "density", "0.5"),          # phone GPU: half density, shorter distance
+    ("Groundcover", "rendering distance", "4096.0"),
     ("Groundcover", "stomp intensity", "2"),    # what grass mods were made for (MOMW)
     # Animation mods (Sit Down Please, Daily Chores, Consuming Animated, MAO) need these.
     ("Game", "use additional anim sources", "true"),
@@ -474,12 +474,13 @@ SETTINGS = [
     ("Game", "smooth movement", "true"),
     ("Game", "turn to movement direction", "true"),
     ("Terrain", "max composite geometry size", "16.0"),  # Distant Landscapes of Tamriel
-    # Graphics layer 1 (2026-12-17) + layer 3 overhaul (2026-12-21): distant land, object paging,
-    # dynamic shadows, refractive water, per-pixel lighting, normal maps, MOMW post-processing.
+    # Graphics layer 1 (2026-12-17) + balanced layer 3 (2026-12-22): distant land, object paging,
+    # tuned shadows + post-processing (no ssao_hq / water refraction / terrain shadows, which hit
+    # 21-26 FPS and SKIN 42 °C thermal status 2 on Adreno 830).
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
     ("Terrain", "object paging active grid", "true"),
-    ("Camera", "viewing distance", "40960.0"),  # 5 cells (8192 units each); vanilla is ~0.9
+    ("Camera", "viewing distance", "32768.0"),  # 4 cells (8192 units each); vanilla is ~0.9
     ("Fog", "sky blending", "true"),
     ("Fog", "radial fog", "true"),
     ("Fog", "exponential fog", "true"),
@@ -495,20 +496,20 @@ SETTINGS = [
     ("Shadows", "enable shadows", "true"),
     ("Shadows", "actor shadows", "true"),
     ("Shadows", "object shadows", "true"),
-    ("Shadows", "terrain shadows", "true"),
+    ("Shadows", "terrain shadows", "false"),    # saves draw calls / GPU fillrate on mobile
     ("Shadows", "player shadows", "true"),
     ("Shadows", "enable indoor shadows", "true"),
-    ("Shadows", "number of shadow maps", "3"),
-    ("Shadows", "shadow map resolution", "2048"),  # sharp at 1080p, reasonable on Adreno 830
-    ("Shadows", "maximum shadow map distance", "4096.0"),
+    ("Shadows", "number of shadow maps", "2"),
+    ("Shadows", "shadow map resolution", "1024"),
+    ("Shadows", "maximum shadow map distance", "2560.0"),
     ("Shadows", "shadow fade start", "0.85"),
     ("Post Processing", "enabled", "true"),
-    ("Post Processing", "transparent postpass", "true"),
+    ("Post Processing", "transparent postpass", "false"),
     ("Post Processing", "auto exposure speed", "1.5"),
-    ("Post Processing", "chain", "ssao_hq,underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,FollowerAA,war_adjustments"),
+    ("Post Processing", "chain", "underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,FollowerAA,war_adjustments"),
     ("Water", "shader", "true"),
-    ("Water", "refraction", "true"),
-    ("Water", "reflection detail", "3"),        # sky + terrain + buildings + objects
+    ("Water", "refraction", "false"),           # refraction doubles the water cost
+    ("Water", "reflection detail", "2"),        # sky + terrain + buildings, not actors
 ]
 
 
