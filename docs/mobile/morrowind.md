@@ -162,6 +162,19 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     (or revert `openmw-mods.py` + rerun `openmw-setup.sh`, and remove `momw-post-processing-pack.zip`).
 - Open-world gameplay with the full 108-mod set and physical gamepad in Gaming Mode: VERIFIED
   2026-12-22 (no crashes or Lua errors; Step-5 FPS/thermals with shadows off still **UNTESTED**).
+- **2026-12-22 20:24 crash & Quick Stack Lua spam fix**:
+  - OpenMW hit a native `SIGSEGV` (`signal 11`, address `0x4a`, `rc=137`) ~0.1 s after reloading a
+    save in place inside `Balmora, Lucky Lockup` (not `lmkd`, not thermal: `SKIN` 37.8 °C / status
+    0; saves copied normally). OpenMW wrote `/tmp/openmw-crash.log` inside the proot.
+  - Updated `openmw-launch.sh` to copy `/tmp/openmw-crash.log` to `/sdcard/Download/openmw-crash.log`
+    when present (pushed to `/sdcard/Download/openmw-setup/openmw-launch.sh`; pending
+    `openmw-setup.sh` in Desktop Mode to install to `/root/openmw/openmw-launch.sh`).
+  - `Quick Stack` (`Quick Stack-57077-1-2-1751920228.zip`, added 2026-12-22) threw 15,404 Lua
+    errors in `scripts/QuickStack/actor.lua:65` (`I.AI.getActivePackage().type` without a nil
+    check in an empty `onUpdate` loop, plus line 18). Patched `actor.lua` in place (backup
+    `Quick Stack-57077-1-2-1751920228.zip.bak-nilguard-20261222` in `/sdcard/Download/morrowind-mods/`);
+    `openmw-mods.py sync` auto-re-extracts on next launch. In-game verification: **UNTESTED**.
+    Undo: restore the `.bak-nilguard-20261222` file over the `.zip`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 

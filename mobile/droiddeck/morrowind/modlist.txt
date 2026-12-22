@@ -107,6 +107,9 @@ Remiros' Groundcover*                 | 00 Core OpenMW; 03 TR Plugins | groundco
 Resources - Animated Morrowind*       | auto |
 Beautiful Cities of Morrowind - BCOM Core* | 00 Core; 02 Options/07 Taller Seyda Neen Lighthouse; 02 Options/09 Concept Art Ghostfence Pillars; 02 Options/16 Maar Gan; 04 Project Atlas and GiTD Patches/01 Project Atlas Patch; 04 Project Atlas and GiTD Patches/02 GITD + Atlas; 05 Grass Patches/01 Remiros Groundcover | Beautiful cities of Morrowind.ESP; BCOM_pathgrid_reset.ESP; BCOM - Taller Lighthouse.ESP; BCoM_Maar_Gan.ESP
 Beautiful Cities of Morrowind - Patches* | 01 Patch for Purists; 05 Animated Morrowind for OpenMW; 17 GITD Telvanni Dormers; 22 Tamriel Rebuilt patch | BCOM_PfP_patch.ESP; Animated_Morrowind - merged - OpenMW.esp; GITD_Telvanni_Dormers.ESP; TR_BCOM_Patch.ESP
+# https://www.nexusmods.com/morrowind/mods/57038 (BCOM-compatible buyable homes + Vivec St. Delyn module)
+Another Simple Player Homes Mod*      | auto | playerhomesmod.ESP
+St. Delyn Module*                     | . | playerhomesmod_stdelyn.ESP
 
 # ---- NPCs, gameplay, sound
 # https://www.nexusmods.com/morrowind/mods/6006 (8.2 + patch; its TR add-on needs the 2015 TR_Data.esm: skipped)
@@ -137,6 +140,10 @@ BetterSounds_Patch*                   | Data Files | Better_Sounds.esp; BS_BM_We
 HD texture buttons*                   | auto |
 # https://www.nexusmods.com/morrowind/mods/43039 (its Morrowind.ini font part does not apply to OpenMW)
 Skyrim UI Overhaul*                   | Data Files |
+# Icon upgrades (2026-12-22): 55003 Icon Modernization Project (64x64 Base+TD+OAAB), 54708 Vanilla Style HD Icons (256x256), 56183 Magic Icon Replacer
+Icon Modernization Project*           | . |
+Vanilla Style HD Icons*               | . |
+ShulShagana's Magic Icon Replacer*    | shulshagana_enchanted_item_icons |
 # https://www.nexusmods.com/morrowind/mods/42313, 43081
 LovelyLoadingScreens*                 | auto |
 HD Concept-art splash*                | auto |
@@ -215,6 +222,14 @@ Sit Down Please*                      | . | SitDownPlease.omwscripts
 Consuming Animated*                   | . | Consuming Animated.omwscripts
 Daily Chores*                         | . | Daily Chores.omwscripts
 NpcPersonality*                       | auto | npcpersonality.omwscripts
+
+# Home system (2026-12-22): 46562 Perfect Placement (OpenMW), 60599 The Grand Art Of Decorating (OpenMW 0.51),
+# 57313 Pure Lua Multi Mark (controller-friendly), 57077 QuickStack, 53703 Portable Autosorter
+Perfect Placement OpenMW*             | . | Perfect Placement.omwscripts
+The Grand Art Of Decorating*          | . | The Grand Art of Decorating.omwaddon; The Grand Art.omwscripts
+puremultimark*                        | auto | puremultimark.omwscripts
+Quick Stack*                          | auto | quick_stack.omwscripts
+Portable Autosorter*                  | . | portable_autosorter.omwaddon; portable_autosorter.omwscripts
 
 # ---- Voiced dialogue: https://www.nexusmods.com/morrowind/mods/52279 Kezyma's Voices of Vvardenfell
 # (its own OpenMW 0.51 script) + 59648 Extended (lines VoV lacks; its script patch replaces VoV's

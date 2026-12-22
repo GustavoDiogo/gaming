@@ -38,4 +38,7 @@ if [ -d "$saves" ]; then
   cp -r --preserve=timestamps "$saves/." "$out/openmw-saves/" && echo "saves copied to $out/openmw-saves"
 fi
 cp "${XDG_CONFIG_HOME:-$HOME/.config}/openmw/openmw.log" "$out/openmw.log" 2>/dev/null
+if [ -f /tmp/openmw-crash.log ]; then
+  cp /tmp/openmw-crash.log "$out/openmw-crash.log" 2>/dev/null && echo "crash log copied to $out/openmw-crash.log"
+fi
 exit $rc
