@@ -451,10 +451,9 @@ def sync():
 
 SETTINGS = [
     ("GUI", "controller menus", "true"),        # 0.50+ gamepad menus
-    # User 2026-12-17: HUD and text too small at 1920x1080 on the DeX monitor. Scaling covers
-    # menus, HUD bars and Lua HUD mods (compass, quest markers); font size the dialogue text.
-    ("GUI", "scaling factor", "1.5"),
-    ("GUI", "font size", "18"),
+    # User 2026-12-22: reduced from 1.5 / 18 so inventory text and titles fit cleanly on DeX.
+    ("GUI", "scaling factor", "1.25"),
+    ("GUI", "font size", "15"),
     ("GUI", "subtitles", "true"),
     ("Input", "enable controller", "true"),
     ("Video", "window mode", "1"),              # windowed fullscreen = the session's size
