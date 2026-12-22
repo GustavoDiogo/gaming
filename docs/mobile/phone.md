@@ -11,7 +11,9 @@
 
 ## adb over Wi-Fi
 
-- adb binary: `~/Library/Android/sdk/platform-tools/adb` (not on PATH). Use `tools/adb-phone`.
+- adb binary: on macOS, `~/Library/Android/sdk/platform-tools/adb` (not on PATH; use
+  `tools/adb-phone`). On the Windows gaming PC, `adb` is installed on `PATH` via winget
+  (`Google.PlatformTools`, 2026-12-22).
 - Use a **separate adb server on port 5038**: the default 5037 server is launchd-owned, shared
   with Maestro/emulator sessions, and gets "No route to host" to LAN devices (macOS Local Network
   privacy). Don't restart it. Stop 5038 when done (`tools/adb-phone kill-server`).
