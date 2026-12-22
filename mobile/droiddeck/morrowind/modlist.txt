@@ -88,6 +88,9 @@ Better Waterfalls*                    | 00 Core; 02 Tamriel Rebuilt Water |
 Glow in the Dahrk-*                   | 00 Core; 01 Hi Res Window Texture Replacer; 07 Telvanni Tower Interior Glow OpenMW |
 # https://www.nexusmods.com/morrowind/mods/58029 (normal + specular maps for GitD's hi-res windows)
 Glow in the Dahrk - Normal*           | auto |
+# https://modding-openmw.gitlab.io/momw-post-processing-pack/ (OMWFX shaders: SSAO, Zesterer's
+# Volumetric Clouds & Mist, Godrays, Bloom, HDR, Underwater Effects, FollowerAA, War Adjustments)
+momw-post-processing-pack*            | 01 XE-Shaders; 02 OMWFX-Shaders; 03 ZesterersVolumetricClouds; 04 WareyaOpenMWShaders; 07 ZesterersSSAO |
 # https://www.nexusmods.com/morrowind/mods/46232
 OpenMW Containers Animated*           | Containers Animated | Containers Animated.esp
 

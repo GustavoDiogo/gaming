@@ -118,13 +118,30 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     master check passed. Pushed to the inbox 10:10; applies at the next launch. With controller
     menus on, its window replacer stays off (one-time notice); the vanilla stats menu is used
     unless a toggle button is bound in its script settings. NCG working in game: **UNTESTED**.
-- **Graphics (user asked for better graphics 2026-12-17):** layer 1 settings (distant land at
-  4 cells, sky blending, radial/exponential fog, water shader with reflections and no
-  refraction, per-pixel shader lighting, normal/parallax maps, soft particles, 16x anisotropy) and
-  layer 2 mods (Distant Seafloor, Glow in the Dahrk, Landscape Retexture normal/parallax patch,
-  Tamriel_Data normal maps). Layer 3 (shadows, MOMW Post Processing Pack, MSAA) not applied:
-  only after measuring fps and skin temperature with layers 1-2. All in `SETTINGS` of
-  `openmw-mods.py`, written by `openmw-mods.py settings` (setup).
+- **Graphics (user asked for better graphics 2026-12-17; Layer 3 applied 2026-12-21):** layer 1
+  settings (distant land, sky blending, radial/exponential fog, water shader with reflections,
+  per-pixel shader lighting, normal/parallax/specular maps, soft particles, 16x anisotropy) and
+  layer 2 mods (Distant Seafloor, Glow in the Dahrk + normal/specular maps, Landscape Retexture
+  normal/parallax patch, Tamriel_Data normal maps). **Layer 3 applied 2026-12-21** (user asked for
+  heavy modern/Skyrim-like overhaul):
+  - **MOMW Post Processing Pack** (55 MB, from GitLab) pushed to `/sdcard/Download/morrowind-mods/`
+    with all 5 shader folders (`01 XE-Shaders`, `02 OMWFX-Shaders`, `03 ZesterersVolumetricClouds`,
+    `04 WareyaOpenMWShaders`, `07 ZesterersSSAO`) in `modlist.txt`, plus its tuned
+    `00 RecommendedConfig/shaders.yaml` copied to `~/.config/openmw/shaders.yaml` (backup
+    `shaders.yaml.bak-postproc-*`).
+  - `SETTINGS` in `openmw-mods.py` updated (`settings.cfg.bak-*` backup created by setup):
+    dynamic shadows (`enable shadows = true`, actor/object/terrain/player/indoor shadows, 3 maps,
+    2048 res, 4096 dist), post-processing (`enabled = true`, `transparent postpass = true`,
+    `chain = ssao_hq,underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,FollowerAA,war_adjustments`),
+    water `refraction = true` and `reflection detail = 3`, terrain `object paging = true` +
+    `object paging active grid = true`, viewing distance 5 cells (`40960.0`), groundcover density
+    `0.65` / distance `5120.0`.
+  - INSTALLED 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods active).
+    VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml` and all
+    5 shader dirs with zero error lines in `openmw-launch.log`. In-game fps/thermals with shadows
+    + volumetric clouds + SSAO active: **UNTESTED** (press `F2` in-game to toggle/tune shaders).
+  - Undo Layer 3: restore `~/.config/openmw/settings.cfg.bak-*` and `shaders.yaml.bak-postproc-*`
+    (or revert `openmw-mods.py` + rerun `openmw-setup.sh`, and remove `momw-post-processing-pack.zip`).
 - Gameplay with the full mod set, fps in the open world and a physical controller in game:
   **UNTESTED**.
 
