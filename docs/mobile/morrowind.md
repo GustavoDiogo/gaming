@@ -152,9 +152,9 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     Lua patches) had `270×34` bars and a `240×240` minimap. Resized in place (halved, then bumped
     ~30% per user) to **`176×22`** health/magicka/fatigue/enemy bars and **`156×156`** minimap
     (pushed 00:03; auto-applied on relaunch). Also lowered `GUI` `scaling factor` (`1.5` → `1.25`)
-    and `font size` (`18` → `15`) in `openmw-mods.py` (pushed to `/sdcard/Download/openmw-setup/`
-    00:32; pending `openmw-setup.sh` in Desktop Mode to write `settings.cfg`). Undo: restore
-    `openmw-mods.py` / `settings.cfg.bak-*` or re-edit `mygui/openmw_hud.layout` in `BigHUD.zip`.
+    and `font size` (`18` → `15`) in `openmw-mods.py` (INSTALLED 2026-12-22 20:55 via
+    `openmw-setup.sh`). Undo: restore `openmw-mods.py` / `settings.cfg.bak-*` or re-edit
+    `mygui/openmw_hud.layout` in `BigHUD.zip`.
   - INSTALLED Layer 3 base 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods
     active). VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml`
     and all 5 shader dirs with zero error lines in `openmw-launch.log`.
@@ -167,8 +167,7 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     save in place inside `Balmora, Lucky Lockup` (not `lmkd`, not thermal: `SKIN` 37.8 °C / status
     0; saves copied normally). OpenMW wrote `/tmp/openmw-crash.log` inside the proot.
   - Updated `openmw-launch.sh` to copy `/tmp/openmw-crash.log` to `/sdcard/Download/openmw-crash.log`
-    when present (pushed to `/sdcard/Download/openmw-setup/openmw-launch.sh`; pending
-    `openmw-setup.sh` in Desktop Mode to install to `/root/openmw/openmw-launch.sh`).
+    when present (INSTALLED 2026-12-22 20:55 via `openmw-setup.sh` in Desktop Mode).
   - `Quick Stack` (`Quick Stack-57077-1-2-1751920228.zip`, added 2026-12-22) threw 15,404 Lua
     errors in `scripts/QuickStack/actor.lua:65` (`I.AI.getActivePackage().type` without a nil
     check in an empty `onUpdate` loop, plus line 18). Patched `actor.lua` in place (backup
@@ -181,8 +180,10 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     corrupted RefId errors (`Error in frame: Exterior ESM4 world is not found: Index:<garbage>`)
     every frame, then hit `SIGSEGV` (`signal 11`, address `0x4286d0b63fc4ae5c`, `rc=137`) 13 s
     later (not `lmkd`: 13.4 GB swap free; not thermal: `SKIN` 40.2 °C / status 1). Points to an
-    OpenMW 0.51 use-after-free / dangling cell/worldspace pointer on in-place interior save reload;
-    waiting on `openmw-setup.sh` install of `openmw-launch.sh` to capture `/tmp/openmw-crash.log`.
+    OpenMW 0.51 use-after-free / dangling cell/worldspace pointer on in-place interior save reload.
+    Pulled `/tmp/openmw-crash.log` via Konsole: `gdb` in proot has no symbols on the stripped
+    binary (`No symbol table info available`), so `openmw.log` remains the main signal. Workaround:
+    quit to Main Menu before reloading a save in the same interior.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
