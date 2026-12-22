@@ -474,9 +474,10 @@ SETTINGS = [
     ("Game", "smooth movement", "true"),
     ("Game", "turn to movement direction", "true"),
     ("Terrain", "max composite geometry size", "16.0"),  # Distant Landscapes of Tamriel
-    # Graphics layer 1 (2026-12-17) + step-1 balanced layer 3 (2026-12-22): keeps terrain shadows
-    # and water refraction on; drops ssao_hq and steps shadows to 2x1024 to recover from 21-26 FPS
-    # / SKIN 42 °C thermal throttling.
+    # Graphics layer 1 (2026-12-17) + step-2 balanced layer 3 (2026-12-22): step-1 (2x1024 +
+    # terrain shadows + water refraction, no ssao_hq) stayed at 22-24 FPS / SKIN 40-41 °C due to
+    # multi-pass draw-call overhead in towns. Step-2 cuts extra scene passes: 1 shadow map (no
+    # terrain shadows), water refraction off / reflection detail 1, lighter post-processing chain.
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
     ("Terrain", "object paging active grid", "true"),
@@ -496,20 +497,20 @@ SETTINGS = [
     ("Shadows", "enable shadows", "true"),
     ("Shadows", "actor shadows", "true"),
     ("Shadows", "object shadows", "true"),
-    ("Shadows", "terrain shadows", "true"),
+    ("Shadows", "terrain shadows", "false"),
     ("Shadows", "player shadows", "true"),
     ("Shadows", "enable indoor shadows", "true"),
-    ("Shadows", "number of shadow maps", "2"),
+    ("Shadows", "number of shadow maps", "1"),
     ("Shadows", "shadow map resolution", "1024"),
-    ("Shadows", "maximum shadow map distance", "3072.0"),
+    ("Shadows", "maximum shadow map distance", "2048.0"),
     ("Shadows", "shadow fade start", "0.85"),
     ("Post Processing", "enabled", "true"),
     ("Post Processing", "transparent postpass", "false"),
     ("Post Processing", "auto exposure speed", "1.5"),
-    ("Post Processing", "chain", "underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,FollowerAA,war_adjustments"),
+    ("Post Processing", "chain", "underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,war_adjustments"),
     ("Water", "shader", "true"),
-    ("Water", "refraction", "true"),
-    ("Water", "reflection detail", "2"),        # sky + terrain + buildings, not actors
+    ("Water", "refraction", "false"),
+    ("Water", "reflection detail", "1"),        # sky + terrain only (saves building/object passes)
 ]
 
 
