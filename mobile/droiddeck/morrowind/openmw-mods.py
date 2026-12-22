@@ -459,7 +459,7 @@ SETTINGS = [
     ("Input", "enable controller", "true"),
     ("Video", "window mode", "1"),              # windowed fullscreen = the session's size
     ("Video", "minimize on focus loss", "false"),
-    ("Video", "framerate limit", "30"),         # exact 60 Hz half-rate: eliminates 1/2/3/4 judder + cools SKIN
+    ("Video", "framerate limit", "60"),         # thermals: no point above the display rate
     ("Game", "weapon sheathing", "true"),       # uses Weapon Sheathing's meshes when installed
     ("Game", "shield sheathing", "true"),
     ("Groundcover", "enabled", "true"),         # grass mods; their plugins load as groundcover=
@@ -474,9 +474,10 @@ SETTINGS = [
     ("Game", "smooth movement", "true"),
     ("Game", "turn to movement direction", "true"),
     ("Terrain", "max composite geometry size", "16.0"),  # Distant Landscapes of Tamriel
-    # Graphics layer 1 (2026-12-17) + step-4 locked-30 layer 3 (2026-12-22): step-3 hit 26.5-30.3
-    # FPS / AP 52.4 °C / SKIN 39.5 °C. Step-4 trims 3-cell view, 512 shadows, sky-only water
-    # reflections, and lighter grass so heavy towns hold a flat 30 FPS.
+    # Graphics layer 1 (2026-12-17) + step-5 high-FPS layer 3 (2026-12-22): even 1x512 shadows
+    # still hovered 23-29 FPS because of the extra scene-graph shadow pass. Turning shadows off
+    # frees the draw thread while keeping volumetric clouds, godrays, bloom, HDR, normal maps,
+    # distant land, grass and water shader.
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
     ("Terrain", "object paging active grid", "false"),  # avoids cell-border mesh rebuild stutters
@@ -493,12 +494,12 @@ SETTINGS = [
     ("Shaders", "auto use object specular maps", "true"),  # _spec maps (GitD windows)
     ("Shaders", "apply lighting to environment maps", "true"),
     ("Shaders", "soft particles", "true"),
-    ("Shadows", "enable shadows", "true"),
-    ("Shadows", "actor shadows", "true"),
-    ("Shadows", "object shadows", "true"),
+    ("Shadows", "enable shadows", "false"),
+    ("Shadows", "actor shadows", "false"),
+    ("Shadows", "object shadows", "false"),
     ("Shadows", "terrain shadows", "false"),
-    ("Shadows", "player shadows", "true"),
-    ("Shadows", "enable indoor shadows", "true"),
+    ("Shadows", "player shadows", "false"),
+    ("Shadows", "enable indoor shadows", "false"),
     ("Shadows", "number of shadow maps", "1"),
     ("Shadows", "shadow map resolution", "512"),
     ("Shadows", "maximum shadow map distance", "1536.0"),
