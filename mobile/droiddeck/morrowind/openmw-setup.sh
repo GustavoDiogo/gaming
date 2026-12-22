@@ -58,7 +58,8 @@ if [ -f "$sh_src" ]; then
   sh_tmp=$(mktemp)
   sed -e 's/sampling_quality: 3\.5/sampling_quality: 2.0/' \
       -e 's/cloud_detail: 3/cloud_detail: 2/' \
-      -e 's/mist_swirling: true/mist_swirling: false/' "$sh_src" >"$sh_tmp"
+      -e 's/mist_swirling: true/mist_swirling: false/' \
+      -e 's/^    N: 50$/    N: 25/' "$sh_src" >"$sh_tmp"
   if ! cmp -s "$sh_tmp" "$sh_dst" 2>/dev/null; then
     [ -f "$sh_dst" ] && cp -p "$sh_dst" "$sh_dst.bak-postproc-$(date +%Y%m%d%H%M%S)"
     cp "$sh_tmp" "$sh_dst"

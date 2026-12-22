@@ -463,8 +463,8 @@ SETTINGS = [
     ("Game", "weapon sheathing", "true"),       # uses Weapon Sheathing's meshes when installed
     ("Game", "shield sheathing", "true"),
     ("Groundcover", "enabled", "true"),         # grass mods; their plugins load as groundcover=
-    ("Groundcover", "density", "0.5"),          # phone GPU: half density, shorter distance
-    ("Groundcover", "rendering distance", "4096.0"),
+    ("Groundcover", "density", "0.35"),         # lighter grass density to hold a flat 30 FPS
+    ("Groundcover", "rendering distance", "3072.0"),
     ("Groundcover", "stomp intensity", "2"),    # what grass mods were made for (MOMW)
     # Animation mods (Sit Down Please, Daily Chores, Consuming Animated, MAO) need these.
     ("Game", "use additional anim sources", "true"),
@@ -474,14 +474,13 @@ SETTINGS = [
     ("Game", "smooth movement", "true"),
     ("Game", "turn to movement direction", "true"),
     ("Terrain", "max composite geometry size", "16.0"),  # Distant Landscapes of Tamriel
-    # Graphics layer 1 (2026-12-17) + step-2 balanced layer 3 (2026-12-22): step-1 (2x1024 +
-    # terrain shadows + water refraction, no ssao_hq) stayed at 22-24 FPS / SKIN 40-41 °C due to
-    # multi-pass draw-call overhead in towns. Step-2 cuts extra scene passes: 1 shadow map (no
-    # terrain shadows), water refraction off / reflection detail 1, lighter post-processing chain.
+    # Graphics layer 1 (2026-12-17) + step-4 locked-30 layer 3 (2026-12-22): step-3 hit 26.5-30.3
+    # FPS / AP 52.4 °C / SKIN 39.5 °C. Step-4 trims 3-cell view, 512 shadows, sky-only water
+    # reflections, and lighter grass so heavy towns hold a flat 30 FPS.
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
     ("Terrain", "object paging active grid", "false"),  # avoids cell-border mesh rebuild stutters
-    ("Camera", "viewing distance", "32768.0"),  # 4 cells (8192 units each); vanilla is ~0.9
+    ("Camera", "viewing distance", "24576.0"),  # 3 cells (8192 units each); vanilla is ~0.9
     ("Fog", "sky blending", "true"),
     ("Fog", "radial fog", "true"),
     ("Fog", "exponential fog", "true"),
@@ -501,8 +500,8 @@ SETTINGS = [
     ("Shadows", "player shadows", "true"),
     ("Shadows", "enable indoor shadows", "true"),
     ("Shadows", "number of shadow maps", "1"),
-    ("Shadows", "shadow map resolution", "1024"),
-    ("Shadows", "maximum shadow map distance", "2048.0"),
+    ("Shadows", "shadow map resolution", "512"),
+    ("Shadows", "maximum shadow map distance", "1536.0"),
     ("Shadows", "shadow fade start", "0.85"),
     ("Post Processing", "enabled", "true"),
     ("Post Processing", "transparent postpass", "false"),
@@ -510,7 +509,7 @@ SETTINGS = [
     ("Post Processing", "chain", "underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,war_adjustments"),
     ("Water", "shader", "true"),
     ("Water", "refraction", "false"),
-    ("Water", "reflection detail", "1"),        # sky + terrain only (saves building/object passes)
+    ("Water", "reflection detail", "0"),        # sky only (eliminates extra terrain pass)
 ]
 
 
