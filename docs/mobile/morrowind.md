@@ -173,8 +173,16 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     errors in `scripts/QuickStack/actor.lua:65` (`I.AI.getActivePackage().type` without a nil
     check in an empty `onUpdate` loop, plus line 18). Patched `actor.lua` in place (backup
     `Quick Stack-57077-1-2-1751920228.zip.bak-nilguard-20261222` in `/sdcard/Download/morrowind-mods/`);
-    `openmw-mods.py sync` auto-re-extracts on next launch. In-game verification: **UNTESTED**.
-    Undo: restore the `.bak-nilguard-20261222` file over the `.zip`.
+    `openmw-mods.py sync` auto-re-extracts on next launch. VERIFIED 2026-12-22 20:49: 0 Quick Stack
+    `actor.lua` errors (`openmw.log` dropped from 5.4 MB to 643 KB). Undo: restore the
+    `.bak-nilguard-20261222` file over the `.zip`.
+  - **Repeat reload crash (2026-12-22 20:49)**: Same pattern — died in `Balmora, Council Club` and
+    reloaded a save into `Balmora, Council Club`; 0.35 s after `Loading cell`, OpenMW logged
+    corrupted RefId errors (`Error in frame: Exterior ESM4 world is not found: Index:<garbage>`)
+    every frame, then hit `SIGSEGV` (`signal 11`, address `0x4286d0b63fc4ae5c`, `rc=137`) 13 s
+    later (not `lmkd`: 13.4 GB swap free; not thermal: `SKIN` 40.2 °C / status 1). Points to an
+    OpenMW 0.51 use-after-free / dangling cell/worldspace pointer on in-place interior save reload;
+    waiting on `openmw-setup.sh` install of `openmw-launch.sh` to capture `/tmp/openmw-crash.log`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
