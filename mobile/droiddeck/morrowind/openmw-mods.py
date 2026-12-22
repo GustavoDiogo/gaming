@@ -474,9 +474,9 @@ SETTINGS = [
     ("Game", "smooth movement", "true"),
     ("Game", "turn to movement direction", "true"),
     ("Terrain", "max composite geometry size", "16.0"),  # Distant Landscapes of Tamriel
-    # Graphics layer 1 (2026-12-17) + balanced layer 3 (2026-12-22): distant land, object paging,
-    # tuned shadows + post-processing (no ssao_hq / water refraction / terrain shadows, which hit
-    # 21-26 FPS and SKIN 42 °C thermal status 2 on Adreno 830).
+    # Graphics layer 1 (2026-12-17) + step-1 balanced layer 3 (2026-12-22): keeps terrain shadows
+    # and water refraction on; drops ssao_hq and steps shadows to 2x1024 to recover from 21-26 FPS
+    # / SKIN 42 °C thermal throttling.
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
     ("Terrain", "object paging active grid", "true"),
@@ -496,19 +496,19 @@ SETTINGS = [
     ("Shadows", "enable shadows", "true"),
     ("Shadows", "actor shadows", "true"),
     ("Shadows", "object shadows", "true"),
-    ("Shadows", "terrain shadows", "false"),    # saves draw calls / GPU fillrate on mobile
+    ("Shadows", "terrain shadows", "true"),
     ("Shadows", "player shadows", "true"),
     ("Shadows", "enable indoor shadows", "true"),
     ("Shadows", "number of shadow maps", "2"),
     ("Shadows", "shadow map resolution", "1024"),
-    ("Shadows", "maximum shadow map distance", "2560.0"),
+    ("Shadows", "maximum shadow map distance", "3072.0"),
     ("Shadows", "shadow fade start", "0.85"),
     ("Post Processing", "enabled", "true"),
     ("Post Processing", "transparent postpass", "false"),
     ("Post Processing", "auto exposure speed", "1.5"),
     ("Post Processing", "chain", "underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,FollowerAA,war_adjustments"),
     ("Water", "shader", "true"),
-    ("Water", "refraction", "false"),           # refraction doubles the water cost
+    ("Water", "refraction", "true"),
     ("Water", "reflection detail", "2"),        # sky + terrain + buildings, not actors
 ]
 

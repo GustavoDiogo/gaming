@@ -130,16 +130,16 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     `00 RecommendedConfig/shaders.yaml` copied to `~/.config/openmw/shaders.yaml` (backup
     `shaders.yaml.bak-postproc-*`).
   - `SETTINGS` in `openmw-mods.py` updated (`settings.cfg.bak-*` backup created by setup):
-    initially applied with 3× 2048 shadows, terrain shadows, water refraction, and `ssao_hq`, which
-    ran at **21–26 FPS** and pushed `SKIN` to **42.0 °C (Thermal Status 2 throttling)** in town
-    (2026-12-22 00:04). Dialed back to a balanced mobile preset in `openmw-mods.py` (pushed to
-    `/sdcard/Download/openmw-setup/`, pending `openmw-setup.sh` in Desktop Mode): dynamic shadows
-    (`enable shadows = true`, actor/object/player/indoor shadows, `terrain shadows = false`, 2
-    maps, `1024` res, `2560` dist), post-processing (`enabled = true`, `transparent postpass = false`,
+    initially applied with 3× 2048 shadows, water refraction, and `ssao_hq`, which ran at
+    **21–26 FPS** and pushed `SKIN` to **42.0 °C (Thermal Status 2 throttling)** in town
+    (2026-12-22 00:04). Step-1 downgrade **INSTALLED** 2026-12-22 00:08 via `openmw-setup.sh`
+    (keeping `terrain shadows = true` and `refraction = true` per user): dynamic shadows
+    (`enable shadows = true`, actor/object/terrain/player/indoor shadows, 2 maps, `1024` res,
+    `3072` dist), post-processing (`enabled = true`, `transparent postpass = false`,
     `chain = underwater_interior_effects,underwater_effects,clouds,godrays,bloom_soft,hdr,FollowerAA,war_adjustments`
-    — `ssao_hq` removed), water `refraction = false` and `reflection detail = 2`, terrain
+    — `ssao_hq` removed), water `refraction = true` and `reflection detail = 2`, terrain
     `object paging = true` + `object paging active grid = true`, viewing distance 4 cells
-    (`32768.0`), groundcover density `0.5` / distance `4096.0`. **UNTESTED** in game.
+    (`32768.0`), groundcover density `0.5` / distance `4096.0`. In-game FPS/thermals: **UNTESTED**.
   - INSTALLED 2026-12-21 23:56 via `openmw-setup.sh` in desktop Konsole (108 mods active).
     VERIFIED 23:57: OpenMW started cleanly at 59 FPS (SKIN 34.7 °C), loaded `shaders.yaml` and all
     5 shader dirs with zero error lines in `openmw-launch.log`. In-game fps/thermals with shadows
