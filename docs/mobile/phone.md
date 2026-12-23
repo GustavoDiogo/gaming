@@ -74,6 +74,16 @@
   'com.android.settings/.Settings$SecurityAdvancedSettings'`, tap the switch). Trade-off: USB
   devices can now connect while the phone is locked. Undo: turn the same switch back on.
 
+## DeX audio routing (HDMI vs USB audio dongle)
+
+- When `settings get global external_display_audio_output` is `1`, DeX routes `STREAM_MUSIC` and
+  DroiDeck (`AudioOut_1D`) to `AUDIO_DEVICE_OUT_HDMI` (`0x400`) instead of the hub's USB audio
+  dongle (`AUDIO_DEVICE_OUT_USB_HEADSET`, `0x4000000`), so no audio reaches the PC's 3.5mm Line In.
+- Fix APPLIED 2026-12-23 (VERIFIED in `dumpsys audio` / `dumpsys media.audio_flinger` that
+  `STREAM_MUSIC` and `AudioOut_1D` immediately switched to `usb_headset`):
+  `adb shell settings put global external_display_audio_output 0`.
+  Undo: `adb shell settings put global external_display_audio_output 1`.
+
 ## Input injection
 
 - The `input` source goes before `-d`: `input mouse -d 14 tap X Y` (not `input -d 14 mouse ...`).
