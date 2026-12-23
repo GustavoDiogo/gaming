@@ -194,6 +194,17 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   VERIFIED loaded in `openmw-launch.log` (20:57); rebuilt `Icon Modernization Project` **UNTESTED** (applies
   next launch). Undo: remove the 3 archives from `/sdcard/Download/morrowind-mods/` and restore
   `modlist.txt.bak-icons-20261222`.
+- **Animation overhaul expansion (2026-12-23)**: Pushed 8 archives (~50 MB total) to
+  `/sdcard/Download/morrowind-mods/` and updated `modlist.txt` (backup `modlist.txt.bak-anim-20261223`)
+  to layer on top of `Morrowind Animation Overhaul` (60253):
+  - **Dirnae's Beast Animations** (42080, `Standard_Version`): Khajiit/Argonian movement (MAO skips beasts); loaded right after MAO.
+  - **ReAnimation v3 - Complete** (52596, `00 Core` + `02 Thrown Weapon Projectiles Fix`; `ReAnimation_API.omwscripts`, `ReAnimation_v3.omwscripts`): 1st-person combat overhaul (needs MSS, already installed).
+  - **ReAnimation Scraps 3rd Person** (60584, `ReAnimation_ThirdPerson.omwscripts`) + **ReAnimation 3rd Person Patch for MAO** (57633 optional): complementary 3rd-person weapon attacks after ReAnimation v3, patched so MAO keeps priority on conflicting locomotion/combat animations.
+  - **Hit Reactions Animated v2 -- OpenMW** (56594, `HitReactionsAnimated.omwscripts`): hit flinches, staggers, and fake-ragdoll deaths (needs MSS).
+  - **OpenMW Dynamic Animations** (57633, `Dynamic Animations.omwscripts`): NPC walk/idle variance and beast fixes.
+  - **Flight Animated for OpenMW** (54500, `Flight.omwscripts`): custom levitation animations.
+  - **OpenMW Animated Pickup and Shop Around** (54585, `Animated Pickup and Shop Around.omwscripts`): loaded after `QuickLoot` per its page.
+  - All animation mods load before `NpcPersonality` per its load-order rule. Zip structures, POSIX `/` paths, and plugin/folder entries verified locally; in-game behaviour **UNTESTED** (auto-extracts on next Morrowind launch). Undo: remove the 8 archives from `/sdcard/Download/morrowind-mods/` and restore `modlist.txt.bak-anim-20261223`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 

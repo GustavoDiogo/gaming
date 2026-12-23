@@ -82,6 +82,8 @@ correct_uv_ore_gh_pluginless*         | auto |
 Animation Compilation*                | off |
 # https://www.nexusmods.com/morrowind/mods/60253 (base animations; after PfP's xbase_anim)
 Morrowind Animation Overhaul*         | auto |
+# https://www.nexusmods.com/morrowind/mods/42080 (Khajiit/Argonian movement; MAO skips beast races)
+Dirnaes Beast Animations*             | Standard_Version |
 # https://www.nexusmods.com/morrowind/mods/45424
 Better Waterfalls*                    | 00 Core; 02 Tamriel Rebuilt Water |
 # https://www.nexusmods.com/morrowind/mods/45886 (Telvanni dormers come from BCOM's patch below)
@@ -193,6 +195,8 @@ Config for Tamriel Rebuilt*           | . |
 # https://www.nexusmods.com/morrowind/mods/54950 QuickLoot (loot without opening; Pretty Loot uses its quest-item lists)
 QuickLoot*                            | auto | QuickLoot.omwscripts
 Pretty Loot*                          | . | PrettyLoot.omwscripts
+# https://www.nexusmods.com/morrowind/mods/54585 (after QuickLoot per its page)
+OpenMW Animated Pickup*               | . | Animated Pickup and Shop Around.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58990 Unique Uniques ("All" plugin; its More Unique assets folder too)
 Unique Uniques*                       | 00 Core; 05 More Unique Uniques; 01 All Uniques (Items, Creatures, Books, Jewelry, More Unique) | Unique Uniques.ESP
 # Combat: https://www.nexusmods.com/morrowind/mods/58299, 58307, 59154, 59155, 60362 (needs MSS); Bullseye (58511) is at the end
@@ -221,6 +225,16 @@ Dynamic Camera Effects And Target Lock Patch* | . |
 Sit Down Please*                      | . | SitDownPlease.omwscripts
 Consuming Animated*                   | . | Consuming Animated.omwscripts
 Daily Chores*                         | . | Daily Chores.omwscripts
+# Animation overhauls (2026-12-23, before NpcPersonality): 52596 ReAnimation v3 (1st-person, needs MSS),
+# 60584 ReAnimation Scraps (3rd-person, after ReAnimation v3), 57633 MAO patch (after Scraps so MAO keeps
+# priority on conflicting 3rd-person anims), 56594 Hit Reactions Animated v2 (needs MSS),
+# 57633 OpenMW Dynamic Animations, 54500 Flight Animated for OpenMW
+ReAnimation v3 - Complete*            | 00 Core; 02 Thrown Weapon Projectiles Fix | ReAnimation_API.omwscripts; ReAnimation_v3.omwscripts
+ReAnimation Scraps 3rd Person*        | . | ReAnimation_ThirdPerson.omwscripts
+ReAnimation 3rd Person Patch for MAO* | . |
+Hit Reactions Animated*               | . | HitReactionsAnimated.omwscripts
+OpenMW Dynamic Animations*            | . | Dynamic Animations.omwscripts
+Flight Animated for OpenMW*           | . | Flight.omwscripts
 NpcPersonality*                       | auto | npcpersonality.omwscripts
 
 # Home system (2026-12-22): 46562 Perfect Placement (OpenMW), 60599 The Grand Art Of Decorating (OpenMW 0.51),
