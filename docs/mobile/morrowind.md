@@ -175,15 +175,25 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     `openmw-mods.py sync` auto-re-extracts on next launch. VERIFIED 2026-12-22 20:49: 0 Quick Stack
     `actor.lua` errors (`openmw.log` dropped from 5.4 MB to 643 KB). Undo: restore the
     `.bak-nilguard-20261222` file over the `.zip`.
-  - **Repeat reload crash (2026-12-22 20:49)**: Same pattern — died in `Balmora, Council Club` and
-    reloaded a save into `Balmora, Council Club`; 0.35 s after `Loading cell`, OpenMW logged
-    corrupted RefId errors (`Error in frame: Exterior ESM4 world is not found: Index:<garbage>`)
+  - **Repeat reload crashes (2026-12-22 20:49 & 21:00)**: Same pattern — died in `Balmora, Council Club` and
+    reloaded a save in place into `Balmora, Council Club`. At 20:49, 0.35 s after `Loading cell`,
+    OpenMW logged corrupted RefId errors (`Error in frame: Exterior ESM4 world is not found: Index:<garbage>`)
     every frame, then hit `SIGSEGV` (`signal 11`, address `0x4286d0b63fc4ae5c`, `rc=137`) 13 s
-    later (not `lmkd`: 13.4 GB swap free; not thermal: `SKIN` 40.2 °C / status 1). Points to an
-    OpenMW 0.51 use-after-free / dangling cell/worldspace pointer on in-place interior save reload.
-    Pulled `/tmp/openmw-crash.log` via Konsole: `gdb` in proot has no symbols on the stripped
-    binary (`No symbol table info available`), so `openmw.log` remains the main signal. Workaround:
-    quit to Main Menu before reloading a save in the same interior.
+    later (not `lmkd`: 13.4 GB swap free; not thermal: `SKIN` 40.2 °C / status 1). At 21:00, after
+    an earlier `__advWMap__temp__save__` reload and a second in-place reload into `Balmora, Council Club`,
+    OpenMW hit `SIGSEGV` (`signal 11`, address `0x288`, `rc=137`) 0.17 s after `Loading cell`.
+    `openmw-crash.log` confirmed `gdb` in proot has no symbols on the stripped binary, so `openmw.log`
+    remains the main signal. Points to an OpenMW 0.51 use-after-free / null-deref on in-place
+    interior save reload. Workaround: quit to Main Menu before reloading a save in the same interior.
+- **Icon upgrades (2026-12-22)**: Pushed 3 conflict-free icon replacers to `/sdcard/Download/morrowind-mods/`
+  and added them to `modlist.txt` after `Skyrim UI Overhaul*`: **Icon Modernization Project** (55003,
+  merged `base` + `TamrielData` + `OAABData` 64×64 icons), **Vanilla Style HD Icons for Attributes and Skills**
+  (54708, 256×256), and **ShulShagana's Magic Icon Replacer** (56183). Initial repack of 55003 with
+  PowerShell `Compress-Archive` used `\` separators and was skipped by `openmw-mods.py` (`no data folder found`);
+  rebuilt with `tar -a -cf` (POSIX `/` paths) and re-pushed. `Vanilla Style HD Icons` and `Magic Icon Replacer`
+  VERIFIED loaded in `openmw-launch.log` (20:57); rebuilt `Icon Modernization Project` **UNTESTED** (applies
+  next launch). Undo: remove the 3 archives from `/sdcard/Download/morrowind-mods/` and restore
+  `modlist.txt.bak-icons-20261222`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
