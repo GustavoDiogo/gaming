@@ -265,8 +265,9 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     the `setCameraControlSuspended` error) with `Modernized HUD for OpenMW*` right after `BigHUD*`
     so the 3× `openmw_hud.layout` wins.
   - Extended `ToggleSneak.zip` (`scripts/ToggleSneak/player.lua`) to: (1) act as a non-double-toggling
-    **RB + Select** fallback (`0.08 s` after press, calls `I.AdvancedWorldMap.openMapMenu(true)`
-    only if `DijectKeyBindings` didn't already open it—fixing the same-frame open+close race), and
+    **RB + Select** fallback (`onFrame` real-time `0.08 s` check—not `SimulationTimer`, which pauses
+    in menus—calling `I.AdvancedWorldMap.openMapMenu(true)` / `closeMapMenu(true)` only if
+    `DijectKeyBindings` didn't already toggle it, plus `[AWM-Fix]` log lines), and
     (2) set `Settings:QGL:Journal`'s `journal.firstInitMenu = false` once so the mouse-only Quest
     Markers Plus first-init popup no longer blocks quest tracking. **UNTESTED** (applies next
     launch). Undo: restore the `.bak` archive and revert `modlist.txt`.
