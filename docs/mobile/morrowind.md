@@ -254,12 +254,19 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - Patched `Modernized HUD for OpenMW 0.49-54468-0-6-1734794142.zip` in place (backup
     `Modernized HUD for OpenMW 0.49-54468-0-6-1734794142.zip.bak-mobile3x-20261223` on phone) for
     mobile readability: tripled Lua Health/Magicka/Fatigue/Enemy bars (`barWidth` 12→34, length ×3,
-    `textSize` 14→32 / 12→28), moved/hid vanilla `HealthFrame`/`MagickaFrame`/`FatigueFrame`
-    offscreen (`-9999`) with `Visible=false` so bars never duplicate, scaled `openmw_hud.layout`
-    (`MiniMapBox` 65→230×230, `WeapBox`/`SpellBox` 36×42→90×105, `CellName`/`WeaponSpellName`
-    `FontHeight` 36), and hid the hardcoded `16×16` vanilla `EffectBox` in favor of a new
-    `Modernized UI/scripts/effects.lua` HUD widget rendering active effect icons at `64×64` (4×)
-    to the left of the minimap.
+    `textSize` 14→32 / 12→28; changed `tileV = true` → `false` in `bar.lua`/`ui.lua` on 2026-12-24
+    after screenshot showed the 12 px bar texture tiling 3× vertically inside the 34 px bars),
+    moved/hid vanilla `HealthFrame`/`MagickaFrame`/`FatigueFrame` offscreen (`-9999`) with
+    `Visible=false`, scaled `openmw_hud.layout` (`MiniMapBox` 65→230×230, `WeapBox`/`SpellBox`
+    36×42→90×105, `CellName`/`WeaponSpellName` `FontHeight` 36), and hid the hardcoded `16×16`
+    vanilla `EffectBox` in favor of a new `Modernized UI/scripts/effects.lua` HUD widget rendering
+    active effect icons at `60×60` in `66×66` framed cells (with 6 px gaps) to the left of the minimap.
+  - **Status icons & loading screens (2026-12-24)**: Pushed **JRPG Effect Icons** (`47119`,
+    `JRPG_status_effects_icons-47119-0-5-1647037916.zip`, replaces vanilla `Icons/s/` status icons)
+    and **Skyrim Style Splash Screens with quotes** (`43429`, `Skyrim_Splash_Screens-43429-2-2.7z`,
+    replaces `LovelyLoadingScreens` + `HD Concept-art splash`, both set `off` in `modlist.txt`).
+    **UNTESTED** (applies next launch). Undo: remove the 2 archives and restore `modlist.txt` /
+    `Modernized HUD ...bak-mobile3x-20261223`.
   - Moved `BigHUD*` after `NpcPersonality*` (restoring its `InventoryCamera`, `ImmersiveRiding`,
     and `NpcPersonality` Lua patches that had been overridden when `BigHUD*` loaded earlier, fixing
     the `setCameraControlSuspended` error) with `Modernized HUD for OpenMW*` right after `BigHUD*`

@@ -159,9 +159,13 @@ Skyrim UI Overhaul*                   | Data Files |
 Icon Modernization Project*           | . |
 Vanilla Style HD Icons*               | . |
 ShulShagana's Magic Icon Replacer*    | shulshagana_enchanted_item_icons |
-# https://www.nexusmods.com/morrowind/mods/42313, 43081
-LovelyLoadingScreens*                 | auto |
-HD Concept-art splash*                | auto |
+# https://www.nexusmods.com/morrowind/mods/47119 JRPG Effect Icons (crisp dark-fantasy status/buff icons in Icons/s/)
+JRPG_status_effects_icons*            | . |
+# https://www.nexusmods.com/morrowind/mods/42313, 43081: replaced by Skyrim Style Splash Screens with quotes (43429)
+LovelyLoadingScreens*                 | off |
+HD Concept-art splash*                | off |
+# https://www.nexusmods.com/morrowind/mods/43429 Skyrim-style widescreen loading screens with lore quotes
+Skyrim_Splash_Screens*                | Skyrim Splash Screen quotes MC 2.2/Data Files |
 # https://www.nexusmods.com/morrowind/mods/39329 (16:9; the readme's "rename to mw_intro.bik")
 16x9 Version*                         | auto | fallback: Movies_New_Game,mw_intro_16x9_en.bik
 # https://www.nexusmods.com/morrowind/mods/47895 inom animated HD main menu (Balmora sunrise) + Intro remover (skips startup logos)
