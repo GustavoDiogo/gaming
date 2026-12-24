@@ -158,12 +158,16 @@ BetterSounds_Patch*                   | Data Files | Better_Sounds.esp; BS_BM_We
 HD texture buttons*                   | auto |
 # https://www.nexusmods.com/morrowind/mods/43039 (its Morrowind.ini font part does not apply to OpenMW)
 Skyrim UI Overhaul*                   | Data Files |
-# Icon upgrades (2026-12-22): 55003 Icon Modernization Project (64x64 Base+TD+OAAB), 54708 Vanilla Style HD Icons (256x256), 56183 Magic Icon Replacer
+# Icon upgrades (2026-12-22/24): 55003 Icon Modernization Project (64x64 Base+TD+OAAB), 56159 OpenMW Upscaled Icons
+# (4x HD spell/status icons in Icons/s/), 55273 Holy Divination (128x128 handmade+HD rings/weapons/armor/misc),
+# 54708 Vanilla Style HD Icons (256x256 attributes/skills), 56183 Magic Icon Replacer
 Icon Modernization Project*           | . |
+OpenMW_Upscaled_Inventory_Icons*      | Data Files |
+Holy_Divination_HD_Icons*             | FOMOD Packing/00 Core; FOMOD Packing/05 Handmade Icons |
 Vanilla Style HD Icons*               | . |
 ShulShagana's Magic Icon Replacer*    | shulshagana_enchanted_item_icons |
-# https://www.nexusmods.com/morrowind/mods/47119 JRPG Effect Icons (crisp dark-fantasy status/buff icons in Icons/s/)
-JRPG_status_effects_icons*            | . |
+# https://www.nexusmods.com/morrowind/mods/47119: off (16x16; replaced by 4x HD Icons/s/ in 56159)
+JRPG_status_effects_icons*            | off |
 # https://www.nexusmods.com/morrowind/mods/42313, 43081: replaced by Skyrim Style Splash Screens with quotes (43429)
 LovelyLoadingScreens*                 | off |
 HD Concept-art splash*                | off |
