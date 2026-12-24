@@ -221,6 +221,8 @@ Dynamic Reticle*                      | . | DynamicReticle.omwscripts
 Sneak Is Good Now*                    | . | SneakIsGoodNow.omwaddon; SneakIsGoodNow.omwscripts
 # https://www.nexusmods.com/morrowind/mods/55241 Smooth first-person Sneak
 Smooth Sneak*                         | . | smooth_sneak.omwaddon
+# Local helper (2026-12-23): sets OpenMW 0.51 SettingsOMWControls.toggleSneak = true once (L3 click toggles sneak)
+ToggleSneak*                          | . | ToggleSneak.omwscripts
 AURA*                                 | auto | auto
 # https://www.nexusmods.com/morrowind/mods/56836 S3maphore dynamic music (+ Songbook of the North; skip Starwind)
 S3maphore*                            | 00 Core; 02 Songbook of the North | S3maphore.esp

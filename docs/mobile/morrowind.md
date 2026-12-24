@@ -218,9 +218,13 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - **OpenMW Dynamic Actors** (54782, `Dynamic Actors.omwscripts`): unpaused dialogue camera & gestures; loaded BEFORE `OpenMW Dynamic Animations` per its page.
   - **Simple Climbing (OpenMW)** (61066, `SimpleClimbing`: `SimpleClimbing.omwaddon`, `SimpleClimbing.omwscripts`): ledge mantling/climbing (uses `use additional anim sources`, already on).
   - Skipped: **Watch the Skies** (48636) — MWSE-Lua only, not OpenMW.
-  - Note on **Toggle Sneak** (left-stick click stays sneaking): in OpenMW 0.49+, `[Input] toggle sneak`
-    in `settings.cfg` is deprecated; enable **Toggle Sneak** in-game under **Options → Scripts →
-    OpenMW Controls**.
+  - **Toggle Sneak** (left-stick click stays sneaking): in OpenMW 0.49+, `[Input] toggle sneak`
+    in `settings.cfg` is deprecated and moved to `storage.playerSection('SettingsOMWControls')`
+    (`toggleSneak`). Pushed a tiny local Lua helper (`ToggleSneak.zip` -> `ToggleSneak.omwscripts`
+    + `scripts/ToggleSneak/player.lua`) that sets `SettingsOMWControls.toggleSneak = true` once
+    on launch (respects manual changes in **Options → Scripts → OpenMW Controls** afterward).
+    Undo: toggle it off in-game under **Options → Scripts → OpenMW Controls** and remove
+    `ToggleSneak.zip` from `/sdcard/Download/morrowind-mods/`.
   - Archive paths and plugins verified locally; in-game behaviour **UNTESTED** (auto-extracts on next
     launch). Undo: remove the 6 archives from `/sdcard/Download/morrowind-mods/` and restore
     `modlist.txt.bak-extra-20261223`.
