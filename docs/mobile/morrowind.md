@@ -319,6 +319,51 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     Markers Plus first-init popup no longer blocks quest tracking. **UNTESTED** (applies next
     launch). Undo: restore the `.bak` archive and revert `modlist.txt`.
 
+  - **Cell-transition crashes — root-cause diagnosis & 4-layer stability fix (2026-12-24)**:
+    - **Primary cause (`lmkd` OOM kill on cell transitions, verified in `logcat` 2026-12-24 12:58:02):**
+      1 s after `Loading cell Dagoth Ur, Inner Tower`, Samsung's `lmkd` reaped ~40 background apps
+      and then killed foreground `com.droiddeck.launcher` (`oom_score_adj 0`, `SwapFree 5.01 GiB <
+      5.12 GiB` kill line), taking OpenMW down without an exit log or `global_storage.bin` flush
+      (which also forced `Advanced World Map` to repeat its 7 s full-world cell scan +
+      `__advWMap__temp__save__` reload on the next launch, starting OpenMW at `3.72 GB` RSS +
+      `1.12 GB` GPU and adding `+1.5 GB` swap across just 4 cell transitions). Driven by OpenMW
+      0.51's desktop `[Cells]` defaults (`preload enabled = true`, `preload cell cache min = 12`,
+      `max = 20`, `preload instances = true`, `cache expiry delay = 5`) plus 3-cell `viewing
+      distance = 24576.0` (49 exterior cells) on top of 152 mods.
+    - **Secondary script/engine bugs caught in the same audit:**
+      1. `Modernized HUD for OpenMW` attached `scripts/combat.lua` (`onUpdate` every frame) to
+         every NPC and creature, called `table.insert(listOfEnemies, id, enemy)` with a hex RefNum
+         as an array index (`ui.lua:697`), and read `target.object.cell` without `:isValid()`
+         (`ui.lua:666`; known enemy-bar crash vector, redundant with `Dynamic Reticle`).
+      2. `OpenMW Dynamic Ambient Visual Effects` (`scripts/DynamicVisuals/player.lua:98`) called
+         `anim.removeVfx(self, "AttachDust")` without `anim.hasAnimation(self)`, logging
+         `Error in DelayedAction removeVfxAction: Object has no animation` after cell transitions.
+      3. `openmw-launch.sh` never cleared `/tmp/openmw-crash.log` before launch, so an old crash
+         log got re-copied with a fresh timestamp on later runs.
+    - **Applied fixes (2026-12-24):**
+      1. Updated `SETTINGS` in `openmw-mods.py` and pushed to `/sdcard/Download/openmw-setup/`:
+         `[Cells]` `preload enabled = false`, `preload instances/doors/exterior grid/fast travel =
+         false`, `preload cell cache min = 1`, `max = 2`, `preload cell expiry delay = 1.0`,
+         `cache expiry delay = 1.0`; `[Camera]` `viewing distance = 16384.0` (2 cells, 25 vs 49
+         exterior cells), `small feature culling = true`, `pixel size = 4.0`; `[Water]` `rtt size
+         = 256`; `[Lua]` `gc steps per frame = 250`; `[Physics]` `async num threads = 1`.
+      2. Updated `openmw-launch.sh` (and pushed to `/sdcard/Download/openmw-setup/`) to `rm -f
+         /tmp/openmw-crash.log` before launch and log `SwapFree`/`MemAvailable` before & after.
+         Needs `bash /sdcard/Download/openmw-setup/openmw-setup.sh` in Desktop Mode Konsole (Steam
+         closed) to apply to `/root/openmw/` and `~/.config/openmw/settings.cfg`.
+      3. Patched `Modernized HUD for OpenMW` in `/sdcard/Download/morrowind-mods/` (backup
+         `*.bak-combatfix-20261224`): disabled `NPC, CREATURE: scripts/combat.lua` in
+         `modernizedui.omwscripts` (`Dynamic Reticle` handles enemy bars; 3× player bars & 45×45
+         status icons untouched) and fixed `listOfEnemies[id] = enemy` + `:isValid()` guard in
+         `ui.lua`. Auto-extracts on next launch.
+      4. Patched `OpenMW Dynamic Ambient Visual Effects` in `/sdcard/Download/morrowind-mods/`
+         (backup `*.bak-vfxguard-20261224`): added `if not anim.hasAnimation(self) then dust.active
+         = false; return end` in `scripts/DynamicVisuals/player.lua`. Auto-extracts on next launch.
+    - Status: **UNTESTED** (OpenMW was running during deployment; Konsole `openmw-setup.sh` + clean
+      exit once so AWM persists its rebuilt map cache still needed). Undo: restore
+      `settings.cfg.bak-*`, revert `openmw-mods.py`/`openmw-launch.sh` and rerun `openmw-setup.sh`,
+      and restore `*.bak-combatfix-20261224` and `*.bak-vfxguard-20261224` over the two `.zip`s.
+
 ## Why OpenMW and not Vortex + Morrowind.exe
 
 - Vortex is Windows-only (Electron + .NET). In DroiDeck it would run under Proton plus x86

@@ -478,10 +478,26 @@ SETTINGS = [
     # still hovered 23-29 FPS because of the extra scene-graph shadow pass. Turning shadows off
     # frees the draw thread while keeping volumetric clouds, godrays, bloom, HDR, normal maps,
     # distant land, grass and water shader.
+    # Memory & stability on 11 GB Android (2026-12-24): OpenMW's desktop defaults keep 12-20
+    # preloaded cells + instances in RAM/VRAM, pushing SwapFree below Samsung lmkd's 5.12 GiB
+    # kill line during cell transitions (killing DroiDeck) and risking 0.51 preload SIGSEGVs.
+    ("Cells", "preload enabled", "false"),
+    ("Cells", "preload instances", "false"),
+    ("Cells", "preload doors", "false"),
+    ("Cells", "preload exterior grid", "false"),
+    ("Cells", "preload fast travel", "false"),
+    ("Cells", "preload cell cache min", "1"),
+    ("Cells", "preload cell cache max", "2"),
+    ("Cells", "preload cell expiry delay", "1.0"),
+    ("Cells", "cache expiry delay", "1.0"),     # release unreferenced meshes/textures quickly
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
     ("Terrain", "object paging active grid", "false"),  # avoids cell-border mesh rebuild stutters
-    ("Camera", "viewing distance", "24576.0"),  # 3 cells (8192 units each); vanilla is ~0.9
+    ("Camera", "viewing distance", "16384.0"),  # 2 cells (25 exterior cells vs 49 at 3 cells)
+    ("Camera", "small feature culling", "true"),
+    ("Camera", "small feature culling pixel size", "4.0"),
+    ("Lua", "gc steps per frame", "250"),       # collect dead cell/actor Lua tables faster
+    ("Physics", "async num threads", "1"),      # lean physics worker count on mobile
     ("Fog", "sky blending", "true"),
     ("Fog", "radial fog", "true"),
     ("Fog", "exponential fog", "true"),
@@ -511,6 +527,7 @@ SETTINGS = [
     ("Water", "shader", "true"),
     ("Water", "refraction", "false"),
     ("Water", "reflection detail", "0"),        # sky only (eliminates extra terrain pass)
+    ("Water", "rtt size", "256"),               # smaller water render target saves VRAM
 ]
 
 

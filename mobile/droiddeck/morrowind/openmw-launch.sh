@@ -27,10 +27,17 @@ else
   python3 "$here/openmw-mods.py" sync || echo "mod sync FAILED (rc=$?); starting with the last openmw.cfg"
 fi
 
+mem_free() {
+  awk '/^SwapFree:/ {s=$2} /^MemAvailable:/ {m=$2} END {printf "swap free %.1f GB, mem available %.1f GB", s/1048576, m/1048576}' /proc/meminfo 2>/dev/null
+}
+
 bin=/usr/games/openmw
+# Clear any stale crash log from an earlier run so it is never re-copied after a clean exit.
+rm -f /tmp/openmw-crash.log
+echo "before launch: $(mem_free)"
 "$bin"
 rc=$?
-echo "openmw exited rc=$rc $(date '+%F %T')"
+echo "openmw exited rc=$rc $(date '+%F %T'); $(mem_free)"
 
 saves="${XDG_DATA_HOME:-$HOME/.local/share}/openmw/saves"
 if [ -d "$saves" ]; then
