@@ -78,6 +78,9 @@ BetterClothesMissingHandsFix*         | off |
 Better Clothes Definitive Edition*    | auto | Better Clothes Definitive Edition.ESP
 # https://www.nexusmods.com/morrowind/mods/42509
 Better Morrowind Armor*               | Data Files | Better Morrowind Armor.esp
+# https://www.nexusmods.com/morrowind/mods/50137 4thUnknown's Creatures (modern models + OpenMW normal maps)
+CreaturesMeshes*                      | . |
+CreaturesTexturesOpenMW*              | . |
 # https://www.nexusmods.com/morrowind/mods/46069 (OpenMW version; settings.cfg weapon/shield sheathing on)
 WeaponSheathing*                      | auto |
 shield_sheathing_fix*                 | 01 vanilla |
@@ -105,6 +108,10 @@ OpenMW Containers Animated*           | Containers Animated | Containers Animate
 # ---- Lands and cities
 # https://www.nexusmods.com/morrowind/mods/42145
 Tamriel Rebuilt*                      | 00 Core; 01 Faction Integration | TR_Mainland.esm; TR_Factions.esp; tamrielrebuilt.omwscripts
+# https://www.nexusmods.com/morrowind/mods/44922 Project Cyrodiil (Abecean Shores; needs Tamriel_Data)
+Cyr_Main*                             | 00 Core | Cyr_Main.ESM
+# https://www.nexusmods.com/morrowind/mods/44921 Skyrim: Home of the Nords (needs Tamriel_Data)
+Sky_Main*                             | 00 Data Files | Sky_Main.ESM
 # https://www.nexusmods.com/morrowind/mods/50796 (hides the world edge with distant land on).
 # Its page: "You must load this BEFORE Bloodmoon.esm", otherwise Solstheim becomes seafloor.
 Distant_Seafloor*                     | 00 Core; 01 Patch for vanilla Solstheim location | before Bloodmoon.esm: distant_seafloor_2.00.esm; distant seafloor bloodmoon edges fix.esp
@@ -166,6 +173,8 @@ Intro remover*                        | . |
 Max Yari Script Services*             | . | MaxYariScriptServices.omwscripts
 # https://www.nexusmods.com/morrowind/mods/60303 UI Toolkit (needed by IER, Controller UI Lite, Alchemy Redone, Questman)
 UIToolkit*                            | auto | UIToolkit.omwscripts
+# https://www.nexusmods.com/morrowind/mods/56417 H3lp Yours3lf (OpenMW helper library; required by S3maphore)
+H3lp Yours3lf*                        | . | H3lp Yours3lf.esp
 # https://www.nexusmods.com/morrowind/mods/58053 (library; Best Friends Forever, which uses it, needs OpenMW 0.52: skipped)
 Follower Detection Util*              | . | FollowerDetectionUtil.omwscripts
 # https://www.nexusmods.com/morrowind/mods/60835 Inventory Extender Redone + 60836 Controller UI Lite (+ its MWE tweaks):
@@ -175,6 +184,8 @@ TPA ControllerUI*                     | auto | TPA_ControllerUI.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58064 Magic Window Extender, then Controller UI Lite's MWE tweaks over it
 Magic Window Extender*                | . | MagicWindowExtender.omwscripts; removeSpellFix.omwaddon
 MWE Tweaks*                           | auto |
+# https://www.nexusmods.com/morrowind/mods/59370 TPA QuickWheel (modern controller radial wheels for spells/potions/gear)
+TPA QuickWheel*                       | TPA_QuickWheel | TPA_QuickWheel.omwscripts
 # HUD: load BigHUD before Modernized HUD so Modernized HUD's openmw_hud.layout wins (hides vanilla bars) while keeping BigHUD's fixes
 BigHUD*                               | auto | auto
 # https://www.nexusmods.com/morrowind/mods/54468 Modernized HUD (sleek animated scaling health/magicka/fatigue + enemy bars)
@@ -237,8 +248,8 @@ Smooth Sneak*                         | . | smooth_sneak.omwaddon
 # Local helper (2026-12-23): sets OpenMW 0.51 SettingsOMWControls.toggleSneak = true once (L3 click toggles sneak)
 ToggleSneak*                          | . | ToggleSneak.omwscripts
 AURA*                                 | auto | auto
-# https://www.nexusmods.com/morrowind/mods/56836 S3maphore: off (needs H3lp Yours3lf.esp / scripts.s3.clear; spammed Lua errors on every actor)
-S3maphore*                            | off |
+# https://www.nexusmods.com/morrowind/mods/56836 S3maphore dynamic music (+ Songbook of the North; H3lp Yours3lf.esp loaded above)
+S3maphore*                            | 00 Core; 02 Songbook of the North | S3maphore.esp
 # https://www.nexusmods.com/morrowind/mods/55572 OpenMW Dynamic Ambient Visual Effects (candle smoke, lantern moths, tomb dust, Red Mountain lightning; needs OAAB_Data)
 OpenMW Dynamic Ambient Visual Effects* | . | Dynamic Ambient Visual Effects.omwscripts
 Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts

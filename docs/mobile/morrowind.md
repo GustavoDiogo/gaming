@@ -241,6 +241,15 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - Archive paths and plugins verified locally; in-game behaviour **UNTESTED** (auto-extracts on next
     launch). Undo: remove the 7 archives from `/sdcard/Download/morrowind-mods/` and restore
     `modlist.txt.bak-polish-20261223`.
+- **Provinces, creatures, Quick Wheel & S3maphore fix (2026-12-23)**: Pushed 6 archives (~209 MB total)
+  to `/sdcard/Download/morrowind-mods/` and updated `modlist.txt` (backup `modlist.txt.bak-modern-20261223`):
+  - **Project Cyrodiil** (`44922`, `00 Core`: `Cyr_Main.ESM`) & **Skyrim: Home of the Nords** (`44921`, `00 Data Files`: `Sky_Main.ESM`) — loaded after `Tamriel Rebuilt` (both use `Tamriel_Data.esm`).
+  - **4thUnknown's Creatures** (`50137`, `CreaturesMeshes` + `CreaturesTexturesOpenMW`) — modern creature models with OpenMW normal maps.
+  - **(OpenMW) Quick Wheel** (`59370`, `TPA_QuickWheel`: `TPA_QuickWheel.omwscripts`) — modern controller radial wheels for spells/potions/gear (by TPABOBAP, integrates with `UIToolkit` + `Magic Window Extender`).
+  - **H3lp Yours3lf** (`56417`, `H3lp Yours3lf.esp`) — loaded in the Lua libraries section, allowing **S3maphore** (`56836`, `00 Core` + `02 Songbook of the North`) to be re-enabled cleanly.
+  - Archive paths and plugins verified locally; in-game behaviour **UNTESTED** (auto-extracts on next
+    launch; `Advanced World Map` will rebuild its map data once for Cyrodiil/Skyrim). Undo: remove
+    the 6 archives from `/sdcard/Download/morrowind-mods/` and restore `modlist.txt.bak-modern-20261223`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
