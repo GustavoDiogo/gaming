@@ -184,7 +184,10 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     OpenMW hit `SIGSEGV` (`signal 11`, address `0x288`, `rc=137`) 0.17 s after `Loading cell`.
     `openmw-crash.log` confirmed `gdb` in proot has no symbols on the stripped binary, so `openmw.log`
     remains the main signal. Points to an OpenMW 0.51 use-after-free / null-deref on in-place
-    interior save reload. Workaround: quit to Main Menu before reloading a save in the same interior.
+    interior save reload (confirmed again 2026-12-24 12:02 `SIGSEGV` addr `0x305f73736f6da7` =
+    ASCII `moss_0` and 12:36 after 5 consecutive in-place reloads into `Akulakhan's Chamber`;
+    zero mod Lua crashes, `SKIN` 37.6 °C, 13 GB swap free). Workaround: quit to Main Menu before
+    reloading a save in the same interior.
 - **Icon upgrades (2026-12-22)**: Pushed 3 conflict-free icon replacers to `/sdcard/Download/morrowind-mods/`
   and added them to `modlist.txt` after `Skyrim UI Overhaul*`: **Icon Modernization Project** (55003,
   merged `base` + `TamrielData` + `OAABData` 64×64 icons), **Vanilla Style HD Icons for Attributes and Skills**
