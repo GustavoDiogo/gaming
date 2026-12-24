@@ -52,6 +52,12 @@ OpenMW Normal Map And Parallax Patch* | auto |
 HQ Textures*                          | HQ/Data Files |
 # https://www.nexusmods.com/morrowind/mods/43940
 Ordo Arkitektora HQ*                  | auto |
+# https://www.nexusmods.com/morrowind/mods/55643 (HD night sky starfield; variant 1 of 26)
+Newer Starfields*                     | NewerStarfields/1 |
+# https://www.nexusmods.com/morrowind/mods/47702 (HD animated spell VFX)
+Magic VFX Retexture by Articus*       | Magic VFX Retexture by Articus/Data Files |
+# https://www.nexusmods.com/morrowind/mods/4468 (tones down harsh vanilla enchantment sheen)
+Subtle Magic Glow*                    | faint |
 # https://www.nexusmods.com/morrowind/mods/3879
 Real Signposts*                       | . | RealSignposts.esp
 
@@ -151,6 +157,9 @@ LovelyLoadingScreens*                 | auto |
 HD Concept-art splash*                | auto |
 # https://www.nexusmods.com/morrowind/mods/39329 (16:9; the readme's "rename to mw_intro.bik")
 16x9 Version*                         | auto | fallback: Movies_New_Game,mw_intro_16x9_en.bik
+# https://www.nexusmods.com/morrowind/mods/47895 inom animated HD main menu (Balmora sunrise) + Intro remover (skips startup logos)
+1 - Morndas sunrise*                  | . |
+Intro remover*                        | . |
 
 # ---- OpenMW Lua mods (2026-12-17 batch). Libraries first, then what needs them.
 # https://www.nexusmods.com/morrowind/mods/60256 Max Yari's Script Services (needed by Sneak is Good Now, Combat Juice)
@@ -166,6 +175,10 @@ TPA ControllerUI*                     | auto | TPA_ControllerUI.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58064 Magic Window Extender, then Controller UI Lite's MWE tweaks over it
 Magic Window Extender*                | . | MagicWindowExtender.omwscripts; removeSpellFix.omwaddon
 MWE Tweaks*                           | auto |
+# HUD: load BigHUD before Modernized HUD so Modernized HUD's openmw_hud.layout wins (hides vanilla bars) while keeping BigHUD's fixes
+BigHUD*                               | auto | auto
+# https://www.nexusmods.com/morrowind/mods/54468 Modernized HUD (sleek animated scaling health/magicka/fatigue + enemy bars)
+Modernized HUD for OpenMW*            | Modernized UI | modernizedui.omwscripts
 # https://www.nexusmods.com/morrowind/mods/59968, 59559, 59493, 58020 (Completionist: base + TR patch)
 InventoryCamera*                      | . | InventoryCamera.omwscripts
 TPA Alchemy Redone*                   | auto | TPA_Alchemy_Redone.omwscripts
@@ -226,6 +239,8 @@ ToggleSneak*                          | . | ToggleSneak.omwscripts
 AURA*                                 | auto | auto
 # https://www.nexusmods.com/morrowind/mods/56836 S3maphore dynamic music (+ Songbook of the North; skip Starwind)
 S3maphore*                            | 00 Core; 02 Songbook of the North | S3maphore.esp
+# https://www.nexusmods.com/morrowind/mods/55572 OpenMW Dynamic Ambient Visual Effects (candle smoke, lantern moths, tomb dust, Red Mountain lightning; needs OAAB_Data)
+OpenMW Dynamic Ambient Visual Effects* | . | Dynamic Ambient Visual Effects.omwscripts
 Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts
 (OpenMW) Immersive FPV*               | . | OMW_FPV.omwaddon; OMW_FPV.omwscripts
 # https://www.nexusmods.com/morrowind/mods/55327 Dynamic Camera (inertia, target lock; needs MSS), then

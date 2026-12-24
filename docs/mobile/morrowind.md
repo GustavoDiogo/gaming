@@ -228,6 +228,17 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - Archive paths and plugins verified locally; in-game behaviour **UNTESTED** (auto-extracts on next
     launch). Undo: remove the 6 archives from `/sdcard/Download/morrowind-mods/` and restore
     `modlist.txt.bak-extra-20261223`.
+- **Main menu, HUD & atmosphere/VFX polish (2026-12-23)**: Pushed 7 archives (~701 MB total) to
+  `/sdcard/Download/morrowind-mods/` and updated `modlist.txt` (backup `modlist.txt.bak-polish-20261223`):
+  - **inom - Main menu replacers - HD** (`47895`, `1 - Morndas sunrise at the residential district of Balmora - HD`) + **Intro remover** (`47895`): animated HD Balmora sunrise main menu loop (`Video/menu_background.bik`) and instant startup logo skip.
+  - **Modernized HUD for OpenMW** (`54468`, `Modernized UI`: `modernizedui.omwscripts`): sleek animated scaling Health/Magicka/Fatigue bars with yellow drain trails and reworked enemy bar; explicitly listed `BigHUD*` before it in `modlist.txt` so `Modernized HUD`'s `openmw_hud.layout` wins and hides the old vanilla bars while keeping `BigHUD`'s `MCA_AddWorldArt_Fix.esp`.
+  - **OpenMW Dynamic Ambient Visual Effects** (`55572`, `Dynamic Ambient Visual Effects.omwscripts`): candle smoke, lantern moths, tomb dust, and distant Red Mountain/Dwemer lightning (uses `OAAB_Data`).
+  - **Magic VFX Retexture by Articus** (`47702`, `Magic VFX Retexture by Articus/Data Files`): HD animated spell VFX.
+  - **Newer Starfields** (`55643`, `NewerStarfields/1`): HD night sky starfield (variant 1 of 26).
+  - **Subtle Magic Glow** (`4468`, `faint`): tones down harsh vanilla enchantment sheen.
+  - Archive paths and plugins verified locally; in-game behaviour **UNTESTED** (auto-extracts on next
+    launch). Undo: remove the 7 archives from `/sdcard/Download/morrowind-mods/` and restore
+    `modlist.txt.bak-polish-20261223`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
