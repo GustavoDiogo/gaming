@@ -271,9 +271,11 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
       Icons` + `02 Patches` for `01 BCOM`, `02 OAAB_Data`, `03 Tamriel_Data`, `09 Better Clothes
       Complete`; `128×128` hand-redrawn + upscaled rings, weapons, armor, clothing, and misc items).
     - Built and pushed `UniqueUniques_HD_Jewelry.zip` (loaded right after `Unique Uniques*`): maps
-      86 `128×128` HD unique ring/amulet icons from Holy Divination's `07 Unique Jewelry Redone`
-      onto `Unique Uniques`'s `icons/anu/uni/c/` paths and 4×-upscales the remaining 77 `32×32`
-      unique jewelry icons to `128×128` (fixes unique rings staying `32×32`).
+      all 163 `Unique Uniques` `icons/anu/uni/c/` ring/amulet icons to real hand-drawn `128×128`
+      DXT1/DXT5 HD icons from Holy Divination (`00 Core`, `05 Handmade Icons`, `02 Patches/02
+      OAAB_Data`, and `07 Unique Jewelry Redone` — updated 2026-12-24 to replace the 77 blurry 4×
+      bicubic upscales, including `ring_engravedheal.dds` / `Engraved Ring of Healing`, backup
+      `UniqueUniques_HD_Jewelry.zip.bak-upscaled-20261224`).
     - Shrunk `Modernized UI/scripts/effects.lua` status/magic icons by 25% (`ICON_SIZE` 60→45,
       `CELL_SIZE` 66→51, `GAP` 6→5).
     - Patched `Questman 1.6 59493...zip` (`Scripts/Questman/ui.lua`, backup

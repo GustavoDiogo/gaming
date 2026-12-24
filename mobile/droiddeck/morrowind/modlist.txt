@@ -232,7 +232,7 @@ Pretty Loot*                          | . | PrettyLoot.omwscripts
 OpenMW Animated Pickup*               | . | Animated Pickup and Shop Around.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58990 Unique Uniques ("All" plugin; its More Unique assets folder too)
 Unique Uniques*                       | 00 Core; 05 More Unique Uniques; 01 All Uniques (Items, Creatures, Books, Jewelry, More Unique) | Unique Uniques.ESP
-# Local HD patch (2026-12-24): 128x128 HD ring/amulet icons for Unique Uniques (86 mapped from Holy Divination + 77 4x upscaled)
+# Local HD patch (2026-12-24): 128x128 hand-drawn Holy Divination HD ring/amulet icons for all 163 Unique Uniques jewelry paths
 UniqueUniques_HD_Jewelry*             | . |
 # Combat: https://www.nexusmods.com/morrowind/mods/58299, 58307, 59154, 59155, 60362 (needs MSS); Bullseye (58511) is at the end
 Arrow Stick*                          | . | ArrowStick.omwscripts
