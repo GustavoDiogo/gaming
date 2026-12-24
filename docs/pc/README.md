@@ -22,10 +22,11 @@ Windows gaming laptop baseline and PC-side notes, following the same layout as m
 - **Version**: AWCC 6.14.4.0 (UI in pt-BR/en-US mix; auto-run enabled in `%LOCALAPPDATA%\Alienware\Alienware Command Center\Core\OrchestratorSettings.json`).
 - **Always-Performance configuration**:
   - **Settings → Global Preset → Performance Preset Switch**: changed from `PER GAME` to `SYSTEM` (`Performance_GlobalPresetSettings_PerGame: false` in `%LOCALAPPDATA%\Alienware\Alienware Command Center\Core\UserSettings.json`) so AWCC keeps the same performance preset across all games and non-gaming tasks instead of reverting to Balanced outside games.
-  - **Performance preset**: switched from `Equilibrado` (Balanced) to `Desempenho` (Performance). Verified active in AWCC UI and reflected in Windows AC Power Mode overlay (`ded574b5-45a0-4f42-8737-46345c09c238`, Best Performance).
+  - **Performance preset**: switched from `Equilibrado` (Balanced) to `Desempenho` (Performance) and confirmed the one-time **Aviso de Overclocking** dialog (`Performance_UI_IsHideWarningDialog: true`). Verified persisting as `Desempenho` after a full AWCC close and reopen, and reflected in Windows AC Power Mode overlay (`ded574b5-45a0-4f42-8737-46345c09c238`, Best Performance).
+  - **Dashboard view**: switched the `Desempenho/Térmico` toggle to `Desempenho` (`Performance_UI_ShowThermalDashboard: false`).
   - **Overclocking control**: left at default (`Ativado` / Enabled) and TCC offset at `0°` (100 °C max).
   - **Note**: Windows Energy Saver overrides AWCC performance presets if turned on while unplugged.
-- **Undo**: In AWCC, select `Equilibrado` (Balanced) on the **Performance** tab, and under **Settings → Global Preset**, toggle **Performance Preset Switch** back to `PER GAME`.
+- **Undo**: In AWCC, select `Equilibrado` (Balanced) on the **Performance** tab, toggle `Desempenho/Térmico` back to `Térmico` if desired, and under **Settings → Global Preset**, toggle **Performance Preset Switch** back to `PER GAME`.
 
 ## Related things that live elsewhere
 
