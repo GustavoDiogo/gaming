@@ -272,10 +272,12 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     the `setCameraControlSuspended` error) with `Modernized HUD for OpenMW*` right after `BigHUD*`
     so the 3× `openmw_hud.layout` wins.
   - Extended `ToggleSneak.zip` (`scripts/ToggleSneak/player.lua`) to: (1) act as a non-double-toggling
-    **RB/RT + Select** fallback (live log on 2026-12-24 11:20 showed `Back button seen; rbPressed=false`,
-    so it now tracks button holds + `TriggerRight > 0.4` and runs an `onFrame` real-time `0.08 s`
-    check calling `I.AdvancedWorldMap.openMapMenu(true)` / `closeMapMenu(true)` only if
-    `DijectKeyBindings` didn't already toggle it), and
+    **RB/RT + Select** fallback calling `I.AdvancedWorldMap.toggleMapMenu()` (instead of external
+    `openMapMenu(true)`), ensuring AWM's first-init dialog is skipped, enabling
+    `input.gamepadControls = true`, `gamepadControlsBumperMode = true`, `leftStickMode = false`
+    (Left Stick = cursor, Right Stick = pan, LB/RB = zoom), and calling
+    `I.GamepadControls.setGamepadCursorActive(true)` whenever the map opens in `Journal` mode so
+    the mouse cursor appears and buttons/pan/zoom respond, and
     (2) set `Settings:QGL:Journal`'s `journal.firstInitMenu = false` once so the mouse-only Quest
     Markers Plus first-init popup no longer blocks quest tracking. **UNTESTED** (applies next
     launch). Undo: restore the `.bak` archive and revert `modlist.txt`.
