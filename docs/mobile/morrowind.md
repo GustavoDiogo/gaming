@@ -264,9 +264,13 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - **Status icons & loading screens (2026-12-24)**: Pushed **JRPG Effect Icons** (`47119`,
     `JRPG_status_effects_icons-47119-0-5-1647037916.zip`, replaces vanilla `Icons/s/` status icons)
     and **Skyrim Style Splash Screens with quotes** (`43429`, `Skyrim_Splash_Screens-43429-2-2.7z`,
-    replaces `LovelyLoadingScreens` + `HD Concept-art splash`, both set `off` in `modlist.txt`).
-    **UNTESTED** (applies next launch). Undo: remove the 2 archives and restore `modlist.txt` /
-    `Modernized HUD ...bak-mobile3x-20261223`.
+    `2048×1024` 2:1 widescreen; replaces `LovelyLoadingScreens` + `HD Concept-art splash`, both set
+    `off` in `modlist.txt`). OpenMW forces splash screens into 4:3 unless `[GUI] stretch menu
+    background = true`, so added `("GUI", "stretch menu background", "true")` to `SETTINGS` in
+    `openmw-mods.py` and pushed it to `/sdcard/Download/openmw-setup/` (**UNTESTED**; run
+    `bash /sdcard/Download/openmw-setup/openmw-setup.sh` in DroiDeck Desktop Konsole with Steam
+    closed to apply to `~/.config/openmw/settings.cfg`). Undo: set `stretch menu background = false`
+    (or restore `settings.cfg.bak-*`), remove the 2 archives, and restore `modlist.txt`.
   - **Weapons & armors HD textures (2026-12-24)**: Pushed **Vurt's Armors and Weapons Retexture**
     (`54153`, `Vurt_Armor_and_Weapons_Retexture-54153-0-95.zip`, 728 textures) + **Normal Maps for
     OpenMW** (`Vurt_Armor_and_Weapons_Normal_Maps-54153-0-9c.zip`, 500 `_n.dds` normal maps, ~534 MB

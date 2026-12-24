@@ -455,6 +455,7 @@ SETTINGS = [
     ("GUI", "scaling factor", "1.25"),
     ("GUI", "font size", "15"),
     ("GUI", "subtitles", "true"),
+    ("GUI", "stretch menu background", "true"),  # fill widescreen/mobile screen instead of forcing 4:3 splash screens
     ("Input", "enable controller", "true"),
     ("Video", "window mode", "1"),              # windowed fullscreen = the session's size
     ("Video", "minimize on focus loss", "false"),
