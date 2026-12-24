@@ -267,6 +267,13 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     replaces `LovelyLoadingScreens` + `HD Concept-art splash`, both set `off` in `modlist.txt`).
     **UNTESTED** (applies next launch). Undo: remove the 2 archives and restore `modlist.txt` /
     `Modernized HUD ...bak-mobile3x-20261223`.
+  - **Weapons & armors HD textures (2026-12-24)**: Pushed **Vurt's Armors and Weapons Retexture**
+    (`54153`, `Vurt_Armor_and_Weapons_Retexture-54153-0-95.zip`, 728 textures) + **Normal Maps for
+    OpenMW** (`Vurt_Armor_and_Weapons_Normal_Maps-54153-0-9c.zip`, 500 `_n.dds` normal maps, ~534 MB
+    total) to `/sdcard/Download/morrowind-mods/` and added after `Ordo Arkitektora HQ*` in
+    `modlist.txt` (pure texture replacers, compatible with `WeaponSheathing` and `ReAnimation v3`).
+    **UNTESTED** (applies next launch). Undo: remove both `Vurt_Armor_and_Weapons_*` archives and
+    revert `modlist.txt`.
   - Moved `BigHUD*` after `NpcPersonality*` (restoring its `InventoryCamera`, `ImmersiveRiding`,
     and `NpcPersonality` Lua patches that had been overridden when `BigHUD*` loaded earlier, fixing
     the `setCameraControlSuspended` error) with `Modernized HUD for OpenMW*` right after `BigHUD*`

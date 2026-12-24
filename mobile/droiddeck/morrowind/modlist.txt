@@ -52,6 +52,9 @@ OpenMW Normal Map And Parallax Patch* | auto |
 HQ Textures*                          | HQ/Data Files |
 # https://www.nexusmods.com/morrowind/mods/43940
 Ordo Arkitektora HQ*                  | auto |
+# https://www.nexusmods.com/morrowind/mods/54153 Vurt's Armors & Weapons Retexture (728 HD textures + 500 OpenMW normal maps)
+Vurt_Armor_and_Weapons_Retexture*     | . |
+Vurt_Armor_and_Weapons_Normal_Maps*   | . |
 # https://www.nexusmods.com/morrowind/mods/55643 (HD night sky starfield; variant 1 of 26)
 Newer Starfields*                     | NewerStarfields/1 |
 # https://www.nexusmods.com/morrowind/mods/47702 (HD animated spell VFX)
