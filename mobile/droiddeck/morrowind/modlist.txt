@@ -190,6 +190,8 @@ Natural Character Growth*             | 00 Core; 01 NCG - Normal | ncg.omwscript
 Commercium*                           | auto | FairTrade.omwscripts
 NiftySpellPack*                       | . | NiftySpellPack.omwaddon
 Unofficial Tamriel Rebuilt Spells*    | auto | Unofficial TR Spells.omwscripts
+# https://www.nexusmods.com/morrowind/mods/56005 (after Unofficial TR Spells per its page; compatible with QuickLoot)
+FreshLoot*                            | 00 Core | fresh-loot-restoration.omwaddon; fresh-loot.omwscripts
 Keychain*                             | . | keychain.omwscripts
 Config for Tamriel Rebuilt*           | . |
 # https://www.nexusmods.com/morrowind/mods/54950 QuickLoot (loot without opening; Pretty Loot uses its quest-item lists)
@@ -209,13 +211,19 @@ CantTouchThis*                        | off |
 # https://www.nexusmods.com/morrowind/mods/55508 (Combat Juice: "put The Combat Juice after it")
 OpenMW Impact Effects*                | . | Impact Effects.omwscripts
 The Combat Juice*                     | . | CombatJuice.omwscripts
+# https://www.nexusmods.com/morrowind/mods/55064 Mercy Combat AI Overhaul (needs MSS)
+MercyCAO*                             | . | MercyCAO.omwscripts
 # https://www.nexusmods.com/morrowind/mods/56584 Dynamic Reticle + Oblivion-style enemy HP/stamina bars (needs MSS)
 Dynamic Reticle*                      | . | DynamicReticle.omwscripts
 # Stealth, world, NPCs: 58441 (needs MSS), 59428 AURA, 60051, 58986, 59046, 59069, 60161, then 60121
 # (NPC Personality: "below the animation mods ... and below Consuming Animated"). Lanterns (58443) at the end
 # (settings.cfg: use additional anim sources + smooth animation transitions on)
 Sneak Is Good Now*                    | . | SneakIsGoodNow.omwaddon; SneakIsGoodNow.omwscripts
+# https://www.nexusmods.com/morrowind/mods/55241 Smooth first-person Sneak
+Smooth Sneak*                         | . | smooth_sneak.omwaddon
 AURA*                                 | auto | auto
+# https://www.nexusmods.com/morrowind/mods/56836 S3maphore dynamic music (+ Songbook of the North; skip Starwind)
+S3maphore*                            | 00 Core; 02 Songbook of the North | S3maphore.esp
 Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts
 (OpenMW) Immersive FPV*               | . | OMW_FPV.omwaddon; OMW_FPV.omwscripts
 # https://www.nexusmods.com/morrowind/mods/55327 Dynamic Camera (inertia, target lock; needs MSS), then
@@ -233,8 +241,12 @@ ReAnimation v3 - Complete*            | 00 Core; 02 Thrown Weapon Projectiles Fi
 ReAnimation Scraps 3rd Person*        | . | ReAnimation_ThirdPerson.omwscripts
 ReAnimation 3rd Person Patch for MAO* | . |
 Hit Reactions Animated*               | . | HitReactionsAnimated.omwscripts
+# https://www.nexusmods.com/morrowind/mods/54782 (must load BEFORE OpenMW Dynamic Animations per its page)
+OpenMW Dynamic Actors*                | . | Dynamic Actors.omwscripts
 OpenMW Dynamic Animations*            | . | Dynamic Animations.omwscripts
 Flight Animated for OpenMW*           | . | Flight.omwscripts
+# https://www.nexusmods.com/morrowind/mods/61066 Simple Climbing (uses additional anim sources)
+Simple Climbing*                      | SimpleClimbing | SimpleClimbing.omwaddon; SimpleClimbing.omwscripts
 NpcPersonality*                       | auto | npcpersonality.omwscripts
 
 # Home system (2026-12-22): 46562 Perfect Placement (OpenMW), 60599 The Grand Art Of Decorating (OpenMW 0.51),

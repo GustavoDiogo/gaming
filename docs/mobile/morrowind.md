@@ -204,7 +204,26 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - **OpenMW Dynamic Animations** (57633, `Dynamic Animations.omwscripts`): NPC walk/idle variance and beast fixes.
   - **Flight Animated for OpenMW** (54500, `Flight.omwscripts`): custom levitation animations.
   - **OpenMW Animated Pickup and Shop Around** (54585, `Animated Pickup and Shop Around.omwscripts`): loaded after `QuickLoot` per its page.
-  - All animation mods load before `NpcPersonality` per its load-order rule. Zip structures, POSIX `/` paths, and plugin/folder entries verified locally; in-game behaviour **UNTESTED** (auto-extracts on next Morrowind launch). Undo: remove the 8 archives from `/sdcard/Download/morrowind-mods/` and restore `modlist.txt.bak-anim-20261223`.
+  - All animation mods load before `NpcPersonality` per its load-order rule. VERIFIED 2026-12-23 in
+    `openmw-launch.log` (all 8 extracted and loaded cleanly, 128 mods active, zero sync errors) and
+    in-game by the user. Undo: remove the 8 archives from `/sdcard/Download/morrowind-mods/` and
+    restore `modlist.txt.bak-anim-20261223`.
+- **Combat AI, movement, dialogue, loot & music batch (2026-12-23)**: Pushed 6 new archives (~72 MB
+  total; none previously installed) to `/sdcard/Download/morrowind-mods/` and updated `modlist.txt`
+  (backup `modlist.txt.bak-extra-20261223`):
+  - **Fresh Loot (OpenMW)** (56005, `00 Core`: `fresh-loot-restoration.omwaddon`, `fresh-loot.omwscripts`): loaded after `Unofficial Tamriel Rebuilt Spells` per its page; compatible with `QuickLoot`.
+  - **Mercy: Combat AI Overhaul** (55064, `MercyCAO.omwscripts`): tactical enemy combat AI (needs MSS).
+  - **Smooth first-person Sneak** (55241, `smooth_sneak.omwaddon`): smooth 1st-person crouch transition.
+  - **S3maphore** (56836, `00 Core` + `02 Songbook of the North`, `S3maphore.esp`; `01 Starwind` skipped): dynamic context-aware music.
+  - **OpenMW Dynamic Actors** (54782, `Dynamic Actors.omwscripts`): unpaused dialogue camera & gestures; loaded BEFORE `OpenMW Dynamic Animations` per its page.
+  - **Simple Climbing (OpenMW)** (61066, `SimpleClimbing`: `SimpleClimbing.omwaddon`, `SimpleClimbing.omwscripts`): ledge mantling/climbing (uses `use additional anim sources`, already on).
+  - Skipped: **Watch the Skies** (48636) — MWSE-Lua only, not OpenMW.
+  - Note on **Toggle Sneak** (left-stick click stays sneaking): in OpenMW 0.49+, `[Input] toggle sneak`
+    in `settings.cfg` is deprecated; enable **Toggle Sneak** in-game under **Options → Scripts →
+    OpenMW Controls**.
+  - Archive paths and plugins verified locally; in-game behaviour **UNTESTED** (auto-extracts on next
+    launch). Undo: remove the 6 archives from `/sdcard/Download/morrowind-mods/` and restore
+    `modlist.txt.bak-extra-20261223`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
