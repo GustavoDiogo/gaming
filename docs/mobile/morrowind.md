@@ -214,7 +214,9 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - **Fresh Loot (OpenMW)** (56005, `00 Core`: `fresh-loot-restoration.omwaddon`, `fresh-loot.omwscripts`): loaded after `Unofficial Tamriel Rebuilt Spells` per its page; compatible with `QuickLoot`.
   - **Mercy: Combat AI Overhaul** (55064, `MercyCAO.omwscripts`): tactical enemy combat AI (needs MSS).
   - **Smooth first-person Sneak** (55241, `smooth_sneak.omwaddon`): smooth 1st-person crouch transition.
-  - **S3maphore** (56836, `00 Core` + `02 Songbook of the North`, `S3maphore.esp`; `01 Starwind` skipped): dynamic context-aware music.
+  - **S3maphore** (56836): set `off` in `modlist.txt` (2026-12-23) — `S3maphore.esp` requires
+    `H3lp Yours3lf.esp` (`scripts.s3.clear`), so its `00 Core/scripts/omw/music/actor.lua` override
+    spammed Lua errors on every actor in `openmw.log`.
   - **OpenMW Dynamic Actors** (54782, `Dynamic Actors.omwscripts`): unpaused dialogue camera & gestures; loaded BEFORE `OpenMW Dynamic Animations` per its page.
   - **Simple Climbing (OpenMW)** (61066, `SimpleClimbing`: `SimpleClimbing.omwaddon`, `SimpleClimbing.omwscripts`): ledge mantling/climbing (uses `use additional anim sources`, already on).
   - Skipped: **Watch the Skies** (48636) — MWSE-Lua only, not OpenMW.

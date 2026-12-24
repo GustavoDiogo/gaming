@@ -237,8 +237,8 @@ Smooth Sneak*                         | . | smooth_sneak.omwaddon
 # Local helper (2026-12-23): sets OpenMW 0.51 SettingsOMWControls.toggleSneak = true once (L3 click toggles sneak)
 ToggleSneak*                          | . | ToggleSneak.omwscripts
 AURA*                                 | auto | auto
-# https://www.nexusmods.com/morrowind/mods/56836 S3maphore dynamic music (+ Songbook of the North; skip Starwind)
-S3maphore*                            | 00 Core; 02 Songbook of the North | S3maphore.esp
+# https://www.nexusmods.com/morrowind/mods/56836 S3maphore: off (needs H3lp Yours3lf.esp / scripts.s3.clear; spammed Lua errors on every actor)
+S3maphore*                            | off |
 # https://www.nexusmods.com/morrowind/mods/55572 OpenMW Dynamic Ambient Visual Effects (candle smoke, lantern moths, tomb dust, Red Mountain lightning; needs OAAB_Data)
 OpenMW Dynamic Ambient Visual Effects* | . | Dynamic Ambient Visual Effects.omwscripts
 Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts
