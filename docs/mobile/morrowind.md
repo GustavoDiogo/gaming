@@ -250,6 +250,22 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - Archive paths and plugins verified locally; in-game behaviour **UNTESTED** (auto-extracts on next
     launch; `Advanced World Map` will rebuild its map data once for Cyrodiil/Skyrim). Undo: remove
     the 6 archives from `/sdcard/Download/morrowind-mods/` and restore `modlist.txt.bak-modern-20261223`.
+- **Mobile 3× HUD, RB+Select map trigger & Quest popup fix (2026-12-23)**:
+  - Patched `Modernized HUD for OpenMW 0.49-54468-0-6-1734794142.zip` in place (backup
+    `Modernized HUD for OpenMW 0.49-54468-0-6-1734794142.zip.bak-mobile3x-20261223` on phone) for
+    mobile readability: tripled Lua Health/Magicka/Fatigue/Enemy bars (`barWidth` 12→34, length ×3,
+    `textSize` 14→32 / 12→28) and scaled `openmw_hud.layout` (`MiniMapBox` 65→195×195, `WeapBox`/
+    `SpellBox` 36×42→90×105, `EffectBox` 20→54×54, `CellName`/`WeaponSpellName` `FontHeight` 36).
+  - Moved `BigHUD*` after `NpcPersonality*` (restoring its `InventoryCamera`, `ImmersiveRiding`,
+    and `NpcPersonality` Lua patches that had been overridden when `BigHUD*` loaded earlier, fixing
+    the `setCameraControlSuspended` error) with `Modernized HUD for OpenMW*` right after `BigHUD*`
+    so the 3× `openmw_hud.layout` wins.
+  - Extended `ToggleSneak.zip` (`scripts/ToggleSneak/player.lua`) to: (1) handle **RB + Select**
+    (`RightShoulder + Back` in either order, 0.35 s debounce) directly via `onControllerButtonPress`
+    → `AdvWMap:toggleMenuCheck`, and (2) set `Settings:QGL:Journal`'s `journal.firstInitMenu = false`
+    once so the mouse-only Quest Markers Plus first-init popup (which didn't accept controller `Y`)
+    no longer blocks quest tracking. **UNTESTED** (applies next launch). Undo: restore the `.bak`
+    archive and revert `modlist.txt`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 

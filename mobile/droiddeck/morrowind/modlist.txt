@@ -186,10 +186,6 @@ Magic Window Extender*                | . | MagicWindowExtender.omwscripts; remo
 MWE Tweaks*                           | auto |
 # https://www.nexusmods.com/morrowind/mods/59370 TPA QuickWheel (modern controller radial wheels for spells/potions/gear)
 TPA QuickWheel*                       | TPA_QuickWheel | TPA_QuickWheel.omwscripts
-# HUD: load BigHUD before Modernized HUD so Modernized HUD's openmw_hud.layout wins (hides vanilla bars) while keeping BigHUD's fixes
-BigHUD*                               | auto | auto
-# https://www.nexusmods.com/morrowind/mods/54468 Modernized HUD (sleek animated scaling health/magicka/fatigue + enemy bars)
-Modernized HUD for OpenMW*            | Modernized UI | modernizedui.omwscripts
 # https://www.nexusmods.com/morrowind/mods/59968, 59559, 59493, 58020 (Completionist: base + TR patch)
 InventoryCamera*                      | . | InventoryCamera.omwscripts
 TPA Alchemy Redone*                   | auto | TPA_Alchemy_Redone.omwscripts
@@ -276,6 +272,10 @@ Flight Animated for OpenMW*           | . | Flight.omwscripts
 # https://www.nexusmods.com/morrowind/mods/61066 Simple Climbing (uses additional anim sources)
 Simple Climbing*                      | SimpleClimbing | SimpleClimbing.omwaddon; SimpleClimbing.omwscripts
 NpcPersonality*                       | auto | npcpersonality.omwscripts
+# Load BigHUD after InventoryCamera/ImmersiveRiding/NpcPersonality so its Lua patches win, then Modernized HUD
+# (3x mobile HUD sizing) after BigHUD so Modernized HUD's openmw_hud.layout wins and hides the vanilla bars.
+BigHUD*                               | auto | auto
+Modernized HUD for OpenMW*            | Modernized UI | modernizedui.omwscripts
 
 # Home system (2026-12-22): 46562 Perfect Placement (OpenMW), 60599 The Grand Art Of Decorating (OpenMW 0.51),
 # 57313 Pure Lua Multi Mark (controller-friendly), 57077 QuickStack, 53703 Portable Autosorter
