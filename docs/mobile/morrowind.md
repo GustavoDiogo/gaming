@@ -360,13 +360,13 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
          Needs `bash /sdcard/Download/openmw-setup/openmw-setup.sh` in Desktop Mode Konsole (Steam
          closed) to apply to `/root/openmw/` and `~/.config/openmw/settings.cfg`.
       3. Patched `Modernized HUD for OpenMW` in `/sdcard/Download/morrowind-mods/` (backup
-         `*.bak-combatfix-20261224`): disabled `NPC, CREATURE: scripts/combat.lua` in
-         `modernizedui.omwscripts` (`Dynamic Reticle` handles enemy bars; 3× player bars & 45×45
-         status icons untouched), set `tileH = false` on bar layers in `bar.lua`/`ui.lua` (1 quad
-         instead of thousands), hard-capped bar length to `600 px` in `ui.lua` (`LengthCap`
-         default `5000` → `200` in `settings.lua`), guarded `drawSegments()` against `size < 4` /
-         `0`-width tiling, and fixed `listOfEnemies[id] = enemy` + `:isValid()` in `ui.lua`.
-         Auto-extracts on next launch.
+         `*.bak-combatfix-20261224`): kept the enemy health bar enabled per user request, but
+         eliminated all crash & lag vectors — set `tileH = false` on bar layers in
+         `bar.lua`/`ui.lua` (1 quad instead of thousands), hard-capped bar length to `600 px` in
+         `ui.lua` (`LengthCap` default `5000` → `200` in `settings.lua`), guarded `drawSegments()`
+         against `size < 4` / `0`-width tiling, added early return on `stat.base < 1`, fixed
+         `listOfEnemies[id] = enemy` + `:isValid()` cleanup in `ui.lua`, and throttled
+         `scripts/combat.lua` to `10 Hz` with `onInactive` cleanup. Auto-extracts on next launch.
       4. Patched `OpenMW Dynamic Ambient Visual Effects` in `/sdcard/Download/morrowind-mods/`
          (backup `*.bak-vfxguard-20261224`): added `if not anim.hasAnimation(self) then dust.active
          = false; return end` in `scripts/DynamicVisuals/player.lua`. Auto-extracts on next launch.
