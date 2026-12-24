@@ -331,10 +331,16 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
       `max = 20`, `preload instances = true`, `cache expiry delay = 5`) plus 3-cell `viewing
       distance = 24576.0` (49 exterior cells) on top of 152 mods.
     - **Secondary script/engine bugs caught in the same audit:**
-      1. `Modernized HUD for OpenMW` attached `scripts/combat.lua` (`onUpdate` every frame) to
-         every NPC and creature, called `table.insert(listOfEnemies, id, enemy)` with a hex RefNum
-         as an array index (`ui.lua:697`), and read `target.object.cell` without `:isValid()`
-         (`ui.lua:666`; known enemy-bar crash vector, redundant with `Dynamic Reticle`).
+      1. `Modernized HUD for OpenMW` had a severe high-HP boss crash: `settings.lua` defaulted
+         `LengthCap = 5000` (×3 mobile multiplier = **15,000 px** wide bar!) with `tileH = true`
+         on a 1×1 `"white"` background and tiny bar strips, plus `drawSegments()` setting `size =
+         0` on `tileH = true` when `base / barLength > 1.2`. Any high-HP boss (Heart of Lorkhan,
+         Dagoth Ur/Irvyn/Gilvoth/Muthes) caused MyGUI to tile tens of thousands of quads per frame
+         (`std::bad_alloc` / `lmkd` OOM / `SIGSEGV`). It also attached `scripts/combat.lua`
+         (`onUpdate` every frame) to every NPC/creature, passed hex RefNums to
+         `table.insert(listOfEnemies, id, enemy)` (`ui.lua:697`), and read `target.object.cell`
+         without `:isValid()` (`ui.lua:666`). (`Dynamic Reticle` already draws clamped 180° shader
+         enemy arcs safely.)
       2. `OpenMW Dynamic Ambient Visual Effects` (`scripts/DynamicVisuals/player.lua:98`) called
          `anim.removeVfx(self, "AttachDust")` without `anim.hasAnimation(self)`, logging
          `Error in DelayedAction removeVfxAction: Object has no animation` after cell transitions.
@@ -354,8 +360,11 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
       3. Patched `Modernized HUD for OpenMW` in `/sdcard/Download/morrowind-mods/` (backup
          `*.bak-combatfix-20261224`): disabled `NPC, CREATURE: scripts/combat.lua` in
          `modernizedui.omwscripts` (`Dynamic Reticle` handles enemy bars; 3× player bars & 45×45
-         status icons untouched) and fixed `listOfEnemies[id] = enemy` + `:isValid()` guard in
-         `ui.lua`. Auto-extracts on next launch.
+         status icons untouched), set `tileH = false` on bar layers in `bar.lua`/`ui.lua` (1 quad
+         instead of thousands), hard-capped bar length to `600 px` in `ui.lua` (`LengthCap`
+         default `5000` → `200` in `settings.lua`), guarded `drawSegments()` against `size < 4` /
+         `0`-width tiling, and fixed `listOfEnemies[id] = enemy` + `:isValid()` in `ui.lua`.
+         Auto-extracts on next launch.
       4. Patched `OpenMW Dynamic Ambient Visual Effects` in `/sdcard/Download/morrowind-mods/`
          (backup `*.bak-vfxguard-20261224`): added `if not anim.hasAnimation(self) then dust.active
          = false; return end` in `scripts/DynamicVisuals/player.lua`. Auto-extracts on next launch.
