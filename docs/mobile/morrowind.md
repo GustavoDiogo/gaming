@@ -370,10 +370,12 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
       4. Patched `OpenMW Dynamic Ambient Visual Effects` in `/sdcard/Download/morrowind-mods/`
          (backup `*.bak-vfxguard-20261224`): added `if not anim.hasAnimation(self) then dust.active
          = false; return end` in `scripts/DynamicVisuals/player.lua`. Auto-extracts on next launch.
-    - Status: **UNTESTED** (OpenMW was running during deployment; Konsole `openmw-setup.sh` + clean
-      exit once so AWM persists its rebuilt map cache still needed). Undo: restore
-      `settings.cfg.bak-*`, revert `openmw-mods.py`/`openmw-launch.sh` and rerun `openmw-setup.sh`,
-      and restore `*.bak-combatfix-20261224` and `*.bak-vfxguard-20261224` over the two `.zip`s.
+    - Status: **INSTALLED 2026-12-24 13:22** via `openmw-setup.sh` in Desktop Konsole (`settings.cfg`
+      updated, `openmw-launch.sh` installed, `UniqueUniques_HD_Jewelry.zip`, `Modernized HUD`, and
+      `Dynamic Ambient Visual Effects` re-extracted cleanly; 153 mods active, `DONE`); in-game
+      stability **UNTESTED**. Undo: restore `settings.cfg.bak-*`, revert
+      `openmw-mods.py`/`openmw-launch.sh` and rerun `openmw-setup.sh`, and restore
+      `*.bak-combatfix-20261224` and `*.bak-vfxguard-20261224` over the two `.zip`s.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
