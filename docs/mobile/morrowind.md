@@ -274,6 +274,13 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     `modlist.txt` (pure texture replacers, compatible with `WeaponSheathing` and `ReAnimation v3`).
     **UNTESTED** (applies next launch). Undo: remove both `Vurt_Armor_and_Weapons_*` archives and
     revert `modlist.txt`.
+  - **Difficulty Tweak Lua helper (2026-12-24)**: Built and pushed `DifficultyTweak.zip`
+    (`DifficultyTweak.omwscripts`, loaded right after `NGarde*`) using OpenMW 0.51's
+    `I.Combat.addOnHitHandler` + `SettingsDifficultyTweak` global storage (`Options → Scripts →
+    Difficulty Tweak`). Defaults to `0.80` damage taken (−20% health/fatigue) and `1.15` damage
+    dealt (+15% health) so difficulty scales cleanly on top of `Better Balanced Combat`, `MercyCAO`,
+    and `N'Garde`. **UNTESTED** (applies next launch). Undo: remove `DifficultyTweak.zip` from
+    `/sdcard/Download/morrowind-mods/` and revert `modlist.txt`.
   - Moved `BigHUD*` after `NpcPersonality*` (restoring its `InventoryCamera`, `ImmersiveRiding`,
     and `NpcPersonality` Lua patches that had been overridden when `BigHUD*` loaded earlier, fixing
     the `setCameraControlSuspended` error) with `Modernized HUD for OpenMW*` right after `BigHUD*`
