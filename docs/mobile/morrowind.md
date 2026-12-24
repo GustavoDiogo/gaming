@@ -268,9 +268,20 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     - Replaced `JRPG_status_effects_icons` (`47119`, `16×16`, set `off`) with **OpenMW Upscaled
       Inventory Icons** (`56159`, `Data Files`, 289 4× HD `Icons/s/` spell/status effect icons) and
       **Holy Divination (HD) Icons -OpenMW-** (`55273`, `FOMOD Packing/00 Core` + `05 Handmade
-      Icons`, `128×128` hand-redrawn + upscaled rings, weapons, armor, clothing, and misc items;
-      loads after `Icon Modernization Project` so TD/OAAB icons stay covered while GOTY items get
-      `128×128` HD).
+      Icons` + `02 Patches` for `01 BCOM`, `02 OAAB_Data`, `03 Tamriel_Data`, `09 Better Clothes
+      Complete`; `128×128` hand-redrawn + upscaled rings, weapons, armor, clothing, and misc items).
+    - Built and pushed `UniqueUniques_HD_Jewelry.zip` (loaded right after `Unique Uniques*`): maps
+      86 `128×128` HD unique ring/amulet icons from Holy Divination's `07 Unique Jewelry Redone`
+      onto `Unique Uniques`'s `icons/anu/uni/c/` paths and 4×-upscales the remaining 77 `32×32`
+      unique jewelry icons to `128×128` (fixes unique rings staying `32×32`).
+    - Shrunk `Modernized UI/scripts/effects.lua` status/magic icons by 25% (`ICON_SIZE` 60→45,
+      `CELL_SIZE` 66→51, `GAP` 6→5).
+    - Patched `Questman 1.6 59493...zip` (`Scripts/Questman/ui.lua`, backup
+      `Questman 1.6 59493 1.6 2026-10-18T19-17Z 2G6yGb6v.zip.bak-dpad-20261224` on phone) with a
+      `0.08 s` real-time debounce on `moveSelection(delta)` so OpenMW's `gamepadToGuiControl`
+      (`UpArrow`/`DownArrow` → `onKeyPress`) and `onControllerButtonPress` (`DPadUp`/`DPadDown`)
+      don't double-skip 2 quests per D-pad press. **UNTESTED** (applies next launch). Undo: restore
+      the `.bak-dpad-20261224` archive, remove `UniqueUniques_HD_Jewelry.zip`, and revert `modlist.txt`.
     - Pushed **Skyrim Style Splash Screens with quotes** (`43429`, `Skyrim_Splash_Screens-43429-2-2.7z`,
       `2048×1024` 2:1 widescreen; replaces `LovelyLoadingScreens` + `HD Concept-art splash`, both set
       `off` in `modlist.txt`). OpenMW forces splash screens into 4:3 unless `[GUI] stretch menu

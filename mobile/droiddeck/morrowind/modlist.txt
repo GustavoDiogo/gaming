@@ -163,7 +163,7 @@ Skyrim UI Overhaul*                   | Data Files |
 # 54708 Vanilla Style HD Icons (256x256 attributes/skills), 56183 Magic Icon Replacer
 Icon Modernization Project*           | . |
 OpenMW_Upscaled_Inventory_Icons*      | Data Files |
-Holy_Divination_HD_Icons*             | FOMOD Packing/00 Core; FOMOD Packing/05 Handmade Icons |
+Holy_Divination_HD_Icons*             | FOMOD Packing/00 Core; FOMOD Packing/05 Handmade Icons; FOMOD Packing/02 Patches/01 BCOM; FOMOD Packing/02 Patches/02 OAAB_Data; FOMOD Packing/02 Patches/03 Tamriel_Data; FOMOD Packing/02 Patches/09 Better Clothes Complete |
 Vanilla Style HD Icons*               | . |
 ShulShagana's Magic Icon Replacer*    | shulshagana_enchanted_item_icons |
 # https://www.nexusmods.com/morrowind/mods/47119: off (16x16; replaced by 4x HD Icons/s/ in 56159)
@@ -232,6 +232,8 @@ Pretty Loot*                          | . | PrettyLoot.omwscripts
 OpenMW Animated Pickup*               | . | Animated Pickup and Shop Around.omwscripts
 # https://www.nexusmods.com/morrowind/mods/58990 Unique Uniques ("All" plugin; its More Unique assets folder too)
 Unique Uniques*                       | 00 Core; 05 More Unique Uniques; 01 All Uniques (Items, Creatures, Books, Jewelry, More Unique) | Unique Uniques.ESP
+# Local HD patch (2026-12-24): 128x128 HD ring/amulet icons for Unique Uniques (86 mapped from Holy Divination + 77 4x upscaled)
+UniqueUniques_HD_Jewelry*             | . |
 # Combat: https://www.nexusmods.com/morrowind/mods/58299, 58307, 59154, 59155, 60362 (needs MSS); Bullseye (58511) is at the end
 Arrow Stick*                          | . | ArrowStick.omwscripts
 Ammo Count HUD*                       | . | AmmoCountHUD.omwscripts
