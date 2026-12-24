@@ -297,6 +297,8 @@ The Grand Art Of Decorating*          | . | The Grand Art of Decorating.omwaddon
 puremultimark*                        | auto | puremultimark.omwscripts
 Quick Stack*                          | auto | quick_stack.omwscripts
 Portable Autosorter*                  | . | portable_autosorter.omwaddon; portable_autosorter.omwscripts
+# http://hostx.me/morrowind/#mannequins (Mannequins for Sale v1.31 by ManaUser: buy portable armor/weapon mannequins in Caldera)
+MannequinsForSale*                    | . | Mannequins for Sale.esp
 
 # ---- Voiced dialogue: https://www.nexusmods.com/morrowind/mods/52279 Kezyma's Voices of Vvardenfell
 # (its own OpenMW 0.51 script) + 59648 Extended (lines VoV lacks; its script patch replaces VoV's

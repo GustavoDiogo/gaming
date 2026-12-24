@@ -306,6 +306,14 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     dealt (+15% health) so difficulty scales cleanly on top of `Better Balanced Combat`, `MercyCAO`,
     and `N'Garde`. **UNTESTED** (applies next launch). Undo: remove `DifficultyTweak.zip` from
     `/sdcard/Download/morrowind-mods/` and revert `modlist.txt`.
+  - **Mannequins for Sale v1.31 (2026-12-24)**: Downloaded ManaUser's `MannequinsForSale.zip`
+    (from `hostx.me/morrowind/`, linked on Modding-OpenMW), pushed to
+    `/sdcard/Download/morrowind-mods/`, and enabled `Mannequins for Sale.esp` (only; skips
+    `Mannequins Resource.esp`) in `modlist.txt` (backup `modlist.txt.bak-mannequins-20261224` on
+    phone). Adds a mannequin shop in Caldera near the Mages Guild for portable equippable
+    armor/weapon mannequins. Masters verified (`Morrowind.esm`, `Bloodmoon.esm`); in-game
+    behaviour **UNTESTED** (auto-extracts on next launch). Undo: remove `MannequinsForSale.zip`
+    from `/sdcard/Download/morrowind-mods/` and restore `modlist.txt.bak-mannequins-20261224`.
   - Moved `BigHUD*` after `NpcPersonality*` (restoring its `InventoryCamera`, `ImmersiveRiding`,
     and `NpcPersonality` Lua patches that had been overridden when `BigHUD*` loaded earlier, fixing
     the `setCameraControlSuspended` error) with `Modernized HUD for OpenMW*` right after `BigHUD*`
