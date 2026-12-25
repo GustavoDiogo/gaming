@@ -291,6 +291,8 @@ ToggleSneak*                          | . | ToggleSneak.omwscripts
 AURA*                                 | auto | auto
 # https://www.nexusmods.com/morrowind/mods/56836 S3maphore dynamic music (+ Songbook of the North; H3lp Yours3lf.esp loaded above)
 S3maphore*                            | 00 Core; 02 Songbook of the North | S3maphore.esp
+# https://www.nexusmods.com/morrowind/mods/55364 Maxar's Dynamic Footsteps Sounds (surface & armor-aware footsteps)
+Maxar's Dynamic Footsteps*            | . | MaxarFootsteps.omwaddon; MaxarFootsteps.omwscripts
 # https://www.nexusmods.com/morrowind/mods/55572 OpenMW Dynamic Ambient Visual Effects (candle smoke, lantern moths, tomb dust, Red Mountain lightning; needs OAAB_Data)
 OpenMW Dynamic Ambient Visual Effects* | . | Dynamic Ambient Visual Effects.omwscripts
 Immersive Riding*                     | auto | Immersive Riding.omwaddon; Immersive Riding.omwscripts
@@ -302,6 +304,8 @@ Dynamic Camera Effects And Target Lock Patch* | . |
 Sit Down Please*                      | . | SitDownPlease.omwscripts
 Consuming Animated*                   | . | Consuming Animated.omwscripts
 Daily Chores*                         | . | Daily Chores.omwscripts
+# https://www.nexusmods.com/morrowind/mods/59350 Eating Habits (NPCs dynamically eat/drink in inns & homes; before NpcPersonality)
+Eating Habits*                        | . | Eating Habits.omwscripts
 # Animation overhauls (2026-12-23, before NpcPersonality): 52596 ReAnimation v3 (1st-person, needs MSS),
 # 60584 ReAnimation Scraps (3rd-person, after ReAnimation v3), 57633 MAO patch (after Scraps so MAO keeps
 # priority on conflicting 3rd-person anims), 56594 Hit Reactions Animated v2 (needs MSS),
@@ -319,10 +323,14 @@ Flight Animated for OpenMW*           | . | Flight.omwscripts
 # https://www.nexusmods.com/morrowind/mods/61066 Simple Climbing (uses additional anim sources)
 Simple Climbing*                      | SimpleClimbing | SimpleClimbing.omwaddon; SimpleClimbing.omwscripts
 NpcPersonality*                       | auto | npcpersonality.omwscripts
-# Load BigHUD after InventoryCamera/ImmersiveRiding/NpcPersonality so its Lua patches win, then Modernized HUD
-# (3x mobile HUD sizing) after BigHUD so Modernized HUD's openmw_hud.layout wins and hides the vanilla bars.
+# Load BigHUD after InventoryCamera/ImmersiveRiding/NpcPersonality so its Lua patches win, then BetterBars
+# + Floating Healthbars (replaces Modernized HUD, set off) so BetterBars' openmw_hud.layout hides vanilla bars.
 BigHUD*                               | auto | auto
-Modernized HUD for OpenMW*            | Modernized UI | modernizedui.omwscripts
+Modernized HUD for OpenMW*            | off |
+# https://www.nexusmods.com/morrowind/mods/54951 Better Bars (sleek equalized status bars; replaces Modernized HUD)
+BetterBars*                           | BetterBars | BetterBars.omwscripts
+# https://www.nexusmods.com/morrowind/mods/54954 Floating Healthbars (3D floating enemy health bars)
+Floating Healthbars*                  | FloatingHealthbars | FloatingHealthbars.omwscripts
 
 # Home system (2026-12-22): 46562 Perfect Placement (OpenMW), 60599 The Grand Art Of Decorating (OpenMW 0.51),
 # 57313 Pure Lua Multi Mark (controller-friendly), 57077 QuickStack, 53703 Portable Autosorter

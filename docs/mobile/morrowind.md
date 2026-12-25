@@ -435,6 +435,19 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   at `420 px` and player bars at `600 px`). Repacked and pushed `Modernized HUD for OpenMW
   0.49-54468-0-6-1734794142.zip` (backup `*.bak-smoothstep-20261225` on phone); auto-re-extracts on
   next launch (**UNTESTED**). Undo: restore the `.bak-smoothstep-20261225` archive over the `.zip`.
+- **Better Bars + Floating Healthbars, Eating Habits & Dynamic Footsteps (2026-12-25):** User
+  found `Modernized HUD`'s status bars ugly, so set `Modernized HUD for OpenMW*` to `off` (pruned
+  automatically on next launch) and pushed 4 lightweight OpenMW Lua archives (~2.6 MB total) to
+  `/sdcard/Download/morrowind-mods/` + updated `modlist.txt`:
+  - **Better Bars** (`54951`, `BetterBars`: `BetterBars.omwscripts`) + **Floating Healthbars**
+    (`54954`, `FloatingHealthbars`: `FloatingHealthbars.omwscripts`) — loaded right after `BigHUD*`
+    so `BetterBars`'s `openmw_hud.layout` hides the vanilla bars cleanly.
+  - **Eating Habits** (`59350`, `Eating Habits.omwscripts`) — loaded after `Daily Chores` and before
+    `NpcPersonality`.
+  - **Maxar's Dynamic Footsteps Sounds** (`55364`, `MaxarFootsteps.omwaddon; MaxarFootsteps.omwscripts`)
+    — loaded after `S3maphore`.
+  - Auto-extracts and cleans up its inbox zips on next launch; in-game behaviour **UNTESTED**.
+    Undo: set the 4 mods to `off` in `modlist.txt` (and re-enable `Modernized HUD` if desired).
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
