@@ -441,7 +441,13 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   `/sdcard/Download/morrowind-mods/` + updated `modlist.txt`:
   - **Better Bars** (`54951`, `BetterBars`: `BetterBars.omwscripts`) + **Floating Healthbars**
     (`54954`, `FloatingHealthbars`: `FloatingHealthbars.omwscripts`) — loaded right after `BigHUD*`
-    so `BetterBars`'s `openmw_hud.layout` hides the vanilla bars cleanly.
+    so `BetterBars`'s `openmw_hud.layout` hides the vanilla bars cleanly. Patched `BetterBars` for
+    mobile sizing (2026-12-25): ported our mobile `openmw_hud.layout` (`90×105` Weapon/Spell boxes,
+    `230×230` minimap, `36 pt` CellName/WeaponSpellName) and `effects.lua` (`45×45` HD active spell
+    status icons) into `BetterBars`, shifted bar X offset (`94 → 214`) to sit cleanly next to the
+    larger Weapon/Spell boxes, and added a one-time `mobileScaleV1` migration setting `THICKNESS=28`,
+    `SPACING=6`, `LENGTH_MULT=2.2`, `MAX_LENGTH=500`, `LENGTH_EQUALIZER=0.65` (still editable in
+    **Options → Scripts → BetterBars**). Auto-re-extracts on next launch.
   - **Eating Habits** (`59350`, `Eating Habits.omwscripts`) — loaded after `Daily Chores` and before
     `NpcPersonality`.
   - **Maxar's Dynamic Footsteps Sounds** (`55364`, `MaxarFootsteps.omwaddon; MaxarFootsteps.omwscripts`)
