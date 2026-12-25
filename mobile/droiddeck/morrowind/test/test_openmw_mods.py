@@ -340,8 +340,8 @@ class SettingsTest(Base):
         self.run_quiet(self.m.settings, "pc")
         txt = (self.cfgdir / "settings.cfg").read_text()
         self.assertIn("enable shadows = true", txt)
-        self.assertIn("viewing distance = 65536.0", txt)
-        self.assertIn("shadow map resolution = 4096", txt)
+        self.assertIn("viewing distance = 32768.0", txt)
+        self.assertIn("shadow map resolution = 2048", txt)
         self.assertIn("scaling factor = 1.0", txt)
         self.assertIn("ssao_hq", txt)
 

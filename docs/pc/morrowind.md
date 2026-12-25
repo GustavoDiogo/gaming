@@ -15,7 +15,7 @@ source of truth for mods and saves, while graphics and HUD configs stay per-devi
 | `Jogos/OpenMW/mods/` (`modlist.txt` + 180 `.zip` archives) | **Yes** | One `.zip` per mod (~180 files instead of ~80,000 loose files) so remote listing takes <1 s. |
 | `Jogos/OpenMW/saves/<Character>/*.omwsave` | **Yes (bidirectional)** | Runs before launch and after exit on both devices. MD5-aware, never auto-deletes; if both devices edit the same save offline, newer wins and older is saved as `*.conflict-<device>-<timestamp>.omwsave`. |
 | `settings.cfg` & `shaders.yaml` | **Per-device** | PC runs full RTX 3050 graphics (`settings pc` profile + unmodified MOMW `shaders.yaml`); phone keeps lean Adreno 830 / low-RAM settings. |
-| `pc/morrowind/pc-hud-override/` | **PC-only data overlay** | Appended as the last `data=` line on PC (`OPENMW_EXTRA_DATA_DIRS`) with zero extra plugins so `.omwsave` plugin lists stay identical while PC gets desktop-sized HUD (`54×64` weapon/spell boxes, `150×150` minimap, `32×32` spell effect icons, `14 px` BetterBars using independent `pcWindowPos` / `pcScaleV1` keys). |
+| `pc/morrowind/pc-hud-override/` | **PC-only data overlay** | Appended as the last `data=` line on PC (`OPENMW_EXTRA_DATA_DIRS`) with zero extra plugins so `.omwsave` plugin lists stay identical while PC gets 3× HUD (`162×192` weapon/spell boxes, `450×450` minimap, `54×54` spell effect icons, `42 px` BetterBars using independent `pcWindowPos` / `pcScaleV2` keys). |
 
 ## Files in this repo
 
@@ -36,16 +36,16 @@ source of truth for mods and saves, while graphics and HUD configs stay per-devi
 ## PC Graphics Profile (`settings pc`) & PC Keybindings
 
 Applied to `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\settings.cfg` (per-device, never synced
-to the phone; Dell G15 5530 RTX 3050 6 GB + 64 GB RAM, **maximum quality**):
+to the phone; Dell G15 5530 RTX 3050 6 GB + 64 GB RAM, **high quality tuned for 60+ FPS**):
 
-- `[Shadows]`: enabled, 4× `4096` shadow maps, `12288.0` max distance, `compute scene bounds = bounds`, actor/object/terrain/player/indoor shadows on.
-- `[Camera]`: `viewing distance = 65536.0` (8 cells), `small feature culling pixel size = 1.5`.
-- `[Terrain]` & `[Groundcover]`: `object paging active grid = true`, `object paging min size = 0.01`, grass `density = 1.0`, `rendering distance = 12288.0`.
+- `[Shadows]`: enabled, 3× `2048` shadow maps, `4096.0` max distance, `compute scene bounds = bounds`, actor/object/player/indoor shadows on (`terrain shadows = false` to avoid doubling exterior shadow passes).
+- `[Camera]`: `viewing distance = 32768.0` (4 cells), `small feature culling pixel size = 2.0`.
+- `[Terrain]` & `[Groundcover]`: `object paging active grid = true`, `object paging min size = 0.02`, grass `density = 0.7`, `rendering distance = 6144.0`.
 - `[Cells]`: full desktop preloading (`preload enabled = true`, cache `12..20`).
-- `[Water]`: shader on, `refraction = true`, `reflection detail = 5` (max), `rtt size = 2048`, `rain ripple detail = 2`.
-- `[Shaders]` & `[Post Processing]`: `max lights = 16`, `anisotropy = 16`, full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
+- `[Water]`: shader on, `refraction = true`, `reflection detail = 2` (sky + terrain + statics), `rtt size = 512`, `rain ripple detail = 2`.
+- `[Shaders]` & `[Post Processing]`: `max lights = 8`, `anisotropy = 16`, `transparent postpass = false`, full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
 - `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.0`, `font size = 16`.
-- `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 8`.
+- `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 2`.
 
 ### PC-Only Keybindings (`input_v3.xml` + `pc-hud-override` `pcBindingsV1`)
 

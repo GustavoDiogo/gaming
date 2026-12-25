@@ -41,18 +41,20 @@ local flashKeys = { health = "HEALTH_FLASHING_THRESHOLD", magicka = "MAGICKA_FLA
 
 local makeBorder = require("scripts.BetterBars.bb_makeborder")
 local settings = require("scripts.BetterBars.bb_settings")
-if not sharedSection:get('pcScaleV1') then
-	thicknessSection:set('THICKNESS', 14)
-	thicknessSection:set('SPACING', 4)
-	thicknessSection:set('LENGTH_MULT', 1.2)
-	thicknessSection:set('MAX_LENGTH', 260)
+local pcScaleV2Migrated = false
+if not sharedSection:get('pcScaleV2') then
+	thicknessSection:set('THICKNESS', 42)
+	thicknessSection:set('SPACING', 10)
+	thicknessSection:set('LENGTH_MULT', 3.2)
+	thicknessSection:set('MAX_LENGTH', 680)
 	thicknessSection:set('LENGTH_EQUALIZER', 0.65)
-	THICKNESS = 14
-	SPACING = 4
-	LENGTH_MULT = 1.2
-	MAX_LENGTH = 260
+	THICKNESS = 42
+	SPACING = 10
+	LENGTH_MULT = 3.2
+	MAX_LENGTH = 680
 	LENGTH_EQUALIZER = 0.65
-	sharedSection:set('pcScaleV1', true)
+	sharedSection:set('pcScaleV2', true)
+	pcScaleV2Migrated = true
 end
 if not sharedSection:get('pcBindingsV1') then
 	local inputBindings = storage.playerSection('OMWInputBindings')
@@ -179,7 +181,7 @@ function makeUI()
 		type = ui.TYPE.Widget,
 		layer = LOCKED and 'HUD' or 'Modal',
 		props = {
-			position = POSITION == "Bottom Left" and v2(132 + iconShift,-startOffset) or v2(startOffset + iconShift,startOffset),
+			position = POSITION == "Bottom Left" and v2(362 + iconShift,-startOffset) or v2(startOffset + iconShift,startOffset),
 			size = v2(-startOffset,3*verticalOffset),
 			anchor = POSITION == "Bottom Left" and v2(0,1) or v2(0,0),
 			relativePosition = POSITION == "Bottom Left" and v2(0,1) or v2(0,0),
@@ -225,10 +227,11 @@ function makeUI()
 			end),
 		}
 	})
-	if saveData.pcWindowPos then
+	if saveData.pcWindowPos and not pcScaleV2Migrated then
 		container.layout.props.position = saveData.pcWindowPos
 	else
 		saveData.pcWindowPos = container.layout.props.position
+		pcScaleV2Migrated = false
 	end
 	
 	local pos =  POSITION == "Bottom Left" and 0 or (4-#widgets) * verticalOffset - barThickness
