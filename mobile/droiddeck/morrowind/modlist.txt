@@ -254,7 +254,7 @@ FreshLoot*                            | 00 Core | fresh-loot-restoration.omwaddo
 Keychain*                             | . | keychain.omwscripts
 Config for Tamriel Rebuilt*           | . |
 # https://www.nexusmods.com/morrowind/mods/54950 QuickLoot (loot without opening; Pretty Loot uses its quest-item lists)
-QuickLoot*                            | auto | QuickLoot.omwscripts
+QuickLoot 54950*                      | auto | QuickLoot.omwscripts
 # https://www.nexusmods.com/morrowind/mods/56596 Pickpocket Overhaul for QuickLoot (overrides OwnlysQuickLoot scripts)
 QuickLoot - Pickpocket*               | QL_Pickpocket |
 Pretty Loot*                          | . | PrettyLoot.omwscripts
