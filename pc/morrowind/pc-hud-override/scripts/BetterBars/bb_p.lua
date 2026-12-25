@@ -54,6 +54,28 @@ if not sharedSection:get('pcScaleV1') then
 	LENGTH_EQUALIZER = 0.65
 	sharedSection:set('pcScaleV1', true)
 end
+if not sharedSection:get('pcBindingsV1') then
+	local inputBindings = storage.playerSection('OMWInputBindings')
+	inputBindings:set('TPA_QuickWheel_Open_Equipment', {
+		device = 'keyboard',
+		button = KEY.Tab,
+		type = 'action',
+		key = 'TPA_QuickWheel_Open_Equipment',
+	})
+	inputBindings:set('TPA_QuickWheel_Open_Magic', {
+		device = 'mouse',
+		button = 4,
+		type = 'action',
+		key = 'TPA_QuickWheel_Open_Magic',
+	})
+	inputBindings:set('NGarde_settingsParryKeyBindKey', {
+		device = 'mouse',
+		button = 3,
+		type = 'action',
+		key = 'NGarde_parryActionKey',
+	})
+	sharedSection:set('pcBindingsV1', true)
+end
 local helpers = require("scripts.BetterBars.bb_helpers")
 rgbToHsv,hsvToRgb = unpack(helpers)
 local foreground = ui.texture { path = "textures/BetterBars_Bar.dds" }

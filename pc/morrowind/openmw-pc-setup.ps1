@@ -78,6 +78,53 @@ if (Test-Path $shSrc) {
     }
 }
 
+# 4b. Apply PC keyboard/mouse bindings in input_v3.xml (keeps all controller bindings intact):
+#   1 (30) = ToggleWeapon, 2 (31) = ToggleSpell, E (8) = Activate, Space (44) = Jump,
+#   I (12) = Inventory (frees Right Click for N'Garde Shield Defense),
+#   V (25) = TogglePOV (frees Tab for Weapon Wheel); clears QuickKey1/QuickKey2 (1/2).
+$inputXmlPath = Join-Path $cfgDir "input_v3.xml"
+if (Test-Path $inputXmlPath) {
+    [xml]$doc = Get-Content $inputXmlPath -Raw
+    $keyMap = @{
+        "3"  = "12"  # Inventory: Right Click -> I
+        "9"  = "8"   # Activate: Space -> E
+        "11" = "44"  # Jump: E -> Space
+        "28" = "30"  # ToggleWeapon: F -> 1
+        "29" = "31"  # ToggleSpell: R -> 2
+        "30" = "25"  # TogglePOV: Tab -> V
+        "31" = $null # QuickKey1: unbind 1
+        "32" = $null # QuickKey2: unbind 2
+    }
+    $changedXml = $false
+    foreach ($ctrl in $doc.Controller.Control) {
+        $cname = $ctrl.GetAttribute("name")
+        if (-not $keyMap.ContainsKey($cname)) { continue }
+        $desired = $keyMap[$cname]
+        $existingKeys = @($ctrl.SelectNodes("KeyBinder"))
+        $existingMouse = @($ctrl.SelectNodes("MouseButtonBinder"))
+        if ($cname -eq "3" -and $existingMouse.Count -gt 0) {
+            foreach ($m in $existingMouse) { [void]$ctrl.RemoveChild($m); $changedXml = $true }
+        }
+        if ($null -eq $desired) {
+            foreach ($k in $existingKeys) { [void]$ctrl.RemoveChild($k); $changedXml = $true }
+        } elseif ($existingKeys.Count -eq 1 -and $existingKeys[0].GetAttribute("key") -eq $desired) {
+            # already set
+        } else {
+            foreach ($k in $existingKeys) { [void]$ctrl.RemoveChild($k) }
+            $kb = $doc.CreateElement("KeyBinder")
+            $kb.SetAttribute("key", $desired)
+            $kb.SetAttribute("direction", "INCREASE")
+            [void]$ctrl.InsertBefore($kb, $ctrl.FirstChild)
+            $changedXml = $true
+        }
+    }
+    if ($changedXml) {
+        Copy-Item $inputXmlPath "$inputXmlPath.bak-pcbindings-$(Get-Date -Format 'yyyyMMddHHmmss')"
+        $doc.Save($inputXmlPath)
+        Write-Host "Updated PC keybindings in $inputXmlPath"
+    }
+}
+
 # 5. Create Desktop shortcut "Morrowind (OpenMW Synced)"
 $desktop = [Environment]::GetFolderPath("Desktop")
 $lnkPath = Join-Path $desktop "Morrowind (OpenMW).lnk"

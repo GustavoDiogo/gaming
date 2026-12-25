@@ -570,8 +570,9 @@ SETTINGS = [
     ("Water", "rtt size", "256"),               # smaller water render target saves VRAM
 ]
 
-# PC desktop profile (Dell G15 5530: RTX 3050 6GB, 64 GB RAM, 1080p): full shadows, 4-cell view
-# distance, SSAO, water reflections/refraction, normal cell preloading, and desktop GUI scale.
+# PC desktop profile (Dell G15 5530: RTX 3050 6GB, 64 GB RAM, 1080p): maximum visual quality —
+# 4x4096 shadows, 8-cell view distance, max groundcover, full water reflections/refraction,
+# 8x MSAA, 16 lights, SSAO + full MOMW post-processing, and desktop GUI scale.
 PC_SETTINGS = [
     ("GUI", "controller menus", "true"),        # works cleanly with both gamepad and mouse/keyboard
     ("GUI", "scaling factor", "1.0"),
@@ -583,12 +584,12 @@ PC_SETTINGS = [
     ("Video", "minimize on focus loss", "false"),
     ("Video", "vsync mode", "1"),
     ("Video", "framerate limit", "120"),
-    ("Video", "antialiasing", "4"),
+    ("Video", "antialiasing", "8"),
     ("Game", "weapon sheathing", "true"),
     ("Game", "shield sheathing", "true"),
     ("Groundcover", "enabled", "true"),
-    ("Groundcover", "density", "0.75"),
-    ("Groundcover", "rendering distance", "6144.0"),
+    ("Groundcover", "density", "1.0"),
+    ("Groundcover", "rendering distance", "12288.0"),
     ("Groundcover", "stomp intensity", "2"),
     ("Game", "use additional anim sources", "true"),
     ("Game", "smooth animation transitions", "true"),
@@ -606,15 +607,18 @@ PC_SETTINGS = [
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),
     ("Terrain", "object paging active grid", "true"),
-    ("Camera", "viewing distance", "32768.0"),  # 4 cells
+    ("Terrain", "object paging min size", "0.01"),
+    ("Camera", "viewing distance", "65536.0"),  # 8 cells
     ("Camera", "small feature culling", "true"),
-    ("Camera", "small feature culling pixel size", "2.0"),
+    ("Camera", "small feature culling pixel size", "1.5"),
     ("Fog", "sky blending", "true"),
     ("Fog", "radial fog", "true"),
     ("Fog", "exponential fog", "true"),
     ("General", "anisotropy", "16"),
+    ("General", "texture mipmap", "linear"),
     ("Shaders", "force per pixel lighting", "true"),
     ("Shaders", "lighting method", "shaders"),
+    ("Shaders", "max lights", "16"),
     ("Shaders", "auto use object normal maps", "true"),
     ("Shaders", "auto use terrain normal maps", "true"),
     ("Shaders", "auto use terrain specular maps", "true"),
@@ -627,19 +631,21 @@ PC_SETTINGS = [
     ("Shadows", "terrain shadows", "true"),
     ("Shadows", "player shadows", "true"),
     ("Shadows", "enable indoor shadows", "true"),
-    ("Shadows", "number of shadow maps", "3"),
-    ("Shadows", "shadow map resolution", "2048"),
-    ("Shadows", "maximum shadow map distance", "6144.0"),
+    ("Shadows", "number of shadow maps", "4"),
+    ("Shadows", "shadow map resolution", "4096"),
+    ("Shadows", "maximum shadow map distance", "12288.0"),
     ("Shadows", "shadow fade start", "0.85"),
+    ("Shadows", "compute scene bounds", "bounds"),
     ("Post Processing", "enabled", "true"),
     ("Post Processing", "transparent postpass", "true"),
     ("Post Processing", "auto exposure speed", "1.5"),
     ("Post Processing", "chain", "underwater_interior_effects,underwater_effects,ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments"),
     ("Water", "shader", "true"),
     ("Water", "refraction", "true"),
-    ("Water", "reflection detail", "3"),
-    ("Water", "rtt size", "1024"),
+    ("Water", "reflection detail", "5"),
+    ("Water", "rtt size", "2048"),
     ("Water", "rain ripple detail", "2"),
+    ("Water", "refraction scale", "1.0"),
 ]
 
 

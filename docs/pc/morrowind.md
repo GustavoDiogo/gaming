@@ -33,17 +33,33 @@ source of truth for mods and saves, while graphics and HUD configs stay per-devi
   - `openmw-mods.py` — cross-platform mod extractor and `openmw.cfg` / `settings.cfg` writer (`settings pc` vs `settings mobile`).
   - `openmw-sync.py` — cross-platform Drive sync (`local` backend on PC, pure-Python `gdrive` REST API v3 backend on the phone).
 
-## PC Graphics Profile (`settings pc`)
+## PC Graphics Profile (`settings pc`) & PC Keybindings
 
-Applied to `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\settings.cfg` (RTX 3050 6 GB + 64 GB RAM):
+Applied to `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\settings.cfg` (per-device, never synced
+to the phone; Dell G15 5530 RTX 3050 6 GB + 64 GB RAM, **maximum quality**):
 
-- `[Shadows]`: enabled, 3× `2048` shadow maps, `6144.0` max distance, actor/object/terrain/player/indoor shadows on.
-- `[Camera]`: `viewing distance = 32768.0` (4 cells), `small feature culling pixel size = 2.0`.
+- `[Shadows]`: enabled, 4× `4096` shadow maps, `12288.0` max distance, `compute scene bounds = bounds`, actor/object/terrain/player/indoor shadows on.
+- `[Camera]`: `viewing distance = 65536.0` (8 cells), `small feature culling pixel size = 1.5`.
+- `[Terrain]` & `[Groundcover]`: `object paging active grid = true`, `object paging min size = 0.01`, grass `density = 1.0`, `rendering distance = 12288.0`.
 - `[Cells]`: full desktop preloading (`preload enabled = true`, cache `12..20`).
-- `[Water]`: shader on, `refraction = true`, `reflection detail = 3`, `rtt size = 1024`, `rain ripple detail = 2`.
-- `[Post Processing]`: full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
+- `[Water]`: shader on, `refraction = true`, `reflection detail = 5` (max), `rtt size = 2048`, `rain ripple detail = 2`.
+- `[Shaders]` & `[Post Processing]`: `max lights = 16`, `anisotropy = 16`, full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
 - `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.0`, `font size = 16`.
-- `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 4`.
+- `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 8`.
+
+### PC-Only Keybindings (`input_v3.xml` + `pc-hud-override` `pcBindingsV1`)
+
+Per-device (never synced to the phone; all controller bindings stay intact):
+
+| Key / Button | Action | Notes |
+| --- | --- | --- |
+| `1` | Toggle Weapon | Unbound from `QuickKey1` in `input_v3.xml` |
+| `2` | Toggle Spell | Unbound from `QuickKey2` in `input_v3.xml` |
+| `E` | Use / Activate | Swapped with `Space` in `input_v3.xml` |
+| `Space` | Jump | Swapped with `E` in `input_v3.xml` |
+| `Tab` | Weapon Wheel (`TPA_QuickWheel_Open_Equipment`) | Set via one-time `pcBindingsV1` in `pc-hud-override/scripts/BetterBars/bb_p.lua`; Toggle POV moved to `V` |
+| `Mouse 4` | Spell Wheel (`TPA_QuickWheel_Open_Magic`) | Set via one-time `pcBindingsV1` |
+| `Right Click` | Shield Defense (`N'Garde` Parry) | Set via one-time `pcBindingsV1`; Inventory moved to `I` in `input_v3.xml` |
 
 ## Adding, Updating, or Disabling Mods (Both Directions: PC ↔ Phone)
 
