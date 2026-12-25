@@ -97,10 +97,10 @@ class SyncTest(Base):
         mods = self.tmp / "mods"
         self.assertEqual(self.cfg_lines("data="), [
             f'data="{self.mw}"',
-            f'data="{mods}/Patch for Purists-45096-4-0-2/Patch for Purists"',
-            f'data="{mods}/Morrowind Optimization Patch-45384-1-16/00 Core"',
-            f'data="{mods}/Morrowind Optimization Patch-45384-1-16/01 Lake Fjalding Anti-Suck"',
-            f'data="{mods}/Some Unknown Mod-1/Data Files"',
+            f'data="{mods / "Patch for Purists-45096-4-0-2" / "Patch for Purists"}"',
+            f'data="{mods / "Morrowind Optimization Patch-45384-1-16" / "00 Core"}"',
+            f'data="{mods / "Morrowind Optimization Patch-45384-1-16" / "01 Lake Fjalding Anti-Suck"}"',
+            f'data="{mods / "Some Unknown Mod-1" / "Data Files"}"',
         ])
         self.assertEqual(self.cfg_lines("content="), [
             "content=Morrowind.esm", "content=Tribunal.esm", "content=Bloodmoon.esm",
@@ -215,8 +215,8 @@ class SyncTest(Base):
         make_zip(self.inbox / "Zed Options-2.zip", {"00 Core/meshes/a.nif": "x", "01 Alt/meshes/a.nif": "x"})
         self.run_quiet(self.m.sync)
         data = self.cfg_lines("data=")
-        self.assertIn(f'data="{self.tmp}/mods/Zed Options-2/00 Core"', data)
-        self.assertNotIn(f'data="{self.tmp}/mods/Zed Options-2/01 Alt"', data)
+        self.assertIn(f'data="{self.tmp / "mods" / "Zed Options-2" / "00 Core"}"', data)
+        self.assertNotIn(f'data="{self.tmp / "mods" / "Zed Options-2" / "01 Alt"}"', data)
 
     def test_groundcover_plugins(self):
         (self.inbox / "modlist.txt").write_text("Grass* | auto | groundcover: Rem_AC.esp; Grass.esp; groundcover: Missing.esp\n")
@@ -240,7 +240,9 @@ class SyncTest(Base):
         self.run_quiet(self.m.sync)
         mods = self.tmp / "mods"
         self.assertEqual(self.cfg_lines("data=")[1:4], [
-            f'data="{mods}/Alive-8"', f'data="{mods}/Alive-8/Addons"', f'data="{mods}/Bodies-2/Underwear/Data Files"'])
+            f'data="{mods / "Alive-8"}"',
+            f'data="{mods / "Alive-8" / "Addons"}"',
+            f'data="{mods / "Bodies-2" / "Underwear" / "Data Files"}"'])
         self.assertEqual(self.cfg_lines("content=")[3:6], ["content=Alive.esm", "content=Alive - TR.esp", "content=Bodies.esp"])
 
     def test_plugin_with_missing_master_is_not_enabled(self):
@@ -304,6 +306,17 @@ class SyncTest(Base):
     def test_cfg_quoting(self):
         self.assertEqual(self.m.cfg_quote('/a & "b"'), '"/a && &"b&""')
 
+    def test_extra_data_dirs_appended_last(self):
+        extra = self.tmp / "pc-hud-override"
+        extra.mkdir()
+        m_extra = load({
+            "MW_DATA": str(self.mw), "OPENMW_CFG_DIR": str(self.cfgdir), "MODS_IN": str(self.inbox),
+            "MODS_DIR": str(self.tmp / "mods"), "STEAM_ROOT": str(self.tmp / "Steam"),
+            "OPENMW_EXTRA_DATA_DIRS": str(extra),
+        })
+        self.run_quiet(m_extra.sync)
+        self.assertEqual(self.cfg_lines("data=")[-1], f'data="{extra}"')
+
 
 class SettingsTest(Base):
     def test_set_ini(self):
@@ -322,6 +335,14 @@ class SettingsTest(Base):
         self.run_quiet(self.m.settings)
         self.assertIn("already up to date", self.out.getvalue())
         self.assertEqual(list(self.cfgdir.glob("settings.cfg.bak-*")), [])
+
+    def test_pc_settings_profile(self):
+        self.run_quiet(self.m.settings, "pc")
+        txt = (self.cfgdir / "settings.cfg").read_text()
+        self.assertIn("enable shadows = true", txt)
+        self.assertIn("viewing distance = 32768.0", txt)
+        self.assertIn("scaling factor = 1.0", txt)
+        self.assertIn("ssao_hq", txt)
 
 
 class ShortcutTest(Base):
@@ -350,7 +371,7 @@ class ShortcutTest(Base):
         new = {k: v for _, k, v in sc[1][2]}
         self.assertEqual(new["AppName"], "OpenMW (Morrowind)")
         self.assertEqual(new["Exe"], '"/root/openmw/openmw-launch.sh"')
-        self.assertEqual(new["StartDir"], '"/root/openmw"')
+        self.assertEqual(new["StartDir"], f'"{Path("/root/openmw/openmw-launch.sh").parent}"')
         self.assertLess(struct.unpack("<i", new["appid"][1])[0], 0)  # high bit set, stored signed
         self.assertEqual(len(list(self.conf.glob("shortcuts.vdf.bak-openmw-*"))), 1)
         # second run: no duplicate

@@ -462,6 +462,36 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   or spells directly from inventory onto gamepad radial wheel slots (up to 48 slots across pages,
   slow-mo/paused/unpaused modes). Auto-extracts and cleans up its inbox zip on next launch;
   in-game behaviour **UNTESTED**. Undo: set `Controller Quick Select Wheel*` to `off` in `modlist.txt`.
+- **Google Drive cross-device sync with PC (2026-12-25):** Added `mobile/droiddeck/morrowind/openmw-sync.py`
+  and wired it into `openmw-launch.sh` + `openmw-setup.sh` so the phone syncs `modlist.txt`, active
+  mod archives, and `.omwsave` files directly with Google Drive (`gdrive:Jogos/OpenMW`) from anywhere
+  (see `docs/pc/morrowind.md` for the PC counterpart):
+  - **Why pure-Python Google Drive REST API v3 (`OPENMW_SYNC_BACKEND=gdrive`) instead of `rclone`:**
+    DroiDeck's proot intercepts glibc `getaddrinfo` (so Python/curl/Steam resolve DNS via Android's
+    resolver), while `/etc/resolv.conf` is a stub pointing to `127.0.0.1`. Static Go `rclone`
+    binaries (`CGO_ENABLED=0`) ignore glibc DNS and fail with `dial tcp: lookup www.googleapis.com
+    on 127.0.0.1:53: connection refused` (FAILED/DEAD 2026-12-25). Writing a stdlib Python 3
+    `GoogleDriveBackend` inside `openmw-sync.py` (reading the private OAuth token from
+    `/root/.config/rclone/rclone.conf`, `chmod 600`, personal Google Cloud Desktop OAuth client
+    set to In Production so refresh tokens do not expire) uses native Android DNS, requires zero
+    extra binaries, preserves exact `modifiedTime`, and uses Drive `md5Checksum` to avoid false
+    conflicts or re-downloads when timestamps shift.
+  - **Launch flow (`openmw-launch.sh`):** before launch, runs `openmw-sync.py mods` (pulls updated
+    `modlist.txt` + only missing/MD5-changed active mod zips; skips `off` mods) → `openmw-mods.py
+    sync` (extracts and deletes downloaded zips) → `openmw-sync.py saves` (bidirectional newest-wins
+    with `.conflict-phone-*` preservation if both devices edited the same save offline). After exit,
+    copies saves to `/sdcard/Download/openmw-saves/` and runs `openmw-sync.py saves` to push changes
+    to Drive. Offline launches time out cleanly and proceed with local mods/saves.
+  - **Initial migration & verification (2026-12-25, VERIFIED):** Packed all 180 active mods (including
+    Voices of Vvardenfell packs and local custom patches/mods) + `modlist.txt` into
+    `G:\My Drive\Jogos\OpenMW\mods\` (20.8 GB across 181 files) and seeded
+    `/root/.config/openmw/.openmw-mods-sync.json` with all 180 MD5 hashes. Live phone test of
+    `openmw-sync.py mods` against Google Drive API v3 returned
+    `mods sync done: 0 downloaded, 180 already up to date/off` in <2 s; live `openmw-sync.py saves`
+    pushed remaining saves to Drive cleanly and PC pulled all 307 saves with 0 conflicts. In-game
+    launch through Steam Gaming Mode with Drive sync enabled: **UNTESTED** (applies next launch).
+  - **Undo:** `touch /sdcard/Download/morrowind-mods/drive.off` to skip Drive sync for one launch,
+    or delete `/root/.config/rclone/rclone.conf` inside the proot to disable Drive sync permanently.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 

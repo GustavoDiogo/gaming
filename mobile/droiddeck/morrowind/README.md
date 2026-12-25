@@ -9,8 +9,9 @@ status: `docs/mobile/morrowind.md`.
 | --- | --- | --- |
 | `build-openmw.sh` | Mac (Docker, arm64) | rebuilds Ubuntu 26.10's OpenMW 0.51 source package for 26.04 -> `.deb`s |
 | `openmw-setup.sh` | proot, once, Steam closed | installs the `.deb`s and scripts, imports Morrowind.ini, sets controller settings, points Steam's Morrowind (22320) at OpenMW, adds a non-Steam shortcut |
-| `openmw-launch.sh` | proot, every launch (Morrowind's Play button) | syncs mods, starts OpenMW, copies saves + log to `/sdcard/Download` |
-| `openmw-mods.py` | called by the scripts above | mod sync (`sync`), `settings`, Steam `shortcut` |
+| `openmw-launch.sh` | proot, every launch (Morrowind's Play button) | syncs mods & saves with Google Drive, updates `openmw.cfg`, starts OpenMW, pushes saves back on exit |
+| `openmw-mods.py` | called by the scripts above (and PC) | mod sync (`sync`), `settings [mobile\|pc]`, Steam `shortcut` |
+| `openmw-sync.py` | called by `openmw-launch.sh` and PC launcher | Google Drive bidirectional save sync (`saves`), incremental MD5 mod pull (`mods`), and initial mod exporter (`export-mods`) |
 | `modlist.txt` | default mod list | copied to `/sdcard/Download/morrowind-mods/modlist.txt` on first sync |
 | `test/test_openmw_mods.py` | Mac | unit tests |
 

@@ -15,7 +15,9 @@ Windows gaming laptop baseline and PC-side notes, following the same layout as m
   - `git` 2.55 (Git Credential Manager).
   - `adb` 37.0.4 on `PATH` (via winget `Google.PlatformTools`) for phone diagnostics/installs.
   - Node.js / npm.
-  - Note: `python` / `python3` are not installed yet (only the Windows Store app execution alias).
+  - Python 3.13 (`winget install Python.Python.3.13`, 2026-12-25) and `rclone` 1.76.1 (`winget install Rclone.Rclone`, 2026-12-25).
+  - OpenMW 0.51.0 (`C:\Program Files\OpenMW 0.51.0`, matching the phone's 0.51.0 build for two-way save compatibility; see `docs/pc/morrowind.md`).
+  - Google Drive for Desktop mounted at `G:\My Drive`.
 
 ## Alienware Command Center (AWCC) (2026-12-24, VERIFIED)
 

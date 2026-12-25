@@ -1,0 +1,81 @@
+# Morrowind (OpenMW 0.51.0) on Windows PC + Google Drive Cross-Device Sync
+
+Steam app 22320 (GOTY, English), installed 2026-12-25 at `C:\Program Files (x86)\Steam\steamapps\common\Morrowind`,
+played natively through **OpenMW 0.51.0** (`C:\Program Files\OpenMW 0.51.0\openmw.exe`, matching the
+phone's `0.51.0` build so `.omwsave` files stay 100% two-way compatible; do **not** upgrade PC to
+0.52 without upgrading the phone too).
+
+## Architecture (PC ↔ Google Drive ↔ Phone)
+
+Google Drive (`G:\My Drive\Jogos\OpenMW\` on PC, `gdrive:Jogos/OpenMW` on the phone) is the shared
+source of truth for mods and saves, while graphics and HUD configs stay per-device:
+
+| Folder / File | Synced? | Notes |
+| --- | --- | --- |
+| `Jogos/OpenMW/mods/` (`modlist.txt` + 180 `.zip` archives) | **Yes** | One `.zip` per mod (~180 files instead of ~80,000 loose files) so remote listing takes <1 s. |
+| `Jogos/OpenMW/saves/<Character>/*.omwsave` | **Yes (bidirectional)** | Runs before launch and after exit on both devices. MD5-aware, never auto-deletes; if both devices edit the same save offline, newer wins and older is saved as `*.conflict-<device>-<timestamp>.omwsave`. |
+| `settings.cfg` & `shaders.yaml` | **Per-device** | PC runs full RTX 3050 graphics (`settings pc` profile + unmodified MOMW `shaders.yaml`); phone keeps lean Adreno 830 / low-RAM settings. |
+| `pc/morrowind/pc-hud-override/` | **PC-only data overlay** | Appended as the last `data=` line on PC (`OPENMW_EXTRA_DATA_DIRS`) with zero extra plugins so `.omwsave` plugin lists stay identical while PC gets desktop-sized HUD (`54×64` weapon/spell boxes, `150×150` minimap, `32×32` spell effect icons, `14 px` BetterBars using independent `pcWindowPos` / `pcScaleV1` keys). |
+
+## Files in this repo
+
+- `pc/morrowind/openmw-pc-setup.ps1` — one-time/idempotent PC setup: imports `Morrowind.ini`, applies
+  the `pc` RTX 3050 settings profile, extracts all Drive mod zips to `C:\Games\OpenMW-Mods\`,
+  installs unmodified MOMW `shaders.yaml`, syncs saves, creates a Desktop shortcut, and optionally
+  wires Steam's Morrowind Play button (`-WireSteam`, requires Steam closed).
+- `pc/morrowind/openmw-pc-launch.ps1` + `openmw-pc-launch.cmd` — PC launch wrapper: runs
+  `openmw-mods.py sync` directly against `G:\My Drive\Jogos\OpenMW\mods` (`OPENMW_DELETE_ARCHIVES=0`),
+  pulls saves (`openmw-sync.py saves`), launches `openmw.exe`, and pushes saves back on exit.
+  Log: `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\openmw-pc-launch.log`.
+- `pc/morrowind/pc-hud-override/` — PC-only `openmw_hud.layout`, `scripts/BetterBars/effects.lua`,
+  and `scripts/BetterBars/bb_p.lua`.
+- Shared engine in `mobile/droiddeck/morrowind/`:
+  - `openmw-mods.py` — cross-platform mod extractor and `openmw.cfg` / `settings.cfg` writer (`settings pc` vs `settings mobile`).
+  - `openmw-sync.py` — cross-platform Drive sync (`local` backend on PC, pure-Python `gdrive` REST API v3 backend on the phone).
+
+## PC Graphics Profile (`settings pc`)
+
+Applied to `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\settings.cfg` (RTX 3050 6 GB + 64 GB RAM):
+
+- `[Shadows]`: enabled, 3× `2048` shadow maps, `6144.0` max distance, actor/object/terrain/player/indoor shadows on.
+- `[Camera]`: `viewing distance = 32768.0` (4 cells), `small feature culling pixel size = 2.0`.
+- `[Cells]`: full desktop preloading (`preload enabled = true`, cache `12..20`).
+- `[Water]`: shader on, `refraction = true`, `reflection detail = 3`, `rtt size = 1024`, `rain ripple detail = 2`.
+- `[Post Processing]`: full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
+- `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.0`, `font size = 16`.
+- `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 4`.
+
+## Adding, Updating, or Disabling Mods (Both Devices)
+
+1. Drop the mod archive (`.zip`) into `G:\My Drive\Jogos\OpenMW\mods\` and add/edit its line in
+   `G:\My Drive\Jogos\OpenMW\mods\modlist.txt` (and mirror the `modlist.txt` change into this repo).
+2. Next time you launch OpenMW on **PC**, `openmw-mods.py sync` extracts only that new/changed archive
+   to `C:\Games\OpenMW-Mods\` and updates `openmw.cfg`.
+3. Next time you launch OpenMW on **the phone** (from anywhere with internet), `openmw-sync.py mods`
+   pulls the updated `modlist.txt` and only that changed archive (verified by Drive MD5 checksum),
+   `openmw-mods.py sync` extracts it and deletes the temporary zip to keep phone storage free.
+4. To disable a mod on both devices: change its folder column to `off` in `modlist.txt` (both PC and
+   phone automatically prune its extracted folder on next launch).
+
+## Verification Status (2026-12-25)
+
+- **PC install & mod extraction — VERIFIED 2026-12-25:** OpenMW `0.51.0` installed at
+  `C:\Program Files\OpenMW 0.51.0`; `openmw-pc-setup.ps1` extracted all **180 mods** from
+  `G:\My Drive\Jogos\OpenMW\mods\` into `C:\Games\OpenMW-Mods\` (`231 data=` dirs with
+  `pc-hud-override` last, `149 content=`, `16 groundcover=`, `11 fallback-archive=`, zero missing
+  masters/errors) and installed unmodified MOMW `shaders.yaml`.
+- **PC OpenMW launch & RTX 3050 renderer — VERIFIED 2026-12-25:** Launched via `openmw-pc-launch.ps1`;
+  `openmw.log` confirmed `OpenMW version 0.51.0`, `NVIDIA GeForce RTX 3050 6GB Laptop GPU/PCIe/SSE2`
+  (OpenGL 4.6.0), `shaders.yaml` loaded, all 149 content + 16 groundcover plugins loaded cleanly, and
+  post-exit save sync ran (`307 file(s) checked, 0 pulled, 0 pushed, 0 conflict(s)`). In-game save
+  load & desktop HUD visual check: **UNTESTED** (ready for first live PC play session).
+- **Steam Play button & Desktop shortcut — VERIFIED 2026-12-25:** Desktop shortcut
+  `Morrowind (OpenMW).lnk` created and Steam app 22320 Launch Options wired to
+  `openmw-pc-launch.cmd %command%` (backup `localconfig.vdf.bak-openmw-*`).
+
+## Undo
+
+- Remove OpenMW 0.51.0 from Windows Apps / `C:\Program Files\OpenMW 0.51.0`, delete
+  `C:\Games\OpenMW-Mods\`, Desktop shortcut `Morrowind (OpenMW).lnk`, and clear Steam app 22320
+  Launch Options (or restore `localconfig.vdf.bak-openmw-*` with Steam closed).
+- Remove `G:\My Drive\Jogos\OpenMW\` if you no longer want cloud sync.

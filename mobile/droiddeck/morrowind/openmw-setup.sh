@@ -16,9 +16,17 @@ if pgrep -f 'steamwebhelper|ubuntu12_32/steam' >/dev/null; then
 fi
 
 mkdir -p "$dst/debs"
-install -m 755 "$src/openmw-launch.sh" "$src/openmw-mods.py" "$src/steam-launch-options.py" "$dst/"
+install -m 755 "$src/openmw-launch.sh" "$src/openmw-mods.py" "$src/openmw-sync.py" "$src/steam-launch-options.py" "$dst/"
 install -m 644 "$src/modlist.txt" "$dst/"
 echo "scripts installed in $dst"
+
+# Install private Google Drive OAuth config if staged (used by openmw-sync.py gdrive backend).
+if [ -f "$src/rclone.conf" ]; then
+  mkdir -p "$HOME/.config/rclone"
+  install -m 600 "$src/rclone.conf" "$HOME/.config/rclone/rclone.conf"
+  rm -f "$src/rclone.conf"
+  echo "installed $HOME/.config/rclone/rclone.conf (removed staged copy)"
+fi
 
 if ls "$src"/debs/*.deb >/dev/null 2>&1; then
   rm -f "$dst"/debs/*.deb

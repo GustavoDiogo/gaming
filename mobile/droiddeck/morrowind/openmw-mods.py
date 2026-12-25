@@ -32,6 +32,7 @@ CFG_DIR = Path(os.environ.get("OPENMW_CFG_DIR", HOME / ".config/openmw"))
 MODS_IN = Path(os.environ.get("MODS_IN", "/sdcard/Download/morrowind-mods"))
 MODS_DIR = Path(os.environ.get("MODS_DIR", "/root/games/morrowind-mods"))
 DELETE_ARCHIVES = os.environ.get("OPENMW_DELETE_ARCHIVES", "1") != "0"
+EXTRA_DATA_DIRS = [Path(p) for p in os.environ.get("OPENMW_EXTRA_DATA_DIRS", "").split(os.pathsep) if p.strip()]
 STEAM_ROOT = Path(os.environ.get("STEAM_ROOT", "/root/.local/share/Steam"))
 DEFAULT_MODLIST = Path(__file__).resolve().with_name("modlist.txt")
 
@@ -126,7 +127,8 @@ def extract(archive):
             with zipfile.ZipFile(archive) as z:
                 z.extractall(tmp)
         else:
-            tool = ["7z", "x", "-y", f"-o{tmp}", str(archive)]
+            sevenz = shutil.which("7z") or (r"C:\Program Files\7-Zip\7z.exe" if os.name == "nt" and Path(r"C:\Program Files\7-Zip\7z.exe").exists() else "7z")
+            tool = [sevenz, "x", "-y", f"-o{tmp}", str(archive)]
             r = subprocess.run(tool, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
             if r.returncode != 0 and low.endswith(".rar") and shutil.which("unrar"):
                 r = subprocess.run(["unrar", "x", "-o+", str(archive), f"{tmp}/"],
@@ -330,7 +332,7 @@ def write_cfg(mod_entries):
     keep = [l for l in old if not l.startswith(MANAGED_KEYS) and l != MARK]
     while keep and not keep[-1].strip():
         keep.pop()
-    data = [MW_DATA] + [d for dirs, _ in mod_entries for d in dirs]
+    data = [MW_DATA] + [d for dirs, _ in mod_entries for d in dirs] + [d for d in EXTRA_DATA_DIRS if d.is_dir()]
     bsas = [b for b in MASTER_BSAS if (MW_DATA / b).exists()]
     for dirs, _ in mod_entries:
         for d in dirs:
@@ -560,6 +562,78 @@ SETTINGS = [
     ("Water", "rtt size", "256"),               # smaller water render target saves VRAM
 ]
 
+# PC desktop profile (Dell G15 5530: RTX 3050 6GB, 64 GB RAM, 1080p): full shadows, 4-cell view
+# distance, SSAO, water reflections/refraction, normal cell preloading, and desktop GUI scale.
+PC_SETTINGS = [
+    ("GUI", "controller menus", "true"),        # works cleanly with both gamepad and mouse/keyboard
+    ("GUI", "scaling factor", "1.0"),
+    ("GUI", "font size", "16"),
+    ("GUI", "subtitles", "true"),
+    ("GUI", "stretch menu background", "true"),
+    ("Input", "enable controller", "true"),
+    ("Video", "window mode", "1"),              # borderless windowed fullscreen
+    ("Video", "minimize on focus loss", "false"),
+    ("Video", "vsync mode", "1"),
+    ("Video", "framerate limit", "120"),
+    ("Video", "antialiasing", "4"),
+    ("Game", "weapon sheathing", "true"),
+    ("Game", "shield sheathing", "true"),
+    ("Groundcover", "enabled", "true"),
+    ("Groundcover", "density", "0.75"),
+    ("Groundcover", "rendering distance", "6144.0"),
+    ("Groundcover", "stomp intensity", "2"),
+    ("Game", "use additional anim sources", "true"),
+    ("Game", "smooth animation transitions", "true"),
+    ("Game", "smooth movement", "true"),
+    ("Game", "turn to movement direction", "true"),
+    ("Terrain", "max composite geometry size", "16.0"),
+    ("Cells", "preload enabled", "true"),
+    ("Cells", "preload instances", "true"),
+    ("Cells", "preload doors", "true"),
+    ("Cells", "preload exterior grid", "true"),
+    ("Cells", "preload fast travel", "true"),
+    ("Cells", "preload cell cache min", "12"),
+    ("Cells", "preload cell cache max", "20"),
+    ("Cells", "cache expiry delay", "5.0"),
+    ("Terrain", "distant terrain", "true"),
+    ("Terrain", "object paging", "true"),
+    ("Terrain", "object paging active grid", "true"),
+    ("Camera", "viewing distance", "32768.0"),  # 4 cells
+    ("Camera", "small feature culling", "true"),
+    ("Camera", "small feature culling pixel size", "2.0"),
+    ("Fog", "sky blending", "true"),
+    ("Fog", "radial fog", "true"),
+    ("Fog", "exponential fog", "true"),
+    ("General", "anisotropy", "16"),
+    ("Shaders", "force per pixel lighting", "true"),
+    ("Shaders", "lighting method", "shaders"),
+    ("Shaders", "auto use object normal maps", "true"),
+    ("Shaders", "auto use terrain normal maps", "true"),
+    ("Shaders", "auto use terrain specular maps", "true"),
+    ("Shaders", "auto use object specular maps", "true"),
+    ("Shaders", "apply lighting to environment maps", "true"),
+    ("Shaders", "soft particles", "true"),
+    ("Shadows", "enable shadows", "true"),
+    ("Shadows", "actor shadows", "true"),
+    ("Shadows", "object shadows", "true"),
+    ("Shadows", "terrain shadows", "true"),
+    ("Shadows", "player shadows", "true"),
+    ("Shadows", "enable indoor shadows", "true"),
+    ("Shadows", "number of shadow maps", "3"),
+    ("Shadows", "shadow map resolution", "2048"),
+    ("Shadows", "maximum shadow map distance", "6144.0"),
+    ("Shadows", "shadow fade start", "0.85"),
+    ("Post Processing", "enabled", "true"),
+    ("Post Processing", "transparent postpass", "true"),
+    ("Post Processing", "auto exposure speed", "1.5"),
+    ("Post Processing", "chain", "underwater_interior_effects,underwater_effects,ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments"),
+    ("Water", "shader", "true"),
+    ("Water", "refraction", "true"),
+    ("Water", "reflection detail", "3"),
+    ("Water", "rtt size", "1024"),
+    ("Water", "rain ripple detail", "2"),
+]
+
 
 def set_ini(text, section, key, value):
     lines, out, cur, done = text.splitlines(), [], None, False
@@ -585,20 +659,22 @@ def set_ini(text, section, key, value):
     return "\n".join(out) + "\n"
 
 
-def settings():
+def settings(profile=None):
+    profile = (profile or os.environ.get("OPENMW_PROFILE", "mobile")).lower()
+    table = PC_SETTINGS if profile == "pc" else SETTINGS
     path = CFG_DIR / "settings.cfg"
     CFG_DIR.mkdir(parents=True, exist_ok=True)
     text = path.read_text(encoding="utf-8") if path.exists() else ""
     new = text
-    for section, key, value in SETTINGS:
+    for section, key, value in table:
         new = set_ini(new, section, key, value)
     if new != text:
         if path.exists():
             shutil.copyfile(path, path.with_name(f"settings.cfg.bak-{time.strftime('%Y%m%d%H%M%S')}"))
         path.write_text(new, encoding="utf-8")
-        log(f"settings.cfg updated: {', '.join(f'[{s}] {k} = {v}' for s, k, v in SETTINGS)}")
+        log(f"settings.cfg updated ({profile}): {', '.join(f'[{s}] {k} = {v}' for s, k, v in table)}")
     else:
-        log("settings.cfg already up to date")
+        log(f"settings.cfg already up to date ({profile})")
     return 0
 
 
@@ -687,7 +763,7 @@ def main(argv):
     if cmd == "sync":
         return sync()
     if cmd == "settings":
-        return settings()
+        return settings(argv[2] if len(argv) >= 3 else None)
     if cmd == "shortcut" and len(argv) == 3:
         return shortcut(argv[2])
     print(__doc__)
