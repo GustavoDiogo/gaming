@@ -79,8 +79,8 @@
             <Property key="Visible" value="false"/>
         </Widget>
 
-        <!-- Cell/Region name display (above 225x225 minimap) -->
-        <Widget type="TextBox" skin="SandText" position="0 -67 288 26" name="CellName" align="Left Bottom HStretch">
+        <!-- Cell/Region name display (above minimap; 180x180 at 1.25x GUI scale = 225x225 on screen) -->
+        <Widget type="TextBox" skin="SandText" position="0 -20 288 26" name="CellName" align="Left Bottom HStretch">
             <Property key="Visible" value="false"/>
             <Property key="TextAlign" value="Right"/>
             <Property key="FontHeight" value="22"/>
@@ -89,11 +89,11 @@
             <Property key="NeedMouse" value="false"/>
         </Widget>
 
-        <!-- Map box (225x225 = 1.5x desktop sizing) -->
-        <Widget type="Widget" skin="" position="63 -37 225 225" name="MiniMapBox" align="Right Bottom">
-            <Widget type="Widget" skin="HUD_Box" position="0 0 225 225" align="Center">
-                <Widget type="ScrollView" skin="MW_MapView" position="2 2 221 221" align="Left Bottom" name="MiniMap">
-                    <Widget type="ImageBox" skin="RotatingSkin" position="0 0 48 48" align="Bottom Left" name="Compass">
+        <!-- Map box (180x180 layout * 1.25 GUI scale = 225x225 physical px on screen) -->
+        <Widget type="Widget" skin="" position="108 8 180 180" name="MiniMapBox" align="Right Bottom">
+            <Widget type="Widget" skin="HUD_Box" position="0 0 180 180" align="Center">
+                <Widget type="ScrollView" skin="MW_MapView" position="2 2 176 176" align="Left Bottom" name="MiniMap">
+                    <Widget type="ImageBox" skin="RotatingSkin" position="0 0 40 40" align="Bottom Left" name="Compass">
                         <Property key="ImageTexture" value="textures\compass.dds"/>
                     </Widget>
                     <Widget type="Button" skin="" position_real="0 0 1 1" name="MiniMapButton" align="Stretch">

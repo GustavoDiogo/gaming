@@ -342,7 +342,7 @@ class SettingsTest(Base):
         self.assertIn("enable shadows = true", txt)
         self.assertIn("viewing distance = 32768.0", txt)
         self.assertIn("shadow map resolution = 2048", txt)
-        self.assertIn("scaling factor = 1.0", txt)
+        self.assertIn("scaling factor = 1.25", txt)
         self.assertIn("ssao_hq", txt)
 
 

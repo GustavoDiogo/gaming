@@ -15,7 +15,7 @@ source of truth for mods and saves, while graphics and HUD configs stay per-devi
 | `Jogos/OpenMW/mods/` (`modlist.txt` + 180 `.zip` archives) | **Yes** | One `.zip` per mod (~180 files instead of ~80,000 loose files) so remote listing takes <1 s. |
 | `Jogos/OpenMW/saves/<Character>/*.omwsave` | **Yes (bidirectional)** | Runs before launch and after exit on both devices. MD5-aware, never auto-deletes; if both devices edit the same save offline, newer wins and older is saved as `*.conflict-<device>-<timestamp>.omwsave`. |
 | `settings.cfg` & `shaders.yaml` | **Per-device** | PC runs full RTX 3050 graphics (`settings pc` profile + unmodified MOMW `shaders.yaml`); phone keeps lean Adreno 830 / low-RAM settings. |
-| `pc/morrowind/pc-hud-override/` | **PC-only data overlay** | Appended as the last `data=` line on PC (`OPENMW_EXTRA_DATA_DIRS`) with zero extra plugins so `.omwsave` plugin lists stay identical while PC gets 1.5× HUD (`81×96` weapon/spell boxes, `225×225` minimap, `32×32` spell effect icons, `21 px` BetterBars using independent `pcWindowPos` / `pcScaleV3` keys). |
+| `pc/morrowind/pc-hud-override/` | **PC-only data overlay** | Appended as the last `data=` line on PC (`OPENMW_EXTRA_DATA_DIRS`) with zero extra plugins so `.omwsave` plugin lists stay identical while PC gets larger HUD (`81×96` weapon/spell boxes, `180×180` minimap = `225×225` at 1.25× GUI scale, `32×32` spell effect icons, `21 px` BetterBars using independent `pcWindowPos` / `pcScaleV3` keys). |
 
 ## Files in this repo
 
@@ -44,7 +44,7 @@ to the phone; Dell G15 5530 RTX 3050 6 GB + 64 GB RAM, **high quality tuned for 
 - `[Cells]`: full desktop preloading (`preload enabled = true`, cache `12..20`).
 - `[Water]`: shader on, `refraction = true`, `reflection detail = 2` (sky + terrain + statics), `rtt size = 512`, `rain ripple detail = 2`.
 - `[Shaders]` & `[Post Processing]`: `max lights = 8`, `anisotropy = 16`, `transparent postpass = false`, full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
-- `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.0`, `font size = 16`.
+- `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.25`, `font size = 18`.
 - `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 2`.
 
 ### PC-Only Keybindings (`input_v3.xml` + `pc-hud-override` `pcBindingsV1`)

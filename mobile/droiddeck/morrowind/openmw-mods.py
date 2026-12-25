@@ -575,8 +575,8 @@ SETTINGS = [
 # water refraction + terrain/static reflections, 2x MSAA, SSAO + full MOMW post-processing.
 PC_SETTINGS = [
     ("GUI", "controller menus", "true"),        # works cleanly with both gamepad and mouse/keyboard
-    ("GUI", "scaling factor", "1.0"),
-    ("GUI", "font size", "16"),
+    ("GUI", "scaling factor", "1.25"),
+    ("GUI", "font size", "18"),
     ("GUI", "subtitles", "true"),
     ("GUI", "stretch menu background", "true"),
     ("Input", "enable controller", "true"),

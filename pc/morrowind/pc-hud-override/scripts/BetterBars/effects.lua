@@ -93,7 +93,7 @@ local function rebuild(icons)
             arrange = ui.ALIGNMENT.End,
             relativePosition = v2(1, 1),
             anchor = v2(1, 1),
-            position = v2(-247, -12),
+            position = v2(-202, -12),
         },
         content = ui.content(rows),
     }
