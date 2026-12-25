@@ -329,8 +329,8 @@ NpcPersonality*                       | auto | npcpersonality.omwscripts
 # + Floating Healthbars (replaces Modernized HUD, set off) so BetterBars' openmw_hud.layout hides vanilla bars.
 BigHUD*                               | auto | auto
 Modernized HUD for OpenMW*            | off |
-# https://www.nexusmods.com/morrowind/mods/54951 Better Bars (sleek equalized status bars; replaces Modernized HUD)
-BetterBars*                           | BetterBars | BetterBars.omwscripts
+# https://www.nexusmods.com/morrowind/mods/54951 Better Bars (sleek equalized status bars; replaces Modernized HUD; empty modernizedui.omwscripts stub silences missing-file prompts on old saves)
+BetterBars*                           | BetterBars | BetterBars.omwscripts; modernizedui.omwscripts
 # https://www.nexusmods.com/morrowind/mods/54954 Floating Healthbars (3D floating enemy health bars)
 Floating Healthbars*                  | FloatingHealthbars | FloatingHealthbars.omwscripts
 
