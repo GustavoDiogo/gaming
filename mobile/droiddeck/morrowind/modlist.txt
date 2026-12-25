@@ -41,22 +41,35 @@ THE Facepack Compilation*             | auto | THE Facepack Compilation.esm
 kart_facelift_meshes*                 | auto |
 kart_facelift_textures*               | auto |
 
-# ---- Textures: MET first, specific replacers after it
+# ---- Textures: MET first, AIO normal maps next, specific replacers & specialized normal maps after
 # https://www.nexusmods.com/morrowind/mods/46221
 Morrowind Enhanced Textures*          | auto |
+# https://www.nexusmods.com/morrowind/mods/48672 Morrowind AIO normalmaps (73 MB; before specialized normal maps)
+morrowind AIO*                        | . |
 # https://www.nexusmods.com/morrowind/mods/42575 (2K + Bloodmoon + OpenMW normal/parallax maps)
 Landscape Retexture 2.6 2K*           | auto |
 Bloodmoon Landscape Retexture*        | auto |
 OpenMW Normal Map And Parallax Patch* | auto |
 # https://www.nexusmods.com/morrowind/mods/43520 (Shacks Docks and Ships, HQ)
 HQ Textures*                          | HQ/Data Files |
-# https://www.nexusmods.com/morrowind/mods/43940
+# https://www.nexusmods.com/morrowind/mods/43940 (Imperial Houses & Forts)
 Ordo Arkitektora HQ*                  | auto |
+# Arkitektora of Vvardenfell: 46246 Hlaalu Vol.2, 46235 Redoran Vol.2 (+ Ald Skar), 43530 Telvanni (+ fix), 43486 Daedric
+Hlaalu Arkitektora - HQ*              | . |
+Redoran Arkitektora - HQ*             | . |
+Redoran Arkitektora - Ald Skar HD*    | . |
+AoVv Telvanni HQ*                     | HQ/Data Files |
+AoVv Telvanni Missed*                 | Missed Texture |
+Daedric Ruins Arkitektora HQ*         | HQ/Data Files |
+# https://www.nexusmods.com/morrowind/mods/54275 Better Tapestries and Rugs
+Better Tapestries and Rugs*           | Better Tapestries and Rugs v1.0 |
 # https://www.nexusmods.com/morrowind/mods/54153 Vurt's Armors & Weapons Retexture (728 HD textures + 500 OpenMW normal maps)
 Vurt_Armor_and_Weapons_Retexture*     | . |
 Vurt_Armor_and_Weapons_Normal_Maps*   | . |
 # https://www.nexusmods.com/morrowind/mods/55643 (HD night sky starfield; variant 1 of 26)
 Newer Starfields*                     | NewerStarfields/1 |
+# https://www.nexusmods.com/morrowind/mods/53256 The Lunar Lorkhan (3D-rendered Masser & Secunda; 2K Masser)
+The Lunar Lorkhan*                    | 00 Core; 01 Masser 2k |
 # https://www.nexusmods.com/morrowind/mods/47702 (HD animated spell VFX)
 Magic VFX Retexture by Articus*       | Magic VFX Retexture by Articus/Data Files |
 # https://www.nexusmods.com/morrowind/mods/4468 (tones down harsh vanilla enchantment sheen)
@@ -69,10 +82,19 @@ Real Signposts*                       | . | RealSignposts.esp
 Morrowind Optimization Patch*         | 00 Core; 01 Lake Fjalding Anti-Suck; 02 Weapon Sheathing Patch; 05 Graphic Herbalism Patch | Lake Fjalding Anti-Suck.ESP
 # https://www.nexusmods.com/morrowind/mods/45399 (MET-style atlas textures, GitD + GH patches)
 Project*Atlas*                        | 00 Core; 01 Textures - MET; 02 Urns - Smoothed; 03 Redware - Smoothed; 04 Emperor Parasols - Smoothed; 06 Glow in the Dahrk Patch; 07 Graphic Herbalism Patch |
+# Arkitektora Project Atlas textures (after Project Atlas so Hlaalu/Redoran batched buildings match)
+Hlaalu Arkitektora - ATLAS HQ*        | . |
+Redoran Arkitektora - ATLAS HQ*       | . |
 # https://www.nexusmods.com/morrowind/mods/29906
 Psy_OMI*                              | auto |
 # https://www.nexusmods.com/morrowind/mods/44067
 Ingredients Mesh Replacer*            | auto |
+# Indoor clutter, Dwemer & book upgrades: 43101 Dwemer Mesh Improvement, 46747 Properly Smoothed Meshes,
+# 37708 Better Kegstands, 55402 Book Jackets Complete Collection HD (before Unique Uniques)
+DMI_2017*                             | . |
+Properly Smoothed Meshes*             | 00 Core; 01 Optional Textures |
+Better Kegstands*                     | . |
+Book Jackets Complete Collection HD*  | book-jackets/00 Core | book-jackets.esp
 # https://www.nexusmods.com/morrowind/mods/59678 Better Clothes Definitive Edition: covers every
 # Better Clothes item, replaces Better Clothes (42262), More Better Clothes (36406) and the hands fix.
 Better_Clothes*                       | off |
@@ -90,6 +112,10 @@ shield_sheathing_fix*                 | 01 vanilla |
 # https://www.nexusmods.com/morrowind/mods/46599 + ore UV fix from 43795
 Graphic Herbalism*                    | 00 Core + Vanilla Meshes |
 correct_uv_ore_gh_pluginless*         | auto |
+# Trees (mesh/texture replacers, no ESPs so BCOM/Remiros grass-safe): 45779 Ascadian Isles, 35080 Bitter Coast, 35368 Grazelands
+Remiros' Ascadian Isles Trees*        | . |
+Vurt Bitter Coast Trees*              | Data Files |
+Vurt's Grazelands Trees*              | Data Files |
 # https://www.nexusmods.com/morrowind/mods/43982: replaced by Morrowind Animation Overhaul (60253, user's pick)
 Animation Compilation*                | off |
 # https://www.nexusmods.com/morrowind/mods/60253 (base animations; after PfP's xbase_anim)
@@ -197,6 +223,8 @@ Magic Window Extender*                | . | MagicWindowExtender.omwscripts; remo
 MWE Tweaks*                           | auto |
 # https://www.nexusmods.com/morrowind/mods/59370 TPA QuickWheel (modern controller radial wheels for spells/potions/gear)
 TPA QuickWheel*                       | TPA_QuickWheel | TPA_QuickWheel.omwscripts
+# https://www.nexusmods.com/morrowind/mods/60595 SpellHud (live cast chance & casts remaining HUD)
+SpellHud*                             | SpellHud | SpellHud.omwscripts
 # https://www.nexusmods.com/morrowind/mods/59968, 59559, 59493, 58020 (Completionist: base + TR patch)
 InventoryCamera*                      | . | InventoryCamera.omwscripts
 TPA Alchemy Redone*                   | auto | TPA_Alchemy_Redone.omwscripts
@@ -227,6 +255,8 @@ Keychain*                             | . | keychain.omwscripts
 Config for Tamriel Rebuilt*           | . |
 # https://www.nexusmods.com/morrowind/mods/54950 QuickLoot (loot without opening; Pretty Loot uses its quest-item lists)
 QuickLoot*                            | auto | QuickLoot.omwscripts
+# https://www.nexusmods.com/morrowind/mods/56596 Pickpocket Overhaul for QuickLoot (overrides OwnlysQuickLoot scripts)
+QuickLoot - Pickpocket*               | QL_Pickpocket |
 Pretty Loot*                          | . | PrettyLoot.omwscripts
 # https://www.nexusmods.com/morrowind/mods/54585 (after QuickLoot per its page)
 OpenMW Animated Pickup*               | . | Animated Pickup and Shop Around.omwscripts
@@ -244,6 +274,8 @@ CantTouchThis*                        | off |
 # https://www.nexusmods.com/morrowind/mods/55508 (Combat Juice: "put The Combat Juice after it")
 OpenMW Impact Effects*                | . | Impact Effects.omwscripts
 The Combat Juice*                     | . | CombatJuice.omwscripts
+# https://www.nexusmods.com/morrowind/mods/60272 They Bleed (immersive OpenMW blood effects; needs MSS)
+TheyBleed*                            | . | TheyBleed.omwscripts
 # https://www.nexusmods.com/morrowind/mods/55064 Mercy Combat AI Overhaul (needs MSS)
 MercyCAO*                             | . | MercyCAO.omwscripts
 # https://www.nexusmods.com/morrowind/mods/56584 Dynamic Reticle + Oblivion-style enemy HP/stamina bars (needs MSS)
@@ -280,6 +312,8 @@ ReAnimation 3rd Person Patch for MAO* | . |
 Hit Reactions Animated*               | . | HitReactionsAnimated.omwscripts
 # https://www.nexusmods.com/morrowind/mods/54782 (must load BEFORE OpenMW Dynamic Animations per its page)
 OpenMW Dynamic Actors*                | . | Dynamic Actors.omwscripts
+# https://www.nexusmods.com/morrowind/mods/61391 RadiantChatter (Oblivion-style autonomous interior NPC conversations; syncs with VoV)
+RadiantChatter*                       | . | RadiantChatter.omwscripts
 OpenMW Dynamic Animations*            | . | Dynamic Animations.omwscripts
 Flight Animated for OpenMW*           | . | Flight.omwscripts
 # https://www.nexusmods.com/morrowind/mods/61066 Simple Climbing (uses additional anim sources)

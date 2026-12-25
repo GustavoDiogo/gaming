@@ -384,6 +384,35 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
       stability **UNTESTED**. Undo: restore `settings.cfg.bak-*`, revert
       `openmw-mods.py`/`openmw-launch.sh` and rerun `openmw-setup.sh`, and restore
       `*.bak-combatfix-20261224` and `*.bak-vfxguard-20261224` over the two `.zip`s.
+- **Gameplay Lua + textures/meshes expansion (2026-12-25)**: Pushed 22 archives (~500 MB total;
+  19 GB still free on `/sdcard`) to `/sdcard/Download/morrowind-mods/` and updated `modlist.txt`
+  (backup `modlist.txt.bak-visuals-20261225` on phone):
+  - **Gameplay / Lua (3):** **RadiantChatter V0.0.6 Beta** (`61391`, `RadiantChatter.omwscripts`;
+    skipped bundled voice pack since Voices of Vvardenfell is already installed), **Pickpocket
+    Overhaul for QuickLoot** (`56596`, `QL_Pickpocket`, loaded right after `QuickLoot`), and
+    **SpellHud** (`60595`, `SpellHud.omwscripts`).
+  - **Normal maps & architecture (7):** **Morrowind AIO normalmaps for OpenMW** (`48672`, 73 MB,
+    loaded right after `MET` so specialized normal maps win), **Hlaalu Arkitektora Vol. 2 HQ** +
+    **ATLAS HQ** (`46246`), **Redoran Arkitektora Vol. 2 HQ** + **Ald Skar HD** + **ATLAS HQ**
+    (`46235`), **Telvanni Arkitektora HQ** + **Missed texture** (`43530`), and **Daedric Ruins
+    Arkitektora HQ** (`43486`, renamed `Daedric Ruins Arkitektora HQ-43486-1-0.zip` on phone so it
+    does not collide with `HQ Textures*` for Shacks/Docks/Ships). Both `ATLAS HQ` packs load after
+    `Project*Atlas*`.
+  - **Trees (3, mesh/texture replacers only — no ESPs so BCOM/Remiros grass-safe):** **Remiros'
+    Ascadian Isles Trees 2 - Vanilla** (`45779`), **Vurt's Bitter Coast Trees** (`35080`, renamed
+    `Vurt Bitter Coast Trees-35080-0-9.rar`), and **Vurt's Grazelands Trees** (`35368`, `Data Files`
+    only).
+  - **Meshes, clutter, sky & VFX (9):** **Dwemer Mesh Improvement** (`43101`), **Properly Smoothed
+    Meshes** (`46747`, `00 Core; 01 Optional Textures`), **Better Kegstands** (`37708`), **Better
+    Tapestries and Rugs** (`54275`), **Book Jackets Complete Collection HD** (`55402`, `00 Core`,
+    `book-jackets.esp`, loaded before `Unique Uniques`), **The Lunar Lorkhan** (`53256`, `00 Core;
+    01 Masser 2k`), and **They Bleed** (`60272`, `TheyBleed.omwscripts`, after `The Combat Juice`,
+    uses MSS).
+  - Skipped: **Enlightened Flames** (`48816`) — requires MWSE (`00 Core - Vertical System`) to swap
+    meshes; its `r0` assets are unused in OpenMW without a separate patch.
+  - Archive layouts and plugin paths verified locally; auto-extracts on next launch, in-game
+    behaviour **UNTESTED**. Undo: remove the 22 archives from `/sdcard/Download/morrowind-mods/`
+    and restore `modlist.txt.bak-visuals-20261225`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
