@@ -425,6 +425,15 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   (Steam closed) to install into `/root/openmw/` and reclaim the ~8.9 GB of duplicate archives
   (**UNTESTED** on-device). Undo: revert `openmw-mods.py` (or run with `OPENMW_DELETE_ARCHIVES=0`)
   and rerun `openmw-setup.sh`.
+- **Modernized HUD huge enemy bar fix (2026-12-25):** Root cause found in `Modernized UI/scripts/helpers.lua`
+  — `smoothstep(a, b, t)` did not clamp `t` to `[0, 1]`. Because `ui.lua` called
+  `smoothstep(d.borderLerp, length, dt * 48)`, any frame below 48 FPS (`dt * 48 > 1`) or brief lag
+  spike made `ft = t*t*(3 - 2*t)` go negative and diverged `d.borderLerp` exponentially across the
+  screen (even on a Level 2 Rat). Patched `helpers.lua` to clamp `t` to `[0, 1]` and patched `ui.lua`
+  to clamp `length`, `borderLerp`, foreground, and yellow remainder fractions (capping enemy bar width
+  at `420 px` and player bars at `600 px`). Repacked and pushed `Modernized HUD for OpenMW
+  0.49-54468-0-6-1734794142.zip` (backup `*.bak-smoothstep-20261225` on phone); auto-re-extracts on
+  next launch (**UNTESTED**). Undo: restore the `.bak-smoothstep-20261225` archive over the `.zip`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
