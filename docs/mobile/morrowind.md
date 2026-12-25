@@ -420,11 +420,12 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   `/root/games/morrowind-mods/` (matching against the original archive name in `.openmw-mods-source`)
   and deletes each inbox archive (`.zip`/`.7z`/`.rar`) once cleanly extracted and resolved (never
   deleting broken/unresolved archives or in-place folders like Voices of Vvardenfell). To disable
-  and prune a mod later, set it to `off` in `modlist.txt`. Pushed to `/sdcard/Download/openmw-setup/openmw-mods.py`;
-  needs one run of `bash /sdcard/Download/openmw-setup/openmw-setup.sh` in Desktop Mode Konsole
-  (Steam closed) to install into `/root/openmw/` and reclaim the ~8.9 GB of duplicate archives
-  (**UNTESTED** on-device). Undo: revert `openmw-mods.py` (or run with `OPENMW_DELETE_ARCHIVES=0`)
-  and rerun `openmw-setup.sh`.
+  and prune a mod later, set it to `off` in `modlist.txt`. Pushed to `/sdcard/Download/openmw-setup/openmw-mods.py`
+  and **INSTALLED & VERIFIED 2026-12-25** via `openmw-setup.sh` in Desktop Mode Konsole (`176 mod(s)
+  active`, `DONE`, all inbox archives auto-deleted after extraction, Voices folders untouched,
+  `/sdcard` free space `19 GB -> 24 GB`). Narrowed `QuickLoot*` to `QuickLoot 54950*` in `modlist.txt`
+  after the log caught it matching `QuickLoot - Pickpocket` first. Undo: revert `openmw-mods.py`
+  (or run with `OPENMW_DELETE_ARCHIVES=0`) and rerun `openmw-setup.sh`.
 - **Modernized HUD huge enemy bar fix (2026-12-25):** Root cause found in `Modernized UI/scripts/helpers.lua`
   — `smoothstep(a, b, t)` did not clamp `t` to `[0, 1]`. Because `ui.lua` called
   `smoothstep(d.borderLerp, length, dt * 48)`, any frame below 48 FPS (`dt * 48 > 1`) or brief lag
