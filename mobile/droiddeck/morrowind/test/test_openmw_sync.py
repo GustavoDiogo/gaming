@@ -204,6 +204,24 @@ class SyncModsAndExportTest(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn("0 downloaded", log)
 
+    def test_sync_mods_pushes_new_and_updated_local_archives_to_drive(self):
+        (self.mods_in / "modlist.txt").write_text("PhoneMod* | . |\nDisabledPhoneMod* | off |\n", encoding="utf-8")
+        write_file(self.mods_in / "PhoneMod-1.zip", b"phone-mod-v1", 1700000100)
+        write_file(self.mods_in / "DisabledPhoneMod-1.zip", b"disabled", 1700000100)
+
+        rc, log = self.run_quiet(self.m.sync_mods, self.cfg)
+        self.assertEqual(rc, 0)
+        self.assertIn("1 pushed, 0 downloaded", log)
+        self.assertEqual((self.remote / "mods/PhoneMod-1.zip").read_bytes(), b"phone-mod-v1")
+        self.assertFalse((self.remote / "mods/DisabledPhoneMod-1.zip").exists())
+
+        # Patching PhoneMod-1.zip locally on phone pushes the update to Drive
+        write_file(self.mods_in / "PhoneMod-1.zip", b"phone-mod-v2-patched", 1700000200)
+        rc, log = self.run_quiet(self.m.sync_mods, self.cfg)
+        self.assertEqual(rc, 0)
+        self.assertIn("1 pushed, 0 downloaded", log)
+        self.assertEqual((self.remote / "mods/PhoneMod-1.zip").read_bytes(), b"phone-mod-v2-patched")
+
 
 if __name__ == "__main__":
     unittest.main()

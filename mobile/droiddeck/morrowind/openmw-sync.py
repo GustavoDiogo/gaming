@@ -814,6 +814,51 @@ def sync_mods(cfg, backend=None):
             pass
 
     off_patterns = parse_off_patterns(ml_local)
+
+    # 3. Push any new or locally updated archives in MODS_IN -> Drive (phone -> PC direction)
+    #    before openmw-mods.py extracts and deletes them locally.
+    pushed = 0
+    for f in sorted(mods_in.iterdir(), key=lambda p: p.name.lower()):
+        if not f.is_file() or not f.name.lower().endswith(ARCHIVE_EXT):
+            continue
+        if is_off(f.name, off_patterns):
+            continue
+        lmeta = meta_of_file(f)
+        rmeta = remote_files.get(f.name)
+        key = f"mod:{f.name.lower()}"
+        prev = state.get(key)
+        if rmeta is None:
+            try:
+                lmd5 = file_md5(f)
+                log(f"push new mod {f.name} ({lmeta['size'] / 1048576:.1f} MB)")
+                umeta = backend.upload(f, "mods", f.name)
+                remote_files[f.name] = {**umeta, "md5": lmd5}
+                state[key] = {"size": umeta["size"], "mtime": umeta["mtime"], "md5": lmd5}
+                pushed += 1
+            except (RemoteError, OSError) as e:
+                log(f"WARN failed pushing mod {f.name}: {e}")
+            continue
+        # Present on both sides: push if content differs and local is newer (or remote unchanged since last sync).
+        rmd5 = rmeta.get("md5") or backend.remote_md5("mods", f.name)
+        if same_meta(lmeta, rmeta):
+            if rmd5:
+                state[key] = {"size": rmeta["size"], "mtime": rmeta["mtime"], "md5": rmd5}
+            continue
+        lmd5 = file_md5(f)
+        if rmd5 and lmd5 == rmd5:
+            state[key] = {"size": rmeta["size"], "mtime": rmeta["mtime"], "md5": rmd5}
+            continue
+        remote_unchanged = prev is not None and rmd5 and prev.get("md5") == rmd5
+        if remote_unchanged or lmeta["mtime"] > rmeta["mtime"]:
+            try:
+                log(f"push updated mod {f.name} ({lmeta['size'] / 1048576:.1f} MB)")
+                umeta = backend.upload(f, "mods", f.name)
+                remote_files[f.name] = {**umeta, "md5": lmd5}
+                state[key] = {"size": umeta["size"], "mtime": umeta["mtime"], "md5": lmd5}
+                pushed += 1
+            except (RemoteError, OSError) as e:
+                log(f"WARN failed pushing updated mod {f.name}: {e}")
+
     by_name, by_stem = read_installed_markers(mods_dir, mods_in)
 
     downloaded = skipped = 0
@@ -846,7 +891,7 @@ def sync_mods(cfg, backend=None):
             log(f"WARN failed pulling mod {name}: {e}")
 
     save_state(state_path, state)
-    log(f"mods sync done: {downloaded} downloaded, {skipped} already up to date/off")
+    log(f"mods sync done: {pushed} pushed, {downloaded} downloaded, {skipped} already up to date/off")
     return 0
 
 

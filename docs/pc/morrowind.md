@@ -45,17 +45,19 @@ Applied to `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\settings.cfg` (RTX
 - `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.0`, `font size = 16`.
 - `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 4`.
 
-## Adding, Updating, or Disabling Mods (Both Devices)
+## Adding, Updating, or Disabling Mods (Both Directions: PC ↔ Phone)
 
-1. Drop the mod archive (`.zip`) into `G:\My Drive\Jogos\OpenMW\mods\` and add/edit its line in
-   `G:\My Drive\Jogos\OpenMW\mods\modlist.txt` (and mirror the `modlist.txt` change into this repo).
-2. Next time you launch OpenMW on **PC**, `openmw-mods.py sync` extracts only that new/changed archive
-   to `C:\Games\OpenMW-Mods\` and updates `openmw.cfg`.
-3. Next time you launch OpenMW on **the phone** (from anywhere with internet), `openmw-sync.py mods`
-   pulls the updated `modlist.txt` and only that changed archive (verified by Drive MD5 checksum),
-   `openmw-mods.py sync` extracts it and deletes the temporary zip to keep phone storage free.
-4. To disable a mod on both devices: change its folder column to `off` in `modlist.txt` (both PC and
-   phone automatically prune its extracted folder on next launch).
+- **From PC → Phone:** Drop the mod archive (`.zip`/`.7z`/`.rar`) into `G:\My Drive\Jogos\OpenMW\mods\`
+  and add/edit its line in `G:\My Drive\Jogos\OpenMW\mods\modlist.txt`. Next launch on PC extracts
+  it into `C:\Games\OpenMW-Mods\`; next launch on the phone pulls the updated `modlist.txt` and only
+  that archive (verified by MD5), extracts it, and deletes the temporary zip.
+- **From Phone → PC:** Drop the mod archive (`.zip`/`.7z`/`.rar`) into `/sdcard/Download/morrowind-mods/`
+  and (optionally) edit `/sdcard/Download/morrowind-mods/modlist.txt`. Next launch on the phone runs
+  `openmw-sync.py mods`, which **pushes** the new/updated archive and `modlist.txt` up to Google Drive
+  *before* `openmw-mods.py sync` extracts and cleans up the local archive; next launch on PC extracts it
+  from `G:\My Drive\Jogos\OpenMW\mods\` automatically (7-Zip installed on PC for `.7z`/`.rar`).
+- **Disable on both devices:** Set the mod's folder column to `off` in `modlist.txt` on either device
+  (both PC and phone automatically prune its extracted folder on next launch).
 
 ## Verification Status (2026-12-25)
 

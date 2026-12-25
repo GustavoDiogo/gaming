@@ -127,9 +127,17 @@ def extract(archive):
             with zipfile.ZipFile(archive) as z:
                 z.extractall(tmp)
         else:
-            sevenz = shutil.which("7z") or (r"C:\Program Files\7-Zip\7z.exe" if os.name == "nt" and Path(r"C:\Program Files\7-Zip\7z.exe").exists() else "7z")
-            tool = [sevenz, "x", "-y", f"-o{tmp}", str(archive)]
-            r = subprocess.run(tool, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            sevenz = shutil.which("7z") or (r"C:\Program Files\7-Zip\7z.exe" if os.name == "nt" and Path(r"C:\Program Files\7-Zip\7z.exe").exists() else None)
+            if sevenz:
+                r = subprocess.run([sevenz, "x", "-y", f"-o{tmp}", str(archive)],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            elif os.name == "nt" and shutil.which("tar"):
+                # Windows 11 bsdtar (libarchive) natively extracts .7z and .rar without 7-Zip.
+                r = subprocess.run(["tar", "-xf", str(archive), "-C", str(tmp)],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+            else:
+                r = subprocess.run(["7z", "x", "-y", f"-o{tmp}", str(archive)],
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
             if r.returncode != 0 and low.endswith(".rar") and shutil.which("unrar"):
                 r = subprocess.run(["unrar", "x", "-o+", str(archive), f"{tmp}/"],
                                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)

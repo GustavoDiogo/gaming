@@ -476,10 +476,12 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     set to In Production so refresh tokens do not expire) uses native Android DNS, requires zero
     extra binaries, preserves exact `modifiedTime`, and uses Drive `md5Checksum` to avoid false
     conflicts or re-downloads when timestamps shift.
-  - **Launch flow (`openmw-launch.sh`):** before launch, runs `openmw-sync.py mods` (pulls updated
-    `modlist.txt` + only missing/MD5-changed active mod zips; skips `off` mods) → `openmw-mods.py
-    sync` (extracts and deletes downloaded zips) → `openmw-sync.py saves` (bidirectional newest-wins
-    with `.conflict-phone-*` preservation if both devices edited the same save offline). After exit,
+  - **Launch flow (`openmw-launch.sh`):** before launch, runs `openmw-sync.py mods` (bidirectional
+    `modlist.txt` sync; pushes any new/updated active mod archives dropped in
+    `/sdcard/Download/morrowind-mods/` up to Google Drive before extraction; pulls missing/MD5-changed
+    active mod archives from Drive; skips `off` mods) → `openmw-mods.py sync` (extracts and deletes
+    downloaded/pushed zips) → `openmw-sync.py saves` (bidirectional newest-wins with
+    `.conflict-phone-*` preservation if both devices edited the same save offline). After exit,
     copies saves to `/sdcard/Download/openmw-saves/` and runs `openmw-sync.py saves` to push changes
     to Drive. Offline launches time out cleanly and proceed with local mods/saves.
   - **Initial migration & verification (2026-12-25, VERIFIED):** Packed all 180 active mods (including
