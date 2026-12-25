@@ -448,6 +448,12 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     — loaded after `S3maphore`.
   - Auto-extracts and cleans up its inbox zips on next launch; in-game behaviour **UNTESTED**.
     Undo: set the 4 mods to `off` in `modlist.txt` (and re-enable `Modernized HUD` if desired).
+- **Controller Quick Select Wheel (2026-12-25):** Pushed **Controller Quick Select Wheel** (`61327`,
+  33 KB, `ControllerQuickSelectWheel.omwscripts`) to `/sdcard/Download/morrowind-mods/` and added
+  after `TPA QuickWheel*` in `modlist.txt` so the user can pin any favorite weapons, armor, potions,
+  or spells directly from inventory onto gamepad radial wheel slots (up to 48 slots across pages,
+  slow-mo/paused/unpaused modes). Auto-extracts and cleans up its inbox zip on next launch;
+  in-game behaviour **UNTESTED**. Undo: set `Controller Quick Select Wheel*` to `off` in `modlist.txt`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 

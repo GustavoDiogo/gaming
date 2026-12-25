@@ -223,6 +223,8 @@ Magic Window Extender*                | . | MagicWindowExtender.omwscripts; remo
 MWE Tweaks*                           | auto |
 # https://www.nexusmods.com/morrowind/mods/59370 TPA QuickWheel (modern controller radial wheels for spells/potions/gear)
 TPA QuickWheel*                       | TPA_QuickWheel | TPA_QuickWheel.omwscripts
+# https://www.nexusmods.com/morrowind/mods/61327 Controller Quick Select Wheel (pin any favorite weapons/gear/spells/potions to radial slots)
+Controller Quick Select Wheel*        | . | ControllerQuickSelectWheel.omwscripts
 # https://www.nexusmods.com/morrowind/mods/60595 SpellHud (live cast chance & casts remaining HUD)
 SpellHud*                             | SpellHud | SpellHud.omwscripts
 # https://www.nexusmods.com/morrowind/mods/59968, 59559, 59493, 58020 (Completionist: base + TR patch)
