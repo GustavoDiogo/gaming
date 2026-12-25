@@ -55,7 +55,7 @@ Per-device (never synced to the phone; all controller bindings stay intact):
 | --- | --- | --- |
 | `1` | Toggle Weapon | Unbound from `QuickKey1` in `input_v3.xml` |
 | `2` | Toggle Spell | Unbound from `QuickKey2` in `input_v3.xml` |
-| `E` | Use / Activate | Swapped with `Space` in `input_v3.xml` |
+| `E` | Use / Activate & Open Container | Swapped with `Space` in `input_v3.xml`; QuickLoot PC-only `pcQuickLootV1` binds `E` to open full container (`R_DEPOSIT2=No`, `ALT_KEY=E`), `F` to quick-take, `R` to take all |
 | `Space` | Jump | Swapped with `E` in `input_v3.xml` |
 | `Tab` | Weapon Wheel (`TPA_QuickWheel_Open_Equipment`) | Set via one-time `pcBindingsV1` in `pc-hud-override/scripts/BetterBars/bb_p.lua`; Toggle POV moved to `V` |
 | `Mouse 4` | Spell Wheel (`TPA_QuickWheel_Open_Magic`) | Set via one-time `pcBindingsV1` |

@@ -78,6 +78,14 @@ if not sharedSection:get('pcBindingsV1') then
 	})
 	sharedSection:set('pcBindingsV1', true)
 end
+if not sharedSection:get('pcQuickLootV1') then
+	storage.playerSection('SettingsPlayerOwnlysQuickLootMisc'):set('R_DEPOSIT2', 'No')
+	local qlKeys = storage.playerSection('SettingsPlayerOwnlysQuickLootKeybindings')
+	qlKeys:set('ALT_KEY', KEY.E)
+	qlKeys:set('TAKE_KEY', KEY.F)
+	qlKeys:set('TAKE_ALL_KEY', KEY.R)
+	sharedSection:set('pcQuickLootV1', true)
+end
 local helpers = require("scripts.BetterBars.bb_helpers")
 rgbToHsv,hsvToRgb = unpack(helpers)
 local foreground = ui.texture { path = "textures/BetterBars_Bar.dds" }
