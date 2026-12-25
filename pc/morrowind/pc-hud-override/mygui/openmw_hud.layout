@@ -28,36 +28,36 @@
             </Widget>
         </Widget>
 
-        <!-- Equipped weapon/selected spell name display (3x desktop sizing) -->
-        <Widget type="TextBox" skin="SandText" position="12 -48 480 42" name="WeaponSpellName" align="Left Bottom HStretch">
+        <!-- Equipped weapon/selected spell name display (1.5x desktop sizing) -->
+        <Widget type="TextBox" skin="SandText" position="12 64 360 26" name="WeaponSpellName" align="Left Bottom HStretch">
             <Property key="Visible" value="false"/>
             <Property key="TextAlign" value="Left"/>
-            <Property key="FontHeight" value="36"/>
+            <Property key="FontHeight" value="22"/>
             <Property key="TextShadow" value="true"/>
             <Property key="TextShadowColour" value="0 0 0"/>
             <Property key="NeedMouse" value="false"/>
         </Widget>
 
-        <!-- Equipped weapon box (162x192 = 3x) -->
-        <Widget type="Button" skin="" position="12 -2 162 192" align="Left Bottom" name="WeapBox">
-            <Widget type="Widget" skin="HUD_Box" position="0 0 162 162">
+        <!-- Equipped weapon box (81x96 = 1.5x) -->
+        <Widget type="Button" skin="" position="12 94 81 96" align="Left Bottom" name="WeapBox">
+            <Widget type="Widget" skin="HUD_Box" position="0 0 81 81">
                 <Property key="NeedMouse" value="false"/>
-                <Widget type="ItemWidget" skin="MW_ItemIconNoShadow" position="-12 -12 186 186" align="Left Top" name="WeapImage">
+                <Widget type="ItemWidget" skin="MW_ItemIconNoShadow" position="-6 -6 93 93" align="Left Top" name="WeapImage">
                     <Property key="NeedMouse" value="false"/>
                 </Widget>
             </Widget>
-            <Widget type="ProgressBar" skin="MW_EnergyBar_Weapon" position="0 162 162 30" align="Left Bottom" name="WeapStatus">
+            <Widget type="ProgressBar" skin="MW_EnergyBar_Weapon" position="0 81 81 15" align="Left Bottom" name="WeapStatus">
                 <Property key="NeedMouse" value="false"/>
             </Widget>
         </Widget>
 
-        <!-- Selected spell box (162x192 = 3x) -->
-        <Widget type="Button" position="186 -2 162 192" align="Left Bottom" name="SpellBox">
-            <Widget type="Widget" skin="HUD_Box" position="0 0 162 162">
-                <Widget type="SpellWidget" skin="MW_ItemIconNoShadow" position="-12 -12 186 186" align="Left Top" name="SpellImage"/>
+        <!-- Selected spell box (81x96 = 1.5x) -->
+        <Widget type="Button" position="101 94 81 96" align="Left Bottom" name="SpellBox">
+            <Widget type="Widget" skin="HUD_Box" position="0 0 81 81">
+                <Widget type="SpellWidget" skin="MW_ItemIconNoShadow" position="-6 -6 93 93" align="Left Top" name="SpellImage"/>
                 <Property key="NeedMouse" value="false"/>
             </Widget>
-            <Widget type="ProgressBar" skin="MW_EnergyBar_Magic" position="0 162 162 30" align="Left Bottom" name="SpellStatus">
+            <Widget type="ProgressBar" skin="MW_EnergyBar_Magic" position="0 81 81 15" align="Left Bottom" name="SpellStatus">
                 <Property key="NeedMouse" value="false"/>
             </Widget>
         </Widget>
@@ -79,21 +79,21 @@
             <Property key="Visible" value="false"/>
         </Widget>
 
-        <!-- Cell/Region name display (above 450x450 minimap) -->
-        <Widget type="TextBox" skin="SandText" position="0 -308 288 42" name="CellName" align="Left Bottom HStretch">
+        <!-- Cell/Region name display (above 225x225 minimap) -->
+        <Widget type="TextBox" skin="SandText" position="0 -67 288 26" name="CellName" align="Left Bottom HStretch">
             <Property key="Visible" value="false"/>
             <Property key="TextAlign" value="Right"/>
-            <Property key="FontHeight" value="36"/>
+            <Property key="FontHeight" value="22"/>
             <Property key="TextShadow" value="true"/>
             <Property key="TextShadowColour" value="0 0 0"/>
             <Property key="NeedMouse" value="false"/>
         </Widget>
 
-        <!-- Map box (450x450 = 3x desktop sizing) -->
-        <Widget type="Widget" skin="" position="-162 -262 450 450" name="MiniMapBox" align="Right Bottom">
-            <Widget type="Widget" skin="HUD_Box" position="0 0 450 450" align="Center">
-                <Widget type="ScrollView" skin="MW_MapView" position="4 4 442 442" align="Left Bottom" name="MiniMap">
-                    <Widget type="ImageBox" skin="RotatingSkin" position="0 0 96 96" align="Bottom Left" name="Compass">
+        <!-- Map box (225x225 = 1.5x desktop sizing) -->
+        <Widget type="Widget" skin="" position="63 -37 225 225" name="MiniMapBox" align="Right Bottom">
+            <Widget type="Widget" skin="HUD_Box" position="0 0 225 225" align="Center">
+                <Widget type="ScrollView" skin="MW_MapView" position="2 2 221 221" align="Left Bottom" name="MiniMap">
+                    <Widget type="ImageBox" skin="RotatingSkin" position="0 0 48 48" align="Bottom Left" name="Compass">
                         <Property key="ImageTexture" value="textures\compass.dds"/>
                     </Widget>
                     <Widget type="Button" skin="" position_real="0 0 1 1" name="MiniMapButton" align="Stretch">

@@ -41,20 +41,20 @@ local flashKeys = { health = "HEALTH_FLASHING_THRESHOLD", magicka = "MAGICKA_FLA
 
 local makeBorder = require("scripts.BetterBars.bb_makeborder")
 local settings = require("scripts.BetterBars.bb_settings")
-local pcScaleV2Migrated = false
-if not sharedSection:get('pcScaleV2') then
-	thicknessSection:set('THICKNESS', 42)
-	thicknessSection:set('SPACING', 10)
-	thicknessSection:set('LENGTH_MULT', 3.2)
-	thicknessSection:set('MAX_LENGTH', 680)
+local pcScaleMigrated = false
+if not sharedSection:get('pcScaleV3') then
+	thicknessSection:set('THICKNESS', 21)
+	thicknessSection:set('SPACING', 5)
+	thicknessSection:set('LENGTH_MULT', 1.6)
+	thicknessSection:set('MAX_LENGTH', 340)
 	thicknessSection:set('LENGTH_EQUALIZER', 0.65)
-	THICKNESS = 42
-	SPACING = 10
-	LENGTH_MULT = 3.2
-	MAX_LENGTH = 680
+	THICKNESS = 21
+	SPACING = 5
+	LENGTH_MULT = 1.6
+	MAX_LENGTH = 340
 	LENGTH_EQUALIZER = 0.65
-	sharedSection:set('pcScaleV2', true)
-	pcScaleV2Migrated = true
+	sharedSection:set('pcScaleV3', true)
+	pcScaleMigrated = true
 end
 if not sharedSection:get('pcBindingsV1') then
 	local inputBindings = storage.playerSection('OMWInputBindings')
@@ -181,7 +181,7 @@ function makeUI()
 		type = ui.TYPE.Widget,
 		layer = LOCKED and 'HUD' or 'Modal',
 		props = {
-			position = POSITION == "Bottom Left" and v2(362 + iconShift,-startOffset) or v2(startOffset + iconShift,startOffset),
+			position = POSITION == "Bottom Left" and v2(194 + iconShift,-startOffset) or v2(startOffset + iconShift,startOffset),
 			size = v2(-startOffset,3*verticalOffset),
 			anchor = POSITION == "Bottom Left" and v2(0,1) or v2(0,0),
 			relativePosition = POSITION == "Bottom Left" and v2(0,1) or v2(0,0),
@@ -227,11 +227,11 @@ function makeUI()
 			end),
 		}
 	})
-	if saveData.pcWindowPos and not pcScaleV2Migrated then
+	if saveData.pcWindowPos and not pcScaleMigrated then
 		container.layout.props.position = saveData.pcWindowPos
 	else
 		saveData.pcWindowPos = container.layout.props.position
-		pcScaleV2Migrated = false
+		pcScaleMigrated = false
 	end
 	
 	local pos =  POSITION == "Bottom Left" and 0 or (4-#widgets) * verticalOffset - barThickness

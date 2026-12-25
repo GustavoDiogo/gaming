@@ -15,7 +15,7 @@ source of truth for mods and saves, while graphics and HUD configs stay per-devi
 | `Jogos/OpenMW/mods/` (`modlist.txt` + 180 `.zip` archives) | **Yes** | One `.zip` per mod (~180 files instead of ~80,000 loose files) so remote listing takes <1 s. |
 | `Jogos/OpenMW/saves/<Character>/*.omwsave` | **Yes (bidirectional)** | Runs before launch and after exit on both devices. MD5-aware, never auto-deletes; if both devices edit the same save offline, newer wins and older is saved as `*.conflict-<device>-<timestamp>.omwsave`. |
 | `settings.cfg` & `shaders.yaml` | **Per-device** | PC runs full RTX 3050 graphics (`settings pc` profile + unmodified MOMW `shaders.yaml`); phone keeps lean Adreno 830 / low-RAM settings. |
-| `pc/morrowind/pc-hud-override/` | **PC-only data overlay** | Appended as the last `data=` line on PC (`OPENMW_EXTRA_DATA_DIRS`) with zero extra plugins so `.omwsave` plugin lists stay identical while PC gets 3× HUD (`162×192` weapon/spell boxes, `450×450` minimap, `54×54` spell effect icons, `42 px` BetterBars using independent `pcWindowPos` / `pcScaleV2` keys). |
+| `pc/morrowind/pc-hud-override/` | **PC-only data overlay** | Appended as the last `data=` line on PC (`OPENMW_EXTRA_DATA_DIRS`) with zero extra plugins so `.omwsave` plugin lists stay identical while PC gets 1.5× HUD (`81×96` weapon/spell boxes, `225×225` minimap, `32×32` spell effect icons, `21 px` BetterBars using independent `pcWindowPos` / `pcScaleV3` keys). |
 
 ## Files in this repo
 

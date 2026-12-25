@@ -7,10 +7,10 @@ local util = require('openmw.util')
 local I = require('openmw.interfaces')
 
 local v2 = util.vector2
-local ICON_SIZE = 54
-local CELL_SIZE = 60
-local GAP = 6
-local MAX_PER_ROW = 8
+local ICON_SIZE = 32
+local CELL_SIZE = 36
+local GAP = 4
+local MAX_PER_ROW = 10
 
 local root = nil
 local lastKey = ''
@@ -93,7 +93,7 @@ local function rebuild(icons)
             arrange = ui.ALIGNMENT.End,
             relativePosition = v2(1, 1),
             anchor = v2(1, 1),
-            position = v2(-474, -12),
+            position = v2(-247, -12),
         },
         content = ui.content(rows),
     }
