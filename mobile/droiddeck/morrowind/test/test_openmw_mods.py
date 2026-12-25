@@ -125,10 +125,41 @@ class SyncTest(Base):
         self.assertNotIn("extracting", self.out.getvalue())
         self.assertIn("openmw.cfg unchanged", self.out.getvalue())
 
-    def test_removed_archive_is_pruned_and_dropped(self):
+    def test_off_mod_prunes_extracted_dir(self):
         self.run_quiet(self.m.sync)
+        self.assertFalse((self.inbox / "Some Unknown Mod-1.zip").exists())
+        self.assertTrue((self.tmp / "mods/Some Unknown Mod-1").exists())
+        txt = (self.inbox / "modlist.txt").read_text() + "Some Unknown Mod* | off |\n"
+        (self.inbox / "modlist.txt").write_text(txt)
+        self.run_quiet(self.m.sync)
+        self.assertFalse((self.tmp / "mods/Some Unknown Mod-1").exists())
+        self.assertNotIn("content=Extra.omwaddon", self.cfg_lines("content="))
+
+    def test_archive_deleted_after_extract_and_reused(self):
+        self.run_quiet(self.m.sync)
+        self.assertFalse((self.inbox / "Patch for Purists-45096-4-0-2.zip").exists())
+        self.assertTrue((self.tmp / "mods/Patch for Purists-45096-4-0-2").exists())
+        first = (self.cfgdir / "openmw.cfg").read_text()
+        self.out = io.StringIO()
+        self.run_quiet(self.m.sync)
+        self.assertEqual((self.cfgdir / "openmw.cfg").read_text(), first)
+        self.assertIn("openmw.cfg unchanged", self.out.getvalue())
+
+    def test_broken_archive_not_deleted(self):
+        broken = self.inbox / "Broken-1.zip"
+        broken.write_bytes(b"not a zip")
+        self.run_quiet(self.m.sync)
+        self.assertTrue(broken.exists())
+        self.assertIn("ERROR extracting Broken-1.zip", self.out.getvalue())
+
+    def test_keep_archives_mode_prunes_when_removed(self):
+        m_keep = load({"MW_DATA": str(self.mw), "OPENMW_CFG_DIR": str(self.cfgdir), "MODS_IN": str(self.inbox),
+                       "MODS_DIR": str(self.tmp / "mods"), "STEAM_ROOT": str(self.tmp / "Steam"),
+                       "OPENMW_DELETE_ARCHIVES": "0"})
+        self.run_quiet(m_keep.sync)
+        self.assertTrue((self.inbox / "Some Unknown Mod-1.zip").exists())
         (self.inbox / "Some Unknown Mod-1.zip").unlink()
-        self.run_quiet(self.m.sync)
+        self.run_quiet(m_keep.sync)
         self.assertFalse((self.tmp / "mods/Some Unknown Mod-1").exists())
         self.assertNotIn("content=Extra.omwaddon", self.cfg_lines("content="))
 
@@ -242,7 +273,7 @@ class SyncTest(Base):
         self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,mw_intro_hd.bik"])
         self.run_quiet(self.m.sync)  # idempotent
         self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,mw_intro_hd.bik"])
-        (self.inbox / "Intro HD-1.zip").unlink()
+        (self.inbox / "modlist.txt").write_text("Intro* | off |\n")
         self.run_quiet(self.m.sync)
         self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,mw_intro.bik"])
         self.assertFalse((self.cfgdir / ".openmw-mods-fallbacks.json").exists())
@@ -252,7 +283,7 @@ class SyncTest(Base):
         make_zip(self.inbox / "Intro HD-1.zip", {"Video/hd.bik": "x"})
         self.run_quiet(self.m.sync)
         self.assertEqual(self.cfg_lines("fallback=Movies"), ["fallback=Movies_New_Game,hd.bik"])
-        (self.inbox / "Intro HD-1.zip").unlink()
+        (self.inbox / "modlist.txt").write_text("Intro* | off |\n")
         self.run_quiet(self.m.sync)
         self.assertEqual(self.cfg_lines("fallback=Movies"), [])
 

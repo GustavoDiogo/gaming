@@ -44,7 +44,9 @@ them are skipped with an `ERROR` line in the launch log instead of stopping Open
 A **folder** in the inbox (instead of an archive) is used where it is, never copied or pruned:
 for multi-GB packs that should exist once on the phone (the voice packs are pushed this way).
 
-Remove a mod: delete its archive (its extracted folder is removed at the next launch) or comment
-its line out. Mods that need MWSE or MGE XE (Windows engine extensions) do not work in OpenMW.
+Remove a mod: set its folder column to `off` in `modlist.txt` (its extracted folder is pruned at
+the next launch; by default `openmw-mods.py` deletes each inbox archive once cleanly extracted so
+phone storage is not duplicated — set `OPENMW_DELETE_ARCHIVES=0` to keep archives). Mods that need
+MWSE or MGE XE (Windows engine extensions) do not work in OpenMW.
 `openmw.cfg`'s `data=`, `content=` and `fallback-archive=` lines belong to the sync: changes made
 in the OpenMW launcher's Data Files tab are overwritten at the next launch.

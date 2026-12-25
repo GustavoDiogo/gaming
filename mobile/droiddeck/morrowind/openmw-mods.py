@@ -31,6 +31,7 @@ MW_DATA = Path(os.environ.get(
 CFG_DIR = Path(os.environ.get("OPENMW_CFG_DIR", HOME / ".config/openmw"))
 MODS_IN = Path(os.environ.get("MODS_IN", "/sdcard/Download/morrowind-mods"))
 MODS_DIR = Path(os.environ.get("MODS_DIR", "/root/games/morrowind-mods"))
+DELETE_ARCHIVES = os.environ.get("OPENMW_DELETE_ARCHIVES", "1") != "0"
 STEAM_ROOT = Path(os.environ.get("STEAM_ROOT", "/root/.local/share/Steam"))
 DEFAULT_MODLIST = Path(__file__).resolve().with_name("modlist.txt")
 
@@ -402,42 +403,71 @@ def apply_fallbacks(lines, overrides):
     return out
 
 
+def extracted_name(d):
+    """Original archive name recorded in .openmw-mods-source, or the directory name."""
+    marker = d / ".openmw-mods-source"
+    try:
+        first = marker.read_text(encoding="utf-8").split("\t", 1)[0].strip()
+        if first:
+            return first
+    except OSError:
+        pass
+    return d.name
+
+
 def sync():
     MODS_DIR.mkdir(parents=True, exist_ok=True)
-    # Archives, plus folders used in place (already extracted, e.g. multi-GB voice packs: one copy
-    # on the phone instead of archive + extracted copy).
-    archives = sorted((p for p in MODS_IN.glob("*")
-                       if (p.is_file() and p.name.lower().endswith(ARCHIVE_EXT))
-                       or (p.is_dir() and not p.name.startswith("."))),
-                      key=lambda p: p.name.lower()) if MODS_IN.is_dir() else []
+    # Archives and in-place folders (e.g. multi-GB voice packs) in the inbox, plus already-extracted
+    # mods in MODS_DIR whose inbox archives were cleaned up after extraction.
+    inbox = sorted((p for p in MODS_IN.glob("*")
+                    if (p.is_file() and p.name.lower().endswith(ARCHIVE_EXT))
+                    or (p.is_dir() and not p.name.startswith("."))),
+                   key=lambda p: p.name.lower()) if MODS_IN.is_dir() else []
+    inbox_stems = {archive_stem(p.name).lower() for p in inbox if p.is_file()}
+    candidates = [(p.name, p) for p in inbox]
+    if DELETE_ARCHIVES:
+        for d in sorted(MODS_DIR.iterdir(), key=lambda p: p.name.lower()):
+            if d.is_dir() and not d.name.startswith(".tmp-") and (d / ".openmw-mods-source").exists() \
+                    and d.name.lower() not in inbox_stems:
+                candidates.append((extracted_name(d), d))
+    candidates.sort(key=lambda item: item[0].lower())
     mods = load_modlist()
     used, plan = set(), []
     for mod in mods:
-        hits = [a for a in archives if a not in used and fnmatch.fnmatch(a.name.lower(), mod.pattern.lower())]
+        hits = [(n, p) for n, p in candidates if p not in used and fnmatch.fnmatch(n.lower(), mod.pattern.lower())]
         if len(hits) > 1:
             log(f"WARN modlist line {mod.line} '{mod.pattern}' matches {len(hits)} archives, using "
-                f"{hits[0].name}; the others load as unlisted: {[h.name for h in hits[1:]]}")
+                f"{hits[0][0]}; the others load as unlisted: {[h[0] for h in hits[1:]]}")
         if hits:
-            used.add(hits[0])
-            plan.append((mod, hits[0]))
-    for a in archives:  # archives the list doesn't know: load last, auto-detected
-        if a not in used:
-            log(f"{a.name} is not in modlist.txt: loading it last with auto-detected folders/plugins")
-            plan.append((Mod(a.name, "auto", "auto", 0), a))
+            used.add(hits[0][1])
+            plan.append((mod, hits[0][0], hits[0][1]))
+    for n, p in candidates:  # archives/mods the list doesn't know: load last, auto-detected
+        if p not in used:
+            log(f"{n} is not in modlist.txt: loading it last with auto-detected folders/plugins")
+            plan.append((Mod(n, "auto", "auto", 0), n, p))
     entries, keep_dirs = [], set()
-    for mod, a in plan:
+    for mod, name, p in plan:
         if mod.folders == "off":
-            log(f"{a.name}: off in modlist.txt, not loaded")
+            log(f"{name}: off in modlist.txt, not loaded")
             continue
-        top = extract(a)
-        if top is None:
-            continue
+        if p.parent == MODS_DIR:
+            top = p
+        else:
+            top = extract(p)
+            if top is None:
+                continue
         keep_dirs.add(top.name)
         dirs, plugins = resolve(mod, top)
         if dirs:
             entries.append((dirs, plugins))
-            log(f"{a.name}: {len(dirs)} folder(s), plugins {plugins or '-'}")
-    for d in MODS_DIR.iterdir():  # extracted mods that are not active: archive removed or set "off"
+            log(f"{name}: {len(dirs)} folder(s), plugins {plugins or '-'}")
+            if DELETE_ARCHIVES and p.is_file() and p.parent == MODS_IN:
+                try:
+                    p.unlink()
+                    log(f"removed archive {p.name} after extraction")
+                except OSError as e:
+                    log(f"WARN could not remove archive {p.name}: {e}")
+    for d in MODS_DIR.iterdir():  # extracted mods that are not active: mod set "off" (or archive removed when DELETE_ARCHIVES=0)
         if d.is_dir() and not d.name.startswith(".tmp-") and d.name not in keep_dirs \
                 and (d / ".openmw-mods-source").exists():
             log(f"removing extracted {d.name} (archive removed or mod off; re-extracted if turned on)")

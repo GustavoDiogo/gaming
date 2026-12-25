@@ -413,13 +413,18 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
   - Archive layouts and plugin paths verified locally; auto-extracts on next launch, in-game
     behaviour **UNTESTED**. Undo: remove the 22 archives from `/sdcard/Download/morrowind-mods/`
     and restore `modlist.txt.bak-visuals-20261225`.
-- **Inbox cleanup (2026-12-25):** Removed 9 disabled (`off`) mod archives and 11 older `.bak-*`
-  files from `/sdcard/Download/morrowind-mods/` (~170 MB freed; kept `modlist.txt.bak-visuals-20261225`).
-  Note: active `.zip`/`.7z`/`.rar` archives in `/sdcard/Download/morrowind-mods/` (~8.4 GB) must
-  NOT be deleted while `openmw-mods.py` treats the inbox as the source of truth (removing an active
-  archive causes `openmw-mods.py` to prune its extracted folder on the next launch). User prefers
-  keeping phone zips cleaned up; to reclaim that ~8.4 GB permanently, `openmw-mods.py` can be
-  updated to delete archives after extraction and keep extracted folders in `/root/games/morrowind-mods/`.
+- **Inbox cleanup & delete-after-extract (2026-12-25):** Removed 9 disabled (`off`) mod archives
+  and 11 older `.bak-*` files from `/sdcard/Download/morrowind-mods/` (~170 MB freed; kept
+  `modlist.txt.bak-visuals-20261225`). Updated `openmw-mods.py` (`DELETE_ARCHIVES = True`,
+  override with `OPENMW_DELETE_ARCHIVES=0`) so `sync` reuses already-extracted dirs in
+  `/root/games/morrowind-mods/` (matching against the original archive name in `.openmw-mods-source`)
+  and deletes each inbox archive (`.zip`/`.7z`/`.rar`) once cleanly extracted and resolved (never
+  deleting broken/unresolved archives or in-place folders like Voices of Vvardenfell). To disable
+  and prune a mod later, set it to `off` in `modlist.txt`. Pushed to `/sdcard/Download/openmw-setup/openmw-mods.py`;
+  needs one run of `bash /sdcard/Download/openmw-setup/openmw-setup.sh` in Desktop Mode Konsole
+  (Steam closed) to install into `/root/openmw/` and reclaim the ~8.9 GB of duplicate archives
+  (**UNTESTED** on-device). Undo: revert `openmw-mods.py` (or run with `OPENMW_DELETE_ARCHIVES=0`)
+  and rerun `openmw-setup.sh`.
 
 ## Why OpenMW and not Vortex + Morrowind.exe
 
