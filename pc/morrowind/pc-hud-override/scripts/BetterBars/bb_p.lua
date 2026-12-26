@@ -715,7 +715,7 @@ end
 local pcQuestGiverTimer = 0
 local pcQuestGiverLastCount = -1
 local pcQglLoaded = false
-local pcQuestBase, pcPlayerQuests, pcDataHandler, pcQuestCategory = nil, nil, nil, nil
+local pcQuestBase, pcPlayerQuests, pcQuestCategory = nil, nil, nil
 
 local function updatePCQuestGiverHUDMarkers(dt)
 	pcQuestGiverTimer = pcQuestGiverTimer + dt
@@ -725,16 +725,14 @@ local function updatePCQuestGiverHUDMarkers(dt)
 	if not pcQglLoaded then
 		local ok1, qb = pcall(require, "scripts.quest_guider_lite.questBase")
 		local ok2, pq = pcall(require, "scripts.quest_guider_lite.playerQuests")
-		local ok3, dh = pcall(require, "scripts.quest_guider_lite.storage.playerDataHandler")
 		local ok4, qc = pcall(require, "scripts.quest_guider_lite.questCategory")
-		if ok1 and ok2 and ok3 and ok4 then
-			pcQuestBase, pcPlayerQuests, pcDataHandler, pcQuestCategory = qb, pq, dh, qc
+		if ok1 and ok2 and ok4 then
+			pcQuestBase, pcPlayerQuests, pcQuestCategory = qb, pq, qc
 			pcQglLoaded = true
 		else
 			return
 		end
 	end
-	if not pcDataHandler.isReady() then return end
 	local markers = {}
 	for _, actor in ipairs(nearby.actors) do
 		if actor ~= self and actor:isValid() and not types.Actor.isDead(actor) then
