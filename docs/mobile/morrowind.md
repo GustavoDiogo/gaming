@@ -447,7 +447,9 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     status icons) into `BetterBars`, shifted bar X offset (`94 → 214`) to sit cleanly next to the
     larger Weapon/Spell boxes, and added a one-time `mobileScaleV1` migration setting `THICKNESS=28`,
     `SPACING=6`, `LENGTH_MULT=2.2`, `MAX_LENGTH=500`, `LENGTH_EQUALIZER=0.65` (still editable in
-    **Options → Scripts → BetterBars**), and added an empty `modernizedui.omwscripts` stub inside
+    **Options → Scripts → BetterBars**), added a one-time `mobileBindingsV1` migration binding
+    `TPA QuickWheel` to **D-pad Up** (Weapon Wheel), **D-pad Down** (Spell Wheel), and **D-pad
+    Left** (Potion Wheel), and added an empty `modernizedui.omwscripts` stub inside
     `BetterBars` so loading older saves never prompts about missing `modernizedui.omwscripts`.
     Auto-re-extracts on next launch.
   - **Eating Habits** (`59350`, `Eating Habits.omwscripts`) — loaded after `Daily Chores` and before

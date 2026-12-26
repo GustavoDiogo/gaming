@@ -60,6 +60,7 @@ Per-device (never synced to the phone; all controller bindings stay intact):
 | `Space` | Jump | Swapped with `E` in `input_v3.xml` |
 | `Tab` | Weapon Wheel (`TPA_QuickWheel_Open_Equipment`) | Set via one-time `pcBindingsV1` in `pc-hud-override/scripts/BetterBars/bb_p.lua`; Toggle POV moved to `V` |
 | `Mouse 4` | Spell Wheel (`TPA_QuickWheel_Open_Magic`) | Set via one-time `pcBindingsV1` |
+| `Mouse 5` | Potion Wheel (`TPA_QuickWheel_Open_Potion`) | Set via one-time `pcBindingsV2` |
 | `Right Click` | Shield Defense (`N'Garde` Parry) | Set via one-time `pcBindingsV1`; Inventory moved to `I` in `input_v3.xml` |
 
 ## Adding, Updating, or Disabling Mods (Both Directions: PC ↔ Phone)

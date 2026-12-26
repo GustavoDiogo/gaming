@@ -78,6 +78,16 @@ if not sharedSection:get('pcBindingsV1') then
 	})
 	sharedSection:set('pcBindingsV1', true)
 end
+if not sharedSection:get('pcBindingsV2') then
+	local inputBindings = storage.playerSection('OMWInputBindings')
+	inputBindings:set('TPA_QuickWheel_Open_Potion', {
+		device = 'mouse',
+		button = 5,
+		type = 'action',
+		key = 'TPA_QuickWheel_Open_Potion',
+	})
+	sharedSection:set('pcBindingsV2', true)
+end
 if not sharedSection:get('pcQuickLootV1') then
 	storage.playerSection('SettingsPlayerOwnlysQuickLootMisc'):set('R_DEPOSIT2', 'No')
 	local qlKeys = storage.playerSection('SettingsPlayerOwnlysQuickLootKeybindings')
