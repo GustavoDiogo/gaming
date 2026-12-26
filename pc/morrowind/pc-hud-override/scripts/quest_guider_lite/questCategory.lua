@@ -90,15 +90,18 @@ local PRIORITY = { main = 3, side = 2, minor = 1 }
 function this.classifyIds(diaIds, questNames)
     local best = nil
     if diaIds then
-        for diaId in pairs(diaIds) do
-            local cat = "side"
-            if isMainId(diaId) then
-                cat = "main"
-            elseif isMinorId(diaId) then
-                cat = "minor"
-            end
-            if not best or PRIORITY[cat] > PRIORITY[best] then
-                best = cat
+        for k, v in pairs(diaIds) do
+            local diaId = type(k) == "string" and k or (type(v) == "string" and v or nil)
+            if diaId then
+                local cat = "side"
+                if isMainId(diaId) then
+                    cat = "main"
+                elseif isMinorId(diaId) then
+                    cat = "minor"
+                end
+                if not best or PRIORITY[cat] > PRIORITY[best] then
+                    best = cat
+                end
             end
         end
     end
