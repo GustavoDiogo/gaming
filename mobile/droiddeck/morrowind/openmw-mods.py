@@ -495,6 +495,7 @@ SETTINGS = [
     ("GUI", "scaling factor", "1.25"),
     ("GUI", "font size", "15"),
     ("GUI", "subtitles", "true"),
+    ("GUI", "color topic enable", "true"),      # highlight NPC-specific/quest topics and gray out already-read ones
     ("GUI", "stretch menu background", "true"),  # fill widescreen/mobile screen instead of forcing 4:3 splash screens
     ("Input", "enable controller", "true"),
     ("Video", "window mode", "1"),              # windowed fullscreen = the session's size
@@ -578,6 +579,7 @@ PC_SETTINGS = [
     ("GUI", "scaling factor", "1.25"),
     ("GUI", "font size", "18"),
     ("GUI", "subtitles", "true"),
+    ("GUI", "color topic enable", "true"),
     ("GUI", "stretch menu background", "true"),
     ("Input", "enable controller", "true"),
     ("Video", "window mode", "1"),              # borderless windowed fullscreen

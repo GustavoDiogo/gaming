@@ -44,7 +44,8 @@ to the phone; Dell G15 5530 RTX 3050 6 GB + 64 GB RAM, **high quality tuned for 
 - `[Cells]`: full desktop preloading (`preload enabled = true`, cache `12..20`).
 - `[Water]`: shader on, `refraction = true`, `reflection detail = 2` (sky + terrain + statics), `rtt size = 512`, `rain ripple detail = 2`.
 - `[Shaders]` & `[Post Processing]`: `max lights = 8`, `anisotropy = 16`, `transparent postpass = false`, full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
-- `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.25`, `font size = 18`.
+- `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.25`, `font size = 18`, `color topic enable = true` (highlights NPC-specific/quest dialogue topics in blue and grays out already-read topics).
+- **Quest-giver overhead `!` markers:** `pc-hud-override/scripts/proximityTool/hudmHandler.lua` re-enables `Quest Markers Plus`'s floating gold `!` HUD markers over NPCs with available quests (which QMP's default handler suppressed).
 - `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 2`.
 
 ### PC-Only Keybindings (`input_v3.xml` + `pc-hud-override` `pcBindingsV1`)
