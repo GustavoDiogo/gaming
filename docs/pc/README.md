@@ -30,6 +30,15 @@ Windows gaming laptop baseline and PC-side notes, following the same layout as m
   - **Note**: Windows Energy Saver overrides AWCC performance presets if turned on while unplugged.
 - **Undo**: In AWCC, select `Equilibrado` (Balanced) on the **Performance** tab, toggle `Desempenho/Térmico` back to `Térmico` if desired, and under **Settings → Global Preset**, toggle **Performance Preset Switch** back to `PER GAME`.
 
+## MSI Afterburner & RivaTuner Statistics Server (RTSS) (2026-12-26)
+
+- **OSD metrics enabled** (`C:\Program Files (x86)\MSI Afterburner\Profiles\MSIAfterburner.cfg`): GPU1 temperature, CPU temperature, Framerate, Frametime (`OSDLayout=1`).
+- **Upper-left OSD anchoring (`C:\Program Files (x86)\RivaTuner Statistics Server\Profiles\Global`)**:
+  - Set `CoordinateSpace=1` (**Framebuffer**) with `PositionX=1`, `PositionY=1` (via `RTSSHooks64.dll` `SaveProfile`/`UpdateProfiles`).
+  - **Why**: Default `CoordinateSpace=0` (**Viewport**) anchors `(1, 1)` to the last sub-viewport rendered in a frame, which in multi-viewport / OpenGL games (such as OpenMW) places the OSD in the left-middle of the screen instead of the upper-left corner.
+  - **Status**: Config saved and live-reloaded in RTSS (**VERIFIED** in `Profiles\Global`, 2026-12-26); in-game visual placement **UNTESTED** (confirm on next game launch).
+- **Undo**: In RTSS **Global** profile, switch **On-Screen Display coordinate space** back from **Framebuffer** to **Viewport** (or delete `C:\Program Files (x86)\RivaTuner Statistics Server\Profiles\Global` to revert to `ProfileTemplates\Global`).
+
 ## Related things that live elsewhere
 
 - Dedicated game servers (Pterodactyl on the home game-server node, e.g. Satisfactory) are
