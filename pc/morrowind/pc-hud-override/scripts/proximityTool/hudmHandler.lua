@@ -48,7 +48,9 @@ local function applyMarkerStyle(params, origIcon)
     local iconLower = origIcon and origIcon:lower() or ""
     if iconLower:find("exclamation") then
         params.icon = vfs.fileExists(origIcon) and origIcon or "textures/icons/quest_guider/HUDExclamationMark.dds"
-        params.color = {1.0, 0.85, 0.2}
+        if not params.color then
+            params.color = {1.0, 0.85, 0.2}
+        end
     else
         local isDoor = iconLower:find("door")
         params.icon = isDoor and "textures/icons/skyrim_compass/quest_marker1.dds" or "textures/icons/skyrim_compass/quest_marker.dds"

@@ -13,6 +13,7 @@ local playerQuests = require("scripts.quest_guider_lite.playerQuests")
 local dataHandler = require("scripts.quest_guider_lite.storage.playerDataHandler")
 local questBase = require("scripts.quest_guider_lite.questBase")
 local commonInfo = require("scripts.quest_guider_lite.common")
+local questCategory = require("scripts.quest_guider_lite.questCategory")
 local localStorage = require("scripts.quest_guider_lite.storage.localStorage")
 local protectedDoor = require("scripts.quest_guider_lite.helpers.protectedDoor")
 
@@ -44,8 +45,14 @@ this.pathCells = {}
 this.doorMarkers = {}
 ---@type table<string, {qNames: string[], mId: string}> by doorHash
 this.doorGiversMarkers = {}
----@type string
-this.doorGiversTemplate = nil
+---@type table<string, string> by category ("main"|"side"|"minor")
+this.doorGiversTemplates = {}
+---@type table<string, string> by category ("main"|"side"|"minor")
+this.questGiverTemplates = {}
+---@type table<string, string> by category ("main"|"side"|"minor")
+this.questGiverMarkers = {}
+---@type table<string, boolean> by markerId
+this.questGiverMarkersById = {}
 ---@type table<string, boolean> by templateId
 this.markerTemplatesVis = {}
 
@@ -291,18 +298,20 @@ function this.init()
 
     local dmSize = util.vector2(1, 1) * math.floor(config.data.tracking.advWMapMarkers.size * 0.85)
     local dmAnchor = util.vector2(0.5, (this.doorMarkerSize * 0.5 + dmSize.y) / dmSize.y + 0.2)
-    this.doorGiversTemplate = trackingInt.addTemplate{
-        path = commonInfo.mapGiverMarkerPath,
-        size = dmSize,
-        layer = "nonInteractive",
-        anchor = dmAnchor,
-        color = util.color.rgb(1.0, 0.85, 0.2),
-        visible = this.giverMarkersVisible and this.storageData.giversVisibility or false,
-    }
+    for _, cat in ipairs({"main", "side", "minor"}) do
+        this.doorGiversTemplates[cat] = trackingInt.addTemplate{
+            path = commonInfo.mapGiverMarkerPath,
+            size = dmSize,
+            layer = "nonInteractive",
+            anchor = dmAnchor,
+            color = questCategory.RGB[cat],
+            visible = this.giverMarkersVisible and this.storageData.giversVisibility or false,
+        }
+    end
 
     ---@param e AdvancedWorldMap.Event.onTrackingTooltipShowEvent
     events.registerHandler("onTrackingTooltipShow", function (e)
-        if e.markerId ~= this.questGiverMarker or not e.object then return end
+        if not this.questGiverMarkersById[e.markerId] or not e.object then return end
         if not config.data.tracking.questGivers then return end
 
         local dialogIds = questBase.getGiverQuests(e.object)
@@ -648,8 +657,9 @@ function this.createDoorGiversMarker(doorRef, qNames)
     local destCellId = destCell.id
     local isDiscovered = not interface.getConfig().legend.onlyDiscovered or interface.isDiscovered(destCellId)
 
+    local doorCat = questCategory.classifyNames(qNames)
     local markerId = trackingInt.addMarker{
-        template = this.doorGiversTemplate,
+        template = this.doorGiversTemplates[doorCat] or this.doorGiversTemplates.side,
         positions = {{pos = doorRef.position, id = not doorRef.cell.isExterior and doorRef.cell.id or nil}},
         short = true,
         priority = -100,
@@ -671,54 +681,64 @@ end
 function this.updateGiversMarker(force)
     if not force and not initialized then return end
 
-    if this.questGiverMarker then
-        trackingInt.removeMarker(this.questGiverMarker)
-        this.questGiverMarker = nil
+    for cat, mId in pairs(this.questGiverMarkers) do
+        trackingInt.removeMarker(mId)
+        this.questGiverMarkers[cat] = nil
     end
+    this.questGiverMarkersById = {}
 
     if not config.data.tracking.questGivers or not config.data.tracking.advWMapMarkers.enabled or
             not config.data.tracking.advWMapMarkers.details.givers then
-        if this.questGiverTemplate then
-            trackingInt.removeTemplate(this.questGiverTemplate)
-            this.questGiverTemplate = nil
+        for cat, tId in pairs(this.questGiverTemplates) do
+            trackingInt.removeTemplate(tId)
+            this.questGiverTemplates[cat] = nil
         end
         return
     end
 
-    this.questGiverTemplate = this.questGiverTemplate or trackingInt.addTemplate{
-        path = commonInfo.mapGiverMarkerPath,
-        pathA = commonInfo.mapGiverMarkerUpPath,
-        pathB = commonInfo.mapGiverMarkerDownPath,
-        size = util.vector2(1, 1) * config.data.tracking.advWMapMarkers.size,
-        anchor = util.vector2(0.5, 0.8),
-        visible = this.giverMarkersVisible and this.storageData.giversVisibility or false,
-        color = util.color.rgb(1.0, 0.85, 0.2),
-        tText = "@name@",
-        tEvent = true,
-        onClick = commonInfo.advWMapGiverCallback,
-        userData = {
-            type = "questGiver",
-        },
-    }
+    local catPrio = { main = 10, side = 8, minor = 6 }
+    for _, cat in ipairs({"main", "side", "minor"}) do
+        this.questGiverTemplates[cat] = this.questGiverTemplates[cat] or trackingInt.addTemplate{
+            path = commonInfo.mapGiverMarkerPath,
+            pathA = commonInfo.mapGiverMarkerUpPath,
+            pathB = commonInfo.mapGiverMarkerDownPath,
+            size = util.vector2(1, 1) * config.data.tracking.advWMapMarkers.size,
+            anchor = util.vector2(0.5, 0.8),
+            visible = this.giverMarkersVisible and this.storageData.giversVisibility or false,
+            color = questCategory.RGB[cat],
+            tText = "@name@",
+            tEvent = true,
+            onClick = commonInfo.advWMapGiverCallback,
+            userData = {
+                type = "questGiver",
+            },
+        }
 
-    this.questGiverMarker = trackingInt.addMarker{
-        template = this.questGiverTemplate,
-        types = {"NPC", "Creature"},
-        alive = true,
-        priority = 8,
-        objValidateFn = function (marker, template, object)
-            if not config.data.tracking.advWMapMarkers.enabled or
-                not config.data.tracking.advWMapMarkers.details.givers then return false end
+        local mId = trackingInt.addMarker{
+            template = this.questGiverTemplates[cat],
+            types = {"NPC", "Creature"},
+            alive = true,
+            priority = catPrio[cat],
+            objValidateFn = function (marker, template, object)
+                if not config.data.tracking.advWMapMarkers.enabled or
+                    not config.data.tracking.advWMapMarkers.details.givers then return false end
 
-            local giverQuests = questBase.getGiverQuests(object)
+                local giverQuests = questBase.getGiverQuests(object)
+                if not giverQuests then return false end
 
-            if giverQuests then
-                return true
-            else
-                return false
-            end
-        end,
-    }
+                local qNames = {}
+                for diaId in pairs(giverQuests) do
+                    local qn = playerQuests.getQuestNameByDiaId(diaId)
+                    if qn then table.insert(qNames, qn) end
+                end
+                return questCategory.classifyIds(giverQuests, qNames) == cat
+            end,
+        }
+        if mId then
+            this.questGiverMarkers[cat] = mId
+            this.questGiverMarkersById[mId] = true
+        end
+    end
 end
 
 
@@ -726,11 +746,12 @@ function this.setGiverMarkersVisibility(val)
     if not initialized then return end
 
     this.giverMarkersVisible = val
-    if this.questGiverTemplate then
-        trackingInt.setTemplateVisibility(this.questGiverTemplate, val and this.storageData.giversVisibility or false)
+    local vis = val and this.storageData.giversVisibility or false
+    for _, tId in pairs(this.questGiverTemplates) do
+        trackingInt.setTemplateVisibility(tId, vis)
     end
-    if this.doorGiversTemplate then
-        trackingInt.setTemplateVisibility(this.doorGiversTemplate, val and this.storageData.giversVisibility or false)
+    for _, tId in pairs(this.doorGiversTemplates) do
+        trackingInt.setTemplateVisibility(tId, vis)
     end
 end
 
