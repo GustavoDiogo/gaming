@@ -92,6 +92,13 @@ Per-device (never synced to the phone; all controller bindings stay intact):
 - **Steam Play button & Desktop shortcut — VERIFIED 2026-12-25:** Desktop shortcut
   `Morrowind (OpenMW).lnk` created and Steam app 22320 Launch Options wired to
   `openmw-pc-launch.cmd %command%` (backup `localconfig.vdf.bak-openmw-*`).
+- **RadiantChatter interior guard teleport fix (2026-12-26, UNTESTED):** `RadiantChatter V0.0.6 Beta`
+  (`scripts/RadiantChatter/global.lua`) ran `restoreStationaryMerchants(cell)` on every `not isEligibleBaseNPC(actor)`
+  in interiors, which accidentally matched guards and ordinators and teleported them back to `startingPosition`
+  whenever they patrolled >85 units away. Patched `restoreStationaryMerchants` with an `isGuardNPC(actor)` check
+  (`guard`/`ordinator` classes skipped) and repacked `G:\My Drive\Jogos\OpenMW\mods\RadiantChatter V0.0.6 Beta 61391.zip`
+  with POSIX `/` paths so both PC and phone pull the fix automatically on next launch. Undo: restore
+  `C:\Games\OpenMW-Mods\RadiantChatter V0.0.6 Beta 61391.zip.bak-guardfix-20261226` over the Drive zip.
 
 ## Undo
 
