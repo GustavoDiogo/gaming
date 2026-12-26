@@ -712,63 +712,8 @@ local function chargenFinished()
 end
 
 
-local pcQuestGiverTimer = 0
-local pcQuestGiverLastCount = -1
-local pcQglLoaded = false
-local pcQuestBase, pcPlayerQuests, pcQuestCategory = nil, nil, nil
-
-local function updatePCQuestGiverHUDMarkers(dt)
-	pcQuestGiverTimer = pcQuestGiverTimer + dt
-	if pcQuestGiverTimer < 1.0 then return end
-	pcQuestGiverTimer = 0
-	if not I.HUDMarkers or not I.HUDMarkers.setMarkers then return end
-	if not pcQglLoaded then
-		local ok1, qb = pcall(require, "scripts.quest_guider_lite.questBase")
-		local ok2, pq = pcall(require, "scripts.quest_guider_lite.playerQuests")
-		local ok4, qc = pcall(require, "scripts.quest_guider_lite.questCategory")
-		if ok1 and ok2 and ok4 then
-			pcQuestBase, pcPlayerQuests, pcQuestCategory = qb, pq, qc
-			pcQglLoaded = true
-		else
-			return
-		end
-	end
-	local markers = {}
-	for _, actor in ipairs(nearby.actors) do
-		if actor ~= self and actor:isValid() and not types.Actor.isDead(actor) then
-			local ok, diaIds = pcall(pcQuestBase.getGiverQuests, actor)
-			if ok and diaIds and next(diaIds) then
-				local qNames = {}
-				for diaId in pairs(diaIds) do
-					local okN, qn = pcall(pcPlayerQuests.getQuestNameByDiaId, diaId)
-					if okN and qn then table.insert(qNames, qn) end
-				end
-				if #qNames > 0 then
-					table.insert(markers, {
-						object = actor,
-						icon = "textures/icons/quest_guider/HUDExclamationMark.dds",
-						color = pcQuestCategory.colorArray(diaIds, qNames),
-						scale = 1.8,
-						offsetMult = 1.0,
-						offset = v3(0, 0, 22),
-						range = 80,
-						opacity = 1.0,
-						raytracing = false,
-					})
-				end
-			end
-		end
-	end
-	I.HUDMarkers.setMarkers("PCQuestGivers", markers)
-	if #markers ~= pcQuestGiverLastCount then
-		pcQuestGiverLastCount = #markers
-		print("[PCQuestGivers] active floating ! markers: " .. tostring(#markers))
-	end
-end
-
 function onFrame(dt)
 	dt = core.getRealFrameDuration()
-	updatePCQuestGiverHUDMarkers(dt)
 	
 	--updateAll = false
 	-- Step 1: Calculate base LENGTH_MULT for each resource (with LENGTH_EQUALIZER if enabled)

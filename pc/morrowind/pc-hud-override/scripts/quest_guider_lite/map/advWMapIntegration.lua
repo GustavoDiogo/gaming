@@ -295,6 +295,46 @@ function this.init()
 
     this.updateGiversMarker(true)
 
+    if not this._hudGiversTimer then
+        local nearby = require("openmw.nearby")
+        local time = require("openmw_aux.time")
+        local lastCount = -1
+        this._hudGiversTimer = time.runRepeatedly(function()
+            if not I.HUDMarkers or not I.HUDMarkers.setMarkers then return end
+            local markers = {}
+            for _, actor in ipairs(nearby.actors) do
+                if actor ~= playerRef and actor:isValid() and not types.Actor.isDead(actor) then
+                    local ok, diaIds = pcall(questBase.getGiverQuests, actor)
+                    if ok and diaIds and next(diaIds) then
+                        local qNames = {}
+                        for diaId in pairs(diaIds) do
+                            local okN, qn = pcall(playerQuests.getQuestNameByDiaId, diaId)
+                            if okN and qn then table.insert(qNames, qn) end
+                        end
+                        if #qNames > 0 then
+                            table.insert(markers, {
+                                object = actor,
+                                icon = "textures/icons/quest_guider/HUDExclamationMark.dds",
+                                color = questCategory.colorArray(diaIds, qNames),
+                                scale = 1.8,
+                                offsetMult = 1.0,
+                                offset = util.vector3(0, 0, 22),
+                                range = 80,
+                                opacity = 1.0,
+                                raytracing = false,
+                            })
+                        end
+                    end
+                end
+            end
+            I.HUDMarkers.setMarkers("PCQuestGivers", markers)
+            if #markers ~= lastCount then
+                lastCount = #markers
+                print("[PCQuestGivers] active floating ! markers: " .. tostring(#markers))
+            end
+        end, 1 * time.second)
+    end
+
 
     local dmSize = util.vector2(1, 1) * math.floor(config.data.tracking.advWMapMarkers.size * 0.85)
     local dmAnchor = util.vector2(0.5, (this.doorMarkerSize * 0.5 + dmSize.y) / dmSize.y + 0.2)
