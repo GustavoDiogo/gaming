@@ -86,6 +86,17 @@ if not sharedSection:get('pcQuickLootV1') then
 	qlKeys:set('TAKE_ALL_KEY', KEY.R)
 	sharedSection:set('pcQuickLootV1', true)
 end
+if not sharedSection:get('pcMapGiversV1') then
+	local qglTrack = storage.playerSection('Settings:QGL:Tracking')
+	qglTrack:set('tracking.questGivers', true)
+	qglTrack:set('tracking.hudMarkers.enabled', true)
+	qglTrack:set('tracking.hudMarkers.details', { givers = true, markers = true })
+	qglTrack:set('tracking.advWMapMarkers.enabled', true)
+	qglTrack:set('tracking.advWMapMarkers.details', { givers = true, markers = true })
+	qglTrack:set('tracking.advWMapMarkers.size', 18)
+	qglTrack:set('tracking.advWMapMarkers.wSize', 24)
+	sharedSection:set('pcMapGiversV1', true)
+end
 local helpers = require("scripts.BetterBars.bb_helpers")
 rgbToHsv,hsvToRgb = unpack(helpers)
 local foreground = ui.texture { path = "textures/BetterBars_Bar.dds" }
