@@ -59,7 +59,7 @@ Per-device (never synced to the phone; all controller bindings stay intact):
 | `E` | Use / Activate & Open Container | Swapped with `Space` in `input_v3.xml`; QuickLoot PC-only `pcQuickLootV1` binds `E` to open full container (`R_DEPOSIT2=No`, `ALT_KEY=E`), `F` to quick-take, `R` to take all |
 | `Space` | Jump | Swapped with `E` in `input_v3.xml` |
 | `Tab` | Weapon Wheel (`TPA_QuickWheel_Open_Equipment`) | Set via one-time `pcBindingsV1` in `pc-hud-override/scripts/BetterBars/bb_p.lua`; Toggle POV moved to `V` |
-| `Mouse 4` | Spell Wheel (`TPA_QuickWheel_Open_Magic`) | Set via one-time `pcBindingsV1` |
+| `Mouse 4` / `D-pad Down` | Spell Wheel (`TPA_QuickWheel_Open_Magic`) | `Mouse 4` via `pcBindingsV1`; `Controller D-pad Down` alt binding via `pcBindingsV3` (2026-12-27, **UNTESTED**) |
 | `Mouse 5` | Potion Wheel (`TPA_QuickWheel_Open_Potion`) | Set via one-time `pcBindingsV2` |
 | `Right Click` | Shield Defense (`N'Garde` Parry) | Set via one-time `pcBindingsV1`; Inventory moved to `I` in `input_v3.xml` |
 

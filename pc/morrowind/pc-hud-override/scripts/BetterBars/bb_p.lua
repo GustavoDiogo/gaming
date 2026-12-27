@@ -88,6 +88,16 @@ if not sharedSection:get('pcBindingsV2') then
 	})
 	sharedSection:set('pcBindingsV2', true)
 end
+if not sharedSection:get('pcBindingsV3') then
+	local inputBindings = storage.playerSection('OMWInputBindings')
+	inputBindings:set('TPA_QuickWheel_Open_Magic_ALT', {
+		device = 'controller',
+		button = input.CONTROLLER_BUTTON.DPadDown,
+		type = 'action',
+		key = 'TPA_QuickWheel_Open_Magic',
+	})
+	sharedSection:set('pcBindingsV3', true)
+end
 if not sharedSection:get('pcQuickLootV1') then
 	storage.playerSection('SettingsPlayerOwnlysQuickLootMisc'):set('R_DEPOSIT2', 'No')
 	local qlKeys = storage.playerSection('SettingsPlayerOwnlysQuickLootKeybindings')

@@ -449,7 +449,10 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     `SPACING=6`, `LENGTH_MULT=2.2`, `MAX_LENGTH=500`, `LENGTH_EQUALIZER=0.65` (still editable in
     **Options → Scripts → BetterBars**), added a one-time `mobileBindingsV1` migration binding
     `TPA QuickWheel` to **D-pad Up** (Weapon Wheel), **D-pad Down** (Spell Wheel), and **D-pad
-    Left** (Potion Wheel), and added an empty `modernizedui.omwscripts` stub inside
+    Left** (Potion Wheel), added `mobileBindingsV2` (2026-12-27, **UNTESTED**, applies next launch
+    via Google Drive sync) to clear any conflicting D-pad Down wheel bindings (e.g. Favorites/Omni)
+    and enforce **D-pad Down → `TPA_QuickWheel_Open_Magic`** (all spells by category, matching PC's
+    `Mouse 4`), and added an empty `modernizedui.omwscripts` stub inside
     `BetterBars` so loading older saves never prompts about missing `modernizedui.omwscripts`.
     Auto-re-extracts on next launch.
   - **Eating Habits** (`59350`, `Eating Habits.omwscripts`) — loaded after `Daily Chores` and before
