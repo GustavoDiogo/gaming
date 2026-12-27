@@ -227,6 +227,8 @@ TPA QuickWheel*                       | TPA_QuickWheel | TPA_QuickWheel.omwscrip
 Controller Quick Select Wheel*        | . | ControllerQuickSelectWheel.omwscripts
 # https://www.nexusmods.com/morrowind/mods/60595 SpellHud (live cast chance & casts remaining HUD)
 SpellHud*                             | SpellHud | SpellHud.omwscripts
+# https://www.nexusmods.com/morrowind/mods/55333 trav's OpenMW Books Enhanced (already-read eye indicator + modern book/scroll UI)
+openmw-books-enhanced*                | . | openmw_books_enhanced.omwscripts
 # https://www.nexusmods.com/morrowind/mods/59968, 59559, 59493, 58020 (Completionist: base + TR patch)
 InventoryCamera*                      | . | InventoryCamera.omwscripts
 TPA Alchemy Redone*                   | auto | TPA_Alchemy_Redone.omwscripts

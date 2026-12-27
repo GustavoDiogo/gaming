@@ -99,6 +99,14 @@ Per-device (never synced to the phone; all controller bindings stay intact):
   (`guard`/`ordinator` classes skipped) and repacked `G:\My Drive\Jogos\OpenMW\mods\RadiantChatter V0.0.6 Beta 61391.zip`
   with POSIX `/` paths so both PC and phone pull the fix automatically on next launch. Undo: restore
   `C:\Games\OpenMW-Mods\RadiantChatter V0.0.6 Beta 61391.zip.bak-guardfix-20261226` over the Drive zip.
+- **trav's OpenMW Books Enhanced (2026-12-26, UNTESTED in-game; sync VERIFIED):** Downloaded
+  `openmw-books-enhanced.zip` from Modding-OpenMW GitLab (`https://www.nexusmods.com/morrowind/mods/55333`)
+  to `G:\My Drive\Jogos\OpenMW\mods\` and added `openmw-books-enhanced* | . | openmw_books_enhanced.omwscripts`
+  to `modlist.txt` (synced to both PC and phone). Adds an already-read eye indicator on the crosshair
+  for books/scrolls (enabled by default; configurable in **Options → Scripts → trav's OpenMW Books Enhanced**)
+  plus modern scalable book/scroll UI, colored covers, and TR/PC newspaper layouts. Note: only books opened
+  after installing the mod are tracked as read. Undo: set `openmw-books-enhanced*` to `off` in `modlist.txt`
+  (and optionally remove `openmw-books-enhanced.zip` from `G:\My Drive\Jogos\OpenMW\mods\`).
 
 ## Undo
 
