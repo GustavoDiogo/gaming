@@ -222,6 +222,78 @@ class SyncModsAndExportTest(unittest.TestCase):
         self.assertIn("1 pushed, 0 downloaded", log)
         self.assertEqual((self.remote / "mods/PhoneMod-1.zip").read_bytes(), b"phone-mod-v2-patched")
 
+    def _make_table_bool(self, key, val):
+        kb = key.encode("utf-8")
+        kenc = bytes([32 + len(kb)]) + kb
+        return b"\x03" + kenc + b"\x02" + (b"\x01" if val else b"\x00") + b"\x04"
+
+    def test_sync_configs_preserves_device_only_sections_and_merges_shared(self):
+        # PC has shared mod setting (enabled=True) + PC keybind + PC BetterBars size + huge cache + Arguments
+        pc_sections = {
+            "SettingsCombatJuiceEffects": self._make_table_bool("blood", True),
+            "OMWInputBindings": self._make_table_bool("mouse4", True),
+            "SettingsBetterBarsSize": self._make_table_bool("pc21", True),
+            "BetterBars_Shared": self._make_table_bool("pcBindingsV3", True),
+            "QuestGuider:dataStorage": self._make_table_bool("bigcache_pc", True),
+            "SettingsCombatJuiceEffectsArguments": self._make_table_bool("meta", True),
+        }
+        pc_global = {
+            "SettingsBullseye_damageMult": self._make_table_bool("xpMod", True),
+            "SettingsBullseye_damageMultArguments": self._make_table_bool("meta", True),
+        }
+        pc_cfg = dict(self.cfg, device="pc")
+        write_file(self.cfg_dir / "player_storage.bin", self.m.serialize_lua_storage(pc_sections), 1700000100)
+        write_file(self.cfg_dir / "global_storage.bin", self.m.serialize_lua_storage(pc_global), 1700000100)
+
+        rc, log = self.run_quiet(self.m.sync_configs, pc_cfg)
+        self.assertEqual(rc, 0)
+        self.assertIn("0 pulled, 2 pushed", log)
+
+        # Remote shared player_storage must NOT contain excluded sections or *Arguments
+        remote_player = self.m.parse_lua_storage((self.remote / "configs/player_storage_shared.bin").read_bytes())
+        self.assertIn("SettingsCombatJuiceEffects", remote_player)
+        self.assertNotIn("OMWInputBindings", remote_player)
+        self.assertNotIn("SettingsBetterBarsSize", remote_player)
+        self.assertNotIn("BetterBars_Shared", remote_player)
+        self.assertNotIn("QuestGuider:dataStorage", remote_player)
+        self.assertNotIn("SettingsCombatJuiceEffectsArguments", remote_player)
+
+        # Phone has older shared setting (blood=False) + phone D-pad keybind + phone BetterBars + phone cache
+        phone_cfg_dir = self.cfg_dir.parent / "phone_cfg"
+        phone_cfg_dir.mkdir()
+        phone_sections = {
+            "SettingsCombatJuiceEffects": self._make_table_bool("blood", False),
+            "OMWInputBindings": self._make_table_bool("dpadDown", True),
+            "SettingsBetterBarsSize": self._make_table_bool("mobile28", True),
+            "BetterBars_Shared": self._make_table_bool("mobileBindingsV2", True),
+            "QuestGuider:dataStorage": self._make_table_bool("bigcache_phone", True),
+        }
+        write_file(phone_cfg_dir / "player_storage.bin", self.m.serialize_lua_storage(phone_sections), 1700000050)
+        phone_cfg = dict(self.cfg, cfg_dir=phone_cfg_dir, device="phone")
+
+        rc, log = self.run_quiet(self.m.sync_configs, phone_cfg)
+        self.assertEqual(rc, 0)
+        self.assertIn("2 pulled, 0 pushed", log)
+
+        merged_phone = self.m.parse_lua_storage((phone_cfg_dir / "player_storage.bin").read_bytes())
+        # Shared mod setting updated from PC
+        self.assertEqual(merged_phone["SettingsCombatJuiceEffects"], pc_sections["SettingsCombatJuiceEffects"])
+        # Device-specific sections strictly preserved on phone
+        self.assertEqual(merged_phone["OMWInputBindings"], phone_sections["OMWInputBindings"])
+        self.assertEqual(merged_phone["SettingsBetterBarsSize"], phone_sections["SettingsBetterBarsSize"])
+        self.assertEqual(merged_phone["BetterBars_Shared"], phone_sections["BetterBars_Shared"])
+        self.assertEqual(merged_phone["QuestGuider:dataStorage"], phone_sections["QuestGuider:dataStorage"])
+        # Backup created on first merge
+        self.assertTrue((phone_cfg_dir / "player_storage.bin.bak-sync").is_file())
+
+    def test_sync_configs_skips_corrupt_or_unknown_tag_safely(self):
+        bad_bytes = b"\x00\x03\x21a\x1f\x00\x04"  # unsupported tag 0x1f
+        write_file(self.cfg_dir / "player_storage.bin", bad_bytes, 1700000100)
+        rc, log = self.run_quiet(self.m.sync_configs, self.cfg)
+        self.assertEqual(rc, 0)
+        self.assertIn("WARN cannot parse local player_storage.bin", log)
+        self.assertEqual((self.cfg_dir / "player_storage.bin").read_bytes(), bad_bytes)
+
 
 if __name__ == "__main__":
     unittest.main()

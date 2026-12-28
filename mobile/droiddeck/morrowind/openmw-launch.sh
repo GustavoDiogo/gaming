@@ -42,6 +42,7 @@ fi
 
 if [ "$drive_ready" = "1" ]; then
   python3 "$here/openmw-sync.py" saves || echo "drive pre-launch save sync FAILED (rc=$?); continuing with local saves"
+  python3 "$here/openmw-sync.py" configs || echo "drive pre-launch config sync FAILED (rc=$?); continuing with local configs"
 fi
 
 mem_free() {
@@ -63,6 +64,9 @@ if [ -d "$saves" ]; then
   if [ "$drive_ready" = "1" ]; then
     python3 "$here/openmw-sync.py" saves || echo "drive post-exit save sync FAILED (rc=$?)"
   fi
+fi
+if [ "$drive_ready" = "1" ]; then
+  python3 "$here/openmw-sync.py" configs || echo "drive post-exit config sync FAILED (rc=$?)"
 fi
 cp "${XDG_CONFIG_HOME:-$HOME/.config}/openmw/openmw.log" "$out/openmw.log" 2>/dev/null
 if [ -f /tmp/openmw-crash.log ]; then

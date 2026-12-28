@@ -81,6 +81,7 @@ if (Test-Path (Join-Path $driveRoot "mods")) {
 }
 
 Run-Step "saves-pre-launch" @((Join-Path $sharedDir "openmw-sync.py"), "saves")
+Run-Step "configs-pre-launch" @((Join-Path $sharedDir "openmw-sync.py"), "configs")
 
 if ($SyncOnly) {
     exit 0
@@ -92,4 +93,5 @@ $proc = Start-Process -FilePath $openmwExe -Wait -PassThru
 "OpenMW exited rc=$($proc.ExitCode) $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')" | Out-File -FilePath $logFile -Append -Encoding utf8
 
 Run-Step "saves-post-exit" @((Join-Path $sharedDir "openmw-sync.py"), "saves")
+Run-Step "configs-post-exit" @((Join-Path $sharedDir "openmw-sync.py"), "configs")
 exit $proc.ExitCode

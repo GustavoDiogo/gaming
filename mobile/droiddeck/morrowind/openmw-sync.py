@@ -10,6 +10,7 @@ Two storage backends, same sync semantics:
 Commands:
   openmw-sync.py saves        # bidirectional .omwsave sync (newest-wins + conflict preservation)
   openmw-sync.py mods         # sync modlist.txt and pull only missing/updated active mod archives
+  openmw-sync.py configs      # bidirectional Lua mod config sync (excluding video/HUD/keybinds/caches)
   openmw-sync.py export-mods  # pack extracted mods + in-place folders into .zips and upload to Drive
 
 Configuration via environment variables:
@@ -30,6 +31,7 @@ import hashlib
 import json
 import os
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -975,6 +977,297 @@ def export_mods(cfg, backend=None):
     return 0
 
 
+# ---------------------------------------------------------------- Lua mod configs sync
+
+# OpenMW components/lua/serialization.cpp binary value tags (fixed-size payloads)
+_LUA_FIXED_TAGS = {
+    0: 8,    # Number (IEEE-754 double)
+    2: 1,    # Boolean (1 byte)
+    16: 16,  # Vec2 (2 doubles)
+    17: 24,  # Vec3 (3 doubles)
+    18: 32,  # Vec4 (4 doubles)
+    19: 128, # TransformM (4x4 doubles)
+    20: 56,  # TransformQ (3d pos + 4d quat)
+    21: 16,  # Color (4 floats)
+}
+
+# Sections in player_storage.bin that MUST stay per-device (never overwritten by another device):
+#   - huge local caches (QuestGuider ~7.7 MB, AdvancedWorldMap ~5.8 MB)
+#   - hardware/controller keybinds (PC Mouse 4/5/Tab/Right-Click vs Phone D-pad)
+#   - per-device HUD sizes, window positions, and migration flags
+PLAYER_STORAGE_EXCLUDED = frozenset({
+    # Local generated caches (~13.5 MB)
+    "QuestGuider:dataStorage",
+    "AdvancedWorldMap:mapDataStorage",
+    # Per-device keybinds / controller bindings
+    "OMWInputBindings",
+    "AdvWMap:InputBindings",
+    "H3UIInputBindingState",
+    "SettingsPlayerOwnlysQuickLootKeybindings",
+    "SettingsPlayerOwnlysQuickLootMisc",
+    "Settings/InventoryExtender/Keybinds",
+    "Settings/MagicWindowExtender/1_Keybinds",
+    "Settings/StatsWindow/1_Keybinds",
+    "Settings/GrandArt/Keybinds",
+    "Settings/PerfectPlacement/Keybinds",
+    "Settings/QuickStack/Keybinds",
+    "Settings:AdvWMap:Input",
+    "Settings:QGL:Input",
+    "Settings/TPA_AlchemyRedone/Controller",
+    "Settings/UIToolkit/Controller",
+    "SettingsButtonsControllerQuickSelectWheel",
+    # Per-device HUD scale, window positions, and device migration flags
+    "BetterBars_Shared",
+    "SettingsBetterBarsSize",
+    "UIToolkit:WindowData",
+    "Settings/InventoryExtender/Window",
+    "Settings/MagicWindowExtender/2_WindowOptions",
+    "Settings/StatsWindow/2_WindowOptions",
+    "Settings:AdvWMap:UI",
+    "SettingsCustomControllerQuickSelectWheel",
+    "SettingsTravOpenmwBooksEnhanced_01Window",
+})
+
+GLOBAL_STORAGE_EXCLUDED = frozenset()
+
+
+def _parse_lua_val(data, pos):
+    if pos >= len(data):
+        raise ValueError(f"unexpected EOF at {pos}")
+    t = data[pos]
+    pos += 1
+    if t in _LUA_FIXED_TAGS:
+        end = pos + _LUA_FIXED_TAGS[t]
+        if end > len(data):
+            raise ValueError(f"truncated fixed tag {t} at {pos - 1}")
+        return end
+    if t == 1:  # Long string
+        if pos + 4 > len(data):
+            raise ValueError(f"truncated string length at {pos - 1}")
+        (n,) = struct.unpack_from("<I", data, pos)
+        end = pos + 4 + n
+        if end > len(data):
+            raise ValueError(f"truncated string payload ({n} bytes) at {pos - 1}")
+        return end
+    if t == 3:  # Table
+        while pos < len(data):
+            if data[pos] == 4:
+                return pos + 1
+            pos = _parse_lua_val(data, pos)
+            pos = _parse_lua_val(data, pos)
+        raise ValueError("unterminated Lua table")
+    if 32 <= t < 64:  # Short string (0..31 bytes)
+        end = pos + (t - 32)
+        if end > len(data):
+            raise ValueError(f"truncated short string at {pos - 1}")
+        return end
+    raise ValueError(f"unsupported OpenMW Lua storage tag {t} (0x{t:02x}) at {pos - 1}")
+
+
+def parse_lua_storage(data):
+    """Parse an OpenMW *_storage.bin file into {section_name: raw_value_bytes}."""
+    if len(data) < 3 or data[0] != 0 or data[1] != 3:
+        raise ValueError("invalid OpenMW Lua storage header")
+    pos = 2
+    sections = {}
+    while pos < len(data) and data[pos] != 4:
+        t = data[pos]
+        if t == 1:
+            (n,) = struct.unpack_from("<I", data, pos + 1)
+            k = data[pos + 5 : pos + 5 + n].decode("utf-8", "surrogateescape")
+            vstart = pos + 5 + n
+        elif 32 <= t < 64:
+            n = t - 32
+            k = data[pos + 1 : pos + 1 + n].decode("utf-8", "surrogateescape")
+            vstart = pos + 1 + n
+        else:
+            raise ValueError(f"non-string top-level key tag {t} at {pos}")
+        vend = _parse_lua_val(data, vstart)
+        sections[k] = data[vstart:vend]
+        pos = vend
+    if pos >= len(data) or data[pos] != 4 or pos + 1 != len(data):
+        raise ValueError(f"unexpected trailing data at {pos}/{len(data)}")
+    return sections
+
+
+def serialize_lua_storage(sections):
+    """Serialize {section_name: raw_value_bytes} deterministically into OpenMW *_storage.bin format."""
+    parts = [b"\x00\x03"]
+    for k in sorted(sections.keys()):
+        kb = k.encode("utf-8", "surrogateescape")
+        if len(kb) < 32:
+            parts.append(bytes([32 + len(kb)]) + kb)
+        else:
+            parts.append(b"\x01" + struct.pack("<I", len(kb)) + kb)
+        parts.append(sections[k])
+    parts.append(b"\x04")
+    return b"".join(parts)
+
+
+def is_excluded_section(name, excluded):
+    return name in excluded or name.endswith("Arguments")
+
+
+def merge_lua_storage(local_sections, remote_sections, excluded):
+    """Merge shared sections from remote into local, preserving all excluded local sections."""
+    merged = {k: v for k, v in local_sections.items() if is_excluded_section(k, excluded)}
+    # Keep any local non-excluded section that does not exist on remote (e.g. device-specific mod),
+    # and overwrite/add every shared section present in remote.
+    for k, v in local_sections.items():
+        if not is_excluded_section(k, excluded) and k not in remote_sections:
+            merged[k] = v
+    for k, v in remote_sections.items():
+        if not is_excluded_section(k, excluded):
+            merged[k] = v
+    return merged
+
+
+def _bytes_md5(b):
+    return hashlib.md5(b).hexdigest()
+
+
+def sync_configs(cfg, backend=None):
+    """Bidirectional sync of Lua mod configs (global_storage.bin + filtered player_storage.bin)."""
+    backend = backend or make_backend(cfg)
+    if not backend.available():
+        log("remote unavailable; skipping configs sync")
+        return 0
+
+    cfg_dir = cfg["cfg_dir"]
+    cfg_dir.mkdir(parents=True, exist_ok=True)
+    state_path = cfg_dir / ".openmw-configs-sync.json"
+    state = load_state(state_path)
+    device = cfg["device"]
+
+    try:
+        remote_files = backend.list_files("configs", recursive=False)
+    except RemoteError as e:
+        log(f"WARN cannot list remote configs ({e}); continuing offline")
+        return 0
+
+    targets = [
+        ("global_storage.bin", "global_storage.bin", GLOBAL_STORAGE_EXCLUDED),
+        ("player_storage.bin", "player_storage_shared.bin", PLAYER_STORAGE_EXCLUDED),
+    ]
+
+    pushed = pulled = same = 0
+    tmp_root = Path(tempfile.mkdtemp(prefix="openmw-cfg-sync-"))
+    try:
+        for local_name, remote_name, excluded in targets:
+            local_path = cfg_dir / local_name
+            rmeta = remote_files.get(remote_name)
+            prev = state.get(remote_name)
+
+            local_sections = None
+            local_blob = None
+            local_md5 = None
+            local_mtime = 0
+            if local_path.is_file():
+                try:
+                    local_sections = parse_lua_storage(local_path.read_bytes())
+                except (OSError, ValueError) as e:
+                    log(f"WARN cannot parse local {local_name} ({e}); skipping")
+                    continue
+                local_shared = {k: v for k, v in local_sections.items() if not is_excluded_section(k, excluded)}
+                local_blob = serialize_lua_storage(local_shared)
+                local_md5 = _bytes_md5(local_blob)
+                local_mtime = int(local_path.stat().st_mtime)
+
+            if local_sections is None and rmeta is None:
+                same += 1
+                continue
+
+            if rmeta is None:
+                # First push to Drive
+                up_tmp = tmp_root / remote_name
+                up_tmp.write_bytes(local_blob)
+                os.utime(up_tmp, (local_mtime, local_mtime))
+                try:
+                    log(f"push configs/{remote_name} ({len(local_blob) / 1024:.1f} KB)")
+                    backend.upload(up_tmp, "configs", remote_name)
+                    state[remote_name] = {"local_md5": local_md5, "remote_md5": local_md5, "mtime": local_mtime}
+                    pushed += 1
+                except (RemoteError, OSError) as e:
+                    log(f"WARN failed pushing configs/{remote_name}: {e}")
+                continue
+
+            try:
+                remote_md5 = rmeta.get("md5") or backend.remote_md5("configs", remote_name)
+            except RemoteError as e:
+                log(f"WARN cannot stat remote configs/{remote_name} ({e}); skipping")
+                continue
+
+            if local_md5 is not None and remote_md5 and local_md5 == remote_md5:
+                state[remote_name] = {"local_md5": local_md5, "remote_md5": remote_md5, "mtime": max(local_mtime, rmeta["mtime"])}
+                same += 1
+                continue
+
+            local_changed = (prev is None) or (local_md5 != prev.get("local_md5"))
+            remote_changed = (prev is None) or (remote_md5 != prev.get("remote_md5"))
+
+            if local_sections is not None and local_changed and not remote_changed:
+                action = "push"
+            elif remote_changed and (local_sections is None or not local_changed):
+                action = "pull"
+            else:
+                # Both changed or first sync on a second device: newest mtime wins
+                if local_sections is not None and local_mtime > rmeta["mtime"] + MTIME_TOL:
+                    action = "push"
+                else:
+                    action = "pull"
+
+            if action == "push":
+                up_tmp = tmp_root / remote_name
+                up_tmp.write_bytes(local_blob)
+                os.utime(up_tmp, (local_mtime, local_mtime))
+                try:
+                    log(f"push configs/{remote_name} ({len(local_blob) / 1024:.1f} KB)")
+                    backend.upload(up_tmp, "configs", remote_name)
+                    state[remote_name] = {"local_md5": local_md5, "remote_md5": local_md5, "mtime": local_mtime}
+                    pushed += 1
+                except (RemoteError, OSError) as e:
+                    log(f"WARN failed pushing configs/{remote_name}: {e}")
+            else:
+                dl_tmp = tmp_root / f"dl-{remote_name}"
+                try:
+                    log(f"pull configs/{remote_name} ({rmeta['size'] / 1024:.1f} KB)")
+                    backend.download("configs", remote_name, dl_tmp)
+                    remote_bytes = dl_tmp.read_bytes()
+                    remote_sections = parse_lua_storage(remote_bytes)
+                    if local_sections is not None:
+                        bak = local_path.with_name(f"{local_name}.bak-sync")
+                        if not bak.exists():
+                            shutil.copy2(local_path, bak)
+                        elif prev is not None and local_changed:
+                            cname = conflict_rel(local_name, device)
+                            shutil.copy2(local_path, cfg_dir / cname)
+                            log(f"CONFLICT configs/{local_name}: saved local backup as {cname}")
+                        merged = merge_lua_storage(local_sections, remote_sections, excluded)
+                    else:
+                        merged = {k: v for k, v in remote_sections.items() if not is_excluded_section(k, excluded)}
+                    out_bytes = serialize_lua_storage(merged)
+                    part = local_path.with_name(f".{local_name}.part")
+                    part.write_bytes(out_bytes)
+                    os.utime(part, (rmeta["mtime"], rmeta["mtime"]))
+                    part.replace(local_path)
+                    merged_shared = {k: v for k, v in merged.items() if not is_excluded_section(k, excluded)}
+                    new_local_md5 = _bytes_md5(serialize_lua_storage(merged_shared))
+                    state[remote_name] = {
+                        "local_md5": new_local_md5,
+                        "remote_md5": remote_md5 or _bytes_md5(remote_bytes),
+                        "mtime": rmeta["mtime"],
+                    }
+                    pulled += 1
+                except (RemoteError, OSError, ValueError) as e:
+                    log(f"WARN failed pulling/merging configs/{remote_name}: {e}")
+    finally:
+        shutil.rmtree(tmp_root, ignore_errors=True)
+
+    save_state(state_path, state)
+    log(f"configs sync done: {pulled} pulled, {pushed} pushed, {same} up to date")
+    return 0
+
+
 def main(argv):
     cmd = argv[1] if len(argv) > 1 else ""
     cfg = env_cfg()
@@ -982,6 +1275,8 @@ def main(argv):
         return sync_saves(cfg)
     if cmd == "mods":
         return sync_mods(cfg)
+    if cmd == "configs":
+        return sync_configs(cfg)
     if cmd == "export-mods":
         return export_mods(cfg)
     print(__doc__)
