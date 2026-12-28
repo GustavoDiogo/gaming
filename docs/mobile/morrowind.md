@@ -493,9 +493,10 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     `*Arguments`, and the 13.5 MB local map/quest caches; skips safely on unknown binary tags).
     After exit, copies saves to `/sdcard/Download/openmw-saves/` and runs `openmw-sync.py saves`
     and `openmw-sync.py configs` to push changes to Drive. Offline launches time out cleanly and
-    proceed with local mods/saves/configs. Updated scripts pushed to `/sdcard/Download/openmw-setup/`
-    on 2026-12-27 (**UNTESTED** on phone until installed into `/root/openmw/` via `openmw-setup.sh`
-    in Desktop Mode Konsole).
+    proceed with local mods/saves/configs. Updated scripts installed in `/root/openmw/` and
+    **VERIFIED 2026-12-27** live on phone (`openmw-sync.py configs` pulled `global_storage.bin`
+    10.9 KB + `player_storage_shared.bin` 51.1 KB from Google Drive and merged cleanly with
+    `rc=0`, preserving local keybind/HUD/cache sections and writing `.bak-sync` backups).
   - **Initial migration & verification (2026-12-25, VERIFIED):** Packed all 180 active mods (including
     Voices of Vvardenfell packs and local custom patches/mods) + `modlist.txt` into
     `G:\My Drive\Jogos\OpenMW\mods\` (20.8 GB across 181 files) and seeded
