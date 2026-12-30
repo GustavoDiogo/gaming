@@ -21,6 +21,7 @@ Windows gaming laptop baseline and PC-side notes, following the same layout as m
 
 ## Alienware Command Center (AWCC) (2026-12-29, VERIFIED)
 
+- **All-users requirement**: This thermal and monitoring setup (AWCC custom fan curve + MSI Afterburner/RTSS temperature monitoring and auto-start) **must be active for every Windows user on the Dell G15** to avoid overheating/frying the CPU and GPU under load.
 - **Version**: AWCC 6.14.4.0 (UI in pt-BR/en-US mix; auto-run enabled in `%LOCALAPPDATA%\Alienware\Alienware Command Center\Core\OrchestratorSettings.json`).
 - **Always-Performance / Custom fan configuration**:
   - **Settings → Global Preset → Performance Preset Switch**: set to `SYSTEM` (`Performance_GlobalPresetSettings_PerGame: false` in `%LOCALAPPDATA%\Alienware\Alienware Command Center\Core\UserSettings.json`) so AWCC keeps the same preset across all games and non-gaming tasks instead of reverting to Balanced outside games.
@@ -32,10 +33,10 @@ Windows gaming laptop baseline and PC-side notes, following the same layout as m
 
 ## MSI Afterburner & RivaTuner Statistics Server (RTSS) (2026-12-29)
 
-- **OSD & tray metrics enabled** (`C:\Program Files (x86)\MSI Afterburner\Profiles\MSIAfterburner.cfg`, shared machine-wide across Windows users): GPU1 temperature (OSD + tray), CPU temperature (OSD + tray, max alarm 90 °C), Framerate (OSD) (`OSDLayout=1`).
+- **OSD & tray metrics enabled** (`C:\Program Files (x86)\MSI Afterburner\Profiles\MSIAfterburner.cfg`, shared machine-wide across all Windows users): GPU1 temperature (OSD + tray), CPU temperature (OSD + tray, max alarm 90 °C), Framerate (OSD) (`OSDLayout=1`).
 - **Multi-user auto-start (`\MSIAfterburner` scheduled task, 2026-12-29)**:
   - Recreated `\MSIAfterburner` to match `\RTSS`: `GroupId=S-1-5-32-545` (`BUILTIN\Users`), `RunLevel=HighestAvailable`, unfiltered `LogonTrigger` (any Windows user logon), running `C:\Program Files (x86)\MSI Afterburner\MSIAfterburner.exe /s` with battery restrictions disabled.
-  - **Why**: Saving settings in MSI Afterburner under a secondary Windows user rebinds the `\MSIAfterburner` task to that single user, preventing MSI Afterburner from auto-starting on the main user (which breaks both RTSS temperature OSD and tray temp icons). Note: toggling **Start with Windows** inside MSI Afterburner again will overwrite the task back to a single user.
+  - **Why**: Saving settings in MSI Afterburner under another Windows user rebinds the `\MSIAfterburner` task to that single user, breaking auto-start (and therefore RTSS temperature OSD + tray temp icons) for other users. Keeping both `\RTSS` and `\MSIAfterburner` scoped to `BUILTIN\Users` ensures temperature monitoring runs on every user account on the Dell G15. Note: toggling **Start with Windows** inside MSI Afterburner again will overwrite the task back to a single user.
   - **Status**: `\MSIAfterburner` task (`Run As User: Users`) and live `MAHMSharedMemory` (`GPU1 temperature` + `CPU temperature` with OSD+tray flags `0x5`) **VERIFIED** (2026-12-29); logon auto-start across user switch **UNTESTED** until next logon.
   - **Undo**: Uncheck **Start with Windows** in MSI Afterburner or run `schtasks /delete /tn "MSIAfterburner" /f` elevated.
 - **Upper-left OSD anchoring (`C:\Program Files (x86)\RivaTuner Statistics Server\Profiles\Global`)**:
