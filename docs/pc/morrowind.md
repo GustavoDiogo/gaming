@@ -128,13 +128,18 @@ Per-device (never synced to the phone; all controller bindings stay intact):
   `FLOW_AMF.omwscripts` in `openmw.cfg`). Undo: set `Flow 61074*` to `off` and restore
   `Simple Climbing* | SimpleClimbing | SimpleClimbing.omwaddon; SimpleClimbing.omwscripts` in
   `modlist.txt`.
-- **PC brighter post-processing preset (2027-01-01, UNTESTED in-game):** Tuned
-  `%USERPROFILE%\Documents\My Games\OpenMW\shaders.yaml` (and `openmw-pc-setup.ps1` so re-running
-  setup preserves it) to lift dark interiors/exteriors without washing out blacks:
-  `hdr` (`neutral_point: 0.38`, `sensitivity: 0.2`, `max_exposure: 2.4`),
-  `war_adjustments` (`uBrightness: 0.53`, `uGamma: 0.82`), and `ssao_hq` (`multiplier: 1.2`).
-  Backup kept at `%USERPROFILE%\Documents\My Games\OpenMW\shaders.yaml.bak-brighter-20270101`.
-  Undo: restore `shaders.yaml.bak-brighter-20270101` over `shaders.yaml`.
+- **PC brighter post-processing preset & borderless gamma fix (2027-01-01, UNTESTED in-game):**
+  OpenMW's `[Video] gamma` slider uses SDL hardware display gamma (`SDL_SetWindowBrightness`),
+  which Windows DWM ignores/resets on startup in Borderless Fullscreen (`window mode = 1`) even
+  though the slider bar retains its saved number. Reset `[Video] gamma = 1.0` in `settings.cfg`
+  and applied persistent in-shader gamma/brightness directly in
+  `%USERPROFILE%\Documents\My Games\OpenMW\shaders.yaml` (and `openmw-pc-setup.ps1`, applied with
+  OpenMW closed so OpenMW's on-exit `shaders.yaml` flush does not overwrite it):
+  `hdr` (`neutral_point: 0.4`, `sensitivity: 0.2`, `max_exposure: 2.6`),
+  `war_adjustments` (`uBrightness: 0.53`, `uGamma: 0.68`), and `ssao_hq` (`multiplier: 1.2`).
+  Backups kept at `%USERPROFILE%\Documents\My Games\OpenMW\shaders.yaml.bak-gammafix-20270101`
+  and `settings.cfg.bak-gammafix-20270101`.
+  Undo: restore both `.bak-gammafix-20270101` files (with OpenMW closed).
 - **Difficulty reset to default (2027-01-01, sync VERIFIED):** Set `DifficultyTweak*` to `off` in
   `modlist.txt` (synced to Google Drive and PC via `openmw-pc-launch.ps1 -SyncOnly`) so combat
   damage returns to vanilla/default `1.0x` taken / `1.0x` dealt (`settings.cfg` has no custom

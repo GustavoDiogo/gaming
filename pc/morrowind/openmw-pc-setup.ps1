@@ -71,8 +71,8 @@ $shDst = Join-Path $cfgDir "shaders.yaml"
 if (Test-Path $shSrc) {
     $shContent = Get-Content $shSrc -Raw
     $shContent = $shContent -replace 'multiplier: 1\.79999995', 'multiplier: 1.2'
-    $shContent = $shContent -replace 'neutral_point: 0\.25\r?\n    sensitivity: 0\.100000001\r?\n    max_exposure: 1\.60000002', "neutral_point: 0.38`n    sensitivity: 0.2`n    max_exposure: 2.4"
-    $shContent = $shContent -replace 'uBrightness: 0\.5\r?\n    uContrast: 0\.5\r?\n    uGamma: 1', "uBrightness: 0.53`n    uContrast: 0.5`n    uGamma: 0.82"
+    $shContent = $shContent -replace 'neutral_point: 0\.25\r?\n    sensitivity: 0\.100000001\r?\n    max_exposure: 1\.60000002', "neutral_point: 0.4`n    sensitivity: 0.2`n    max_exposure: 2.6"
+    $shContent = $shContent -replace 'uBrightness: 0\.5\r?\n    uContrast: 0\.5\r?\n    uGamma: 1', "uBrightness: 0.53`n    uContrast: 0.5`n    uGamma: 0.68"
     $existing = if (Test-Path $shDst) { Get-Content $shDst -Raw } else { "" }
     if ($existing -ne $shContent) {
         if (Test-Path $shDst) {
