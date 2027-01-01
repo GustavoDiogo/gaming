@@ -367,7 +367,7 @@ Bullseye*                             | . | Bullseye.omwscripts; BullseyeGMSTs.o
 # Move-Like-This (their pages). Its ngardencgdescription.omwaddon (NCG skill text) needs
 # StatsWindow.ESP (Stats Window Extender, loaded above).
 NGarde*                               | auto | ngarde.omwscripts; ngardencgdescription.omwaddon
-# Local helper (2026-12-24): OpenMW 0.51 I.Combat damage scaling (default 0.80 taken / 1.15 dealt; Options -> Scripts -> Difficulty Tweak)
-DifficultyTweak*                      | . | DifficultyTweak.omwscripts
+# Local helper (2026-12-24): off as of 2027-01-01 (reset combat difficulty to default 1.0x taken / 1.0x dealt)
+DifficultyTweak*                      | off |
 # Animated Lanterns: "keep the .omwaddon at the very bottom of your load order".
 AnimatedLanternsAndSigns*             | . | AnimatedLanterns.omwaddon; AnimatedLanterns.omwscripts

@@ -299,13 +299,14 @@ Proton. Code, install steps and how to add mods: `mobile/droiddeck/morrowind/REA
     `modlist.txt` (pure texture replacers, compatible with `WeaponSheathing` and `ReAnimation v3`).
     **UNTESTED** (applies next launch). Undo: remove both `Vurt_Armor_and_Weapons_*` archives and
     revert `modlist.txt`.
-  - **Difficulty Tweak Lua helper (2026-12-24)**: Built and pushed `DifficultyTweak.zip`
+  - **Difficulty Tweak Lua helper (2026-12-24; disabled 2027-01-01)**: Built and pushed `DifficultyTweak.zip`
     (`DifficultyTweak.omwscripts`, loaded right after `NGarde*`) using OpenMW 0.51's
     `I.Combat.addOnHitHandler` + `SettingsDifficultyTweak` global storage (`Options → Scripts →
     Difficulty Tweak`). Defaults to `0.80` damage taken (−20% health/fatigue) and `1.15` damage
     dealt (+15% health) so difficulty scales cleanly on top of `Better Balanced Combat`, `MercyCAO`,
-    and `N'Garde`. **UNTESTED** (applies next launch). Undo: remove `DifficultyTweak.zip` from
-    `/sdcard/Download/morrowind-mods/` and revert `modlist.txt`.
+    and `N'Garde`. Disabled (`off`) in `modlist.txt` on 2027-01-01 to restore default combat
+    difficulty (`1.0x` taken / `1.0x` dealt). Undo: restore
+    `DifficultyTweak* | . | DifficultyTweak.omwscripts` in `modlist.txt`.
   - **Mannequins for Sale v1.31 (2026-12-24)**: Downloaded ManaUser's `MannequinsForSale.zip`
     (from `hostx.me/morrowind/`, linked on Modding-OpenMW), pushed to
     `/sdcard/Download/morrowind-mods/`, and enabled `Mannequins for Sale.esp` (only; skips

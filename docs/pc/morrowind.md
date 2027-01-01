@@ -135,6 +135,11 @@ Per-device (never synced to the phone; all controller bindings stay intact):
   `war_adjustments` (`uBrightness: 0.53`, `uGamma: 0.82`), and `ssao_hq` (`multiplier: 1.2`).
   Backup kept at `%USERPROFILE%\Documents\My Games\OpenMW\shaders.yaml.bak-brighter-20270101`.
   Undo: restore `shaders.yaml.bak-brighter-20270101` over `shaders.yaml`.
+- **Difficulty reset to default (2027-01-01, sync VERIFIED):** Set `DifficultyTweak*` to `off` in
+  `modlist.txt` (synced to Google Drive and PC via `openmw-pc-launch.ps1 -SyncOnly`) so combat
+  damage returns to vanilla/default `1.0x` taken / `1.0x` dealt (`settings.cfg` has no custom
+  `difficulty` override). Undo: restore `DifficultyTweak* | . | DifficultyTweak.omwscripts` in
+  `modlist.txt`.
 
 ## Undo
 
