@@ -27,7 +27,7 @@ source of truth for mods and saves, while graphics and HUD configs stay per-devi
 - `pc/morrowind/openmw-pc-launch.ps1` + `openmw-pc-launch.cmd` — PC launch wrapper: runs
   `openmw-mods.py sync` directly against `G:\My Drive\Jogos\OpenMW\mods` (`OPENMW_DELETE_ARCHIVES=0`),
   pulls saves (`openmw-sync.py saves`), launches `openmw.exe`, and pushes saves back on exit.
-  Log: `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\openmw-pc-launch.log`.
+  Log: `%USERPROFILE%\Documents\My Games\OpenMW\openmw-pc-launch.log`.
 - `pc/morrowind/pc-hud-override/` — PC-only `openmw_hud.layout`, `scripts/BetterBars/effects.lua`,
   and `scripts/BetterBars/bb_p.lua`.
 - Shared engine in `mobile/droiddeck/morrowind/`:
@@ -36,7 +36,7 @@ source of truth for mods and saves, while graphics and HUD configs stay per-devi
 
 ## PC Graphics Profile (`settings pc`) & PC Keybindings
 
-Applied to `%USERPROFILE%\OneDrive\Documentos\My Games\OpenMW\settings.cfg` (per-device, never synced
+Applied to `%USERPROFILE%\Documents\My Games\OpenMW\settings.cfg` (per-device, never synced
 to the phone; Dell G15 5530 RTX 3050 6 GB + 64 GB RAM, **high quality tuned for 60+ FPS**):
 
 - `[Shadows]`: enabled, 3× `2048` shadow maps, `4096.0` max distance, `compute scene bounds = bounds`, actor/object/player/indoor shadows on (`terrain shadows = false` to avoid doubling exterior shadow passes).
@@ -108,6 +108,17 @@ Per-device (never synced to the phone; all controller bindings stay intact):
   plus modern scalable book/scroll UI, colored covers, and TR/PC newspaper layouts. Note: only books opened
   after installing the mod are tracked as read. Undo: set `openmw-books-enhanced*` to `off` in `modlist.txt`
   (and optionally remove `openmw-books-enhanced.zip` from `G:\My Drive\Jogos\OpenMW\mods\`).
+
+- **Migration off OneDrive to local Documents — VERIFIED 2027-01-01:** After stopping OneDrive
+  (switching Windows `Documents` from `%USERPROFILE%\OneDrive\Documentos` back to
+  `%USERPROFILE%\Documents`), copied the locally readable `openmw.cfg` (560 `Morrowind.ini`
+  fallbacks), `player_storage.bin` (53 MB), and `navmesh.db` (61 MB) into
+  `%USERPROFILE%\Documents\My Games\OpenMW\`, re-ran `openmw-pc-setup.ps1` and
+  `openmw-pc-launch.ps1 -SyncOnly` (restoring `settings.cfg`, MOMW `shaders.yaml`,
+  `global_storage.bin`, all 459 saves from Google Drive, and the Desktop shortcut), then verified a
+  clean OpenMW 0.51.0 boot/exit (`rc=0`, title screen reached) and re-applied PC keybindings in
+  `input_v3.xml`. Backup of the pre-restore broken config kept at
+  `%USERPROFILE%\Documents\My Games\OpenMW\openmw.cfg.bak-broken-20270101`.
 
 ## Undo
 
