@@ -119,6 +119,22 @@ Per-device (never synced to the phone; all controller bindings stay intact):
   clean OpenMW 0.51.0 boot/exit (`rc=0`, title screen reached) and re-applied PC keybindings in
   `input_v3.xml`. Backup of the pre-restore broken config kept at
   `%USERPROFILE%\Documents\My Games\OpenMW\openmw.cfg.bak-broken-20270101`.
+- **Flow Animated Moveset Framework (2027-01-01, sync VERIFIED; in-game UNTESTED):** Downloaded
+  `Flow 61074 1.4` (`https://www.nexusmods.com/morrowind/mods/61074`) to
+  `G:\My Drive\Jogos\OpenMW\mods\`, added `Flow 61074* | Flow | FLOW_AMF.omwscripts` to
+  `modlist.txt`, and set `Simple Climbing*` to `off` (Flow includes its own climbing, vaulting,
+  wall-jump, landing roll, and airborne/falling animations for both humanoid and beast skeletons).
+  Synced to PC (`openmw-pc-launch.ps1 -SyncOnly` extracted Flow, pruned Simple Climbing, and enabled
+  `FLOW_AMF.omwscripts` in `openmw.cfg`). Undo: set `Flow 61074*` to `off` and restore
+  `Simple Climbing* | SimpleClimbing | SimpleClimbing.omwaddon; SimpleClimbing.omwscripts` in
+  `modlist.txt`.
+- **PC brighter post-processing preset (2027-01-01, UNTESTED in-game):** Tuned
+  `%USERPROFILE%\Documents\My Games\OpenMW\shaders.yaml` (and `openmw-pc-setup.ps1` so re-running
+  setup preserves it) to lift dark interiors/exteriors without washing out blacks:
+  `hdr` (`neutral_point: 0.38`, `sensitivity: 0.2`, `max_exposure: 2.4`),
+  `war_adjustments` (`uBrightness: 0.53`, `uGamma: 0.82`), and `ssao_hq` (`multiplier: 1.2`).
+  Backup kept at `%USERPROFILE%\Documents\My Games\OpenMW\shaders.yaml.bak-brighter-20270101`.
+  Undo: restore `shaders.yaml.bak-brighter-20270101` over `shaders.yaml`.
 
 ## Undo
 

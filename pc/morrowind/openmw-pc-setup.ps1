@@ -65,16 +65,21 @@ $env:OPENMW_SAVES_DIR = $savesDir
 & $py (Join-Path $sharedDir "openmw-mods.py") sync
 & $py (Join-Path $sharedDir "openmw-sync.py") saves
 
-# 4. Install full-quality MOMW shaders.yaml (unmodified desktop preset)
+# 4. Install full-quality MOMW shaders.yaml (with brighter PC tuning)
 $shSrc = Join-Path $modsDir "momw-post-processing-pack\00 RecommendedConfig\shaders.yaml"
 $shDst = Join-Path $cfgDir "shaders.yaml"
 if (Test-Path $shSrc) {
-    if (-not (Test-Path $shDst) -or (Get-FileHash $shSrc).Hash -ne (Get-FileHash $shDst).Hash) {
+    $shContent = Get-Content $shSrc -Raw
+    $shContent = $shContent -replace 'multiplier: 1\.79999995', 'multiplier: 1.2'
+    $shContent = $shContent -replace 'neutral_point: 0\.25\r?\n    sensitivity: 0\.100000001\r?\n    max_exposure: 1\.60000002', "neutral_point: 0.38`n    sensitivity: 0.2`n    max_exposure: 2.4"
+    $shContent = $shContent -replace 'uBrightness: 0\.5\r?\n    uContrast: 0\.5\r?\n    uGamma: 1', "uBrightness: 0.53`n    uContrast: 0.5`n    uGamma: 0.82"
+    $existing = if (Test-Path $shDst) { Get-Content $shDst -Raw } else { "" }
+    if ($existing -ne $shContent) {
         if (Test-Path $shDst) {
             Copy-Item $shDst "$shDst.bak-$(Get-Date -Format 'yyyyMMddHHmmss')"
         }
-        Copy-Item $shSrc $shDst -Force
-        Write-Host "Installed full-quality MOMW shaders.yaml"
+        Set-Content -Path $shDst -Value $shContent -NoNewline
+        Write-Host "Installed brighter MOMW shaders.yaml"
     }
 }
 

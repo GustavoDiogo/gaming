@@ -324,8 +324,10 @@ OpenMW Dynamic Actors*                | . | Dynamic Actors.omwscripts
 RadiantChatter*                       | . | RadiantChatter.omwscripts
 OpenMW Dynamic Animations*            | . | Dynamic Animations.omwscripts
 Flight Animated for OpenMW*           | . | Flight.omwscripts
-# https://www.nexusmods.com/morrowind/mods/61066 Simple Climbing (uses additional anim sources)
-Simple Climbing*                      | SimpleClimbing | SimpleClimbing.omwaddon; SimpleClimbing.omwscripts
+# https://www.nexusmods.com/morrowind/mods/61066 Simple Climbing: off (replaced by Flow Animated Moveset Framework 61074)
+Simple Climbing*                      | off |
+# https://www.nexusmods.com/morrowind/mods/61074 Flow Animated Moveset Framework (3rd/1st-person jump/fall/roll/vault/climb/wall-jump; uses additional anim sources + smooth anim transitions)
+Flow 61074*                           | Flow | FLOW_AMF.omwscripts
 NpcPersonality*                       | auto | npcpersonality.omwscripts
 # Load BigHUD after InventoryCamera/ImmersiveRiding/NpcPersonality so its Lua patches win, then BetterBars
 # + Floating Healthbars (replaces Modernized HUD, set off) so BetterBars' openmw_hud.layout hides vanilla bars.

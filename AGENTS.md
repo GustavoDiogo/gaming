@@ -56,6 +56,10 @@ Setup, tools and hard-won context for playing games, mobile first:
   2026-12-22.)
 - **Mark results honestly** in the docs: VERIFIED (seen working, how), UNTESTED, or FAILED/DEAD
   (and why), each with a date. Dead ends stay documented so nobody retries them.
+- **Do everything end-to-end with tools.** Never ask the user to manually click, download,
+  configure, or run steps that an agent can do via Playwright MCP, other MCP servers, CLIs, or
+  scripts (for both code and non-code tasks). Only hand off when genuinely blocked by login/2FA,
+  CAPTCHA, payment, or destructive confirmation. (User rule, 2027-01-01.)
 
 ## Commands
 
