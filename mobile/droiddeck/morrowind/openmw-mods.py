@@ -586,7 +586,7 @@ PC_SETTINGS = [
     ("Video", "minimize on focus loss", "false"),
     ("Video", "vsync mode", "1"),
     ("Video", "framerate limit", "120"),
-    ("Video", "antialiasing", "2"),
+    ("Video", "antialiasing", "0"),             # MSAA + Post Processing triggers NVIDIA FBO status = 0x0 / GL_INVALID_OPERATION freeze
     ("Game", "weapon sheathing", "true"),
     ("Game", "shield sheathing", "true"),
     ("Groundcover", "enabled", "true"),
@@ -604,7 +604,7 @@ PC_SETTINGS = [
     ("Cells", "preload exterior grid", "true"),
     ("Cells", "preload fast travel", "true"),
     ("Cells", "preload cell cache min", "12"),
-    ("Cells", "preload cell cache max", "20"),
+    ("Cells", "preload cell cache max", "24"),
     ("Cells", "cache expiry delay", "5.0"),
     ("Terrain", "distant terrain", "true"),
     ("Terrain", "object paging", "true"),

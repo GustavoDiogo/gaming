@@ -42,12 +42,12 @@ to the phone; Dell G15 5530 RTX 3050 6 GB + 64 GB RAM, **high quality tuned for 
 - `[Shadows]`: enabled, 3× `2048` shadow maps, `4096.0` max distance, `compute scene bounds = bounds`, actor/object/player/indoor shadows on (`terrain shadows = false` to avoid doubling exterior shadow passes).
 - `[Camera]`: `viewing distance = 32768.0` (4 cells), `small feature culling pixel size = 2.0`.
 - `[Terrain]` & `[Groundcover]`: `object paging active grid = true`, `object paging min size = 0.02`, grass `density = 0.7`, `rendering distance = 6144.0`.
-- `[Cells]`: full desktop preloading (`preload enabled = true`, cache `12..20`).
+- `[Cells]`: full desktop preloading (`preload enabled = true`, cache `12..24`).
 - `[Water]`: shader on, `refraction = true`, `reflection detail = 2` (sky + terrain + statics), `rtt size = 512`, `rain ripple detail = 2`.
 - `[Shaders]` & `[Post Processing]`: `max lights = 8`, `anisotropy = 16`, `transparent postpass = false`, full MOMW chain including `ssao_hq,clouds,godrays,bloom_soft,hdr,war_adjustments` + unmodified `00 RecommendedConfig/shaders.yaml`.
 - `[GUI]`: `controller menus = true` (works with both keyboard/mouse and controller), `scaling factor = 1.25`, `font size = 18`, `color topic enable = true` (highlights NPC-specific/quest dialogue topics in blue and grays out already-read topics).
 - **Quest-giver overhead, map & quest-menu color coding:** `pc-hud-override/scripts/quest_guider_lite/questCategory.lua`, `questGiverTracking.lua`, `map/advWMapIntegration.lua`, `proximityTool/hudmHandler.lua`, `Scripts/Questman/uiComponents.lua`, and `scripts/quest_guider_lite/ui/customJournal/{base,questBox}.lua` color-code quest-giver `!` markers (overhead + Advanced World Map) AND quest menu titles (Questman + Quest Markers Plus journal): **Red** = Main Story (Morrowind / Tribunal / Bloodmoon), **Yellow** = Side Story / Guilds / Great Houses / Daedric, **Blue** = Delivery / Escort / Minor Errands / Trainers.
-- `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 2`.
+- `[Video]`: borderless fullscreen (`window mode = 1`), `vsync mode = 1`, `framerate limit = 120`, `antialiasing = 0` (MSAA disabled to prevent NVIDIA multisampled-FBO `FBO status = 0x0` / `GL_INVALID_OPERATION` freezes with post-processing).
 
 ### PC-Only Keybindings (`input_v3.xml` + `pc-hud-override` `pcBindingsV1`)
 
@@ -145,6 +145,14 @@ Per-device (never synced to the phone; all controller bindings stay intact):
   damage returns to vanilla/default `1.0x` taken / `1.0x` dealt (`settings.cfg` has no custom
   `difficulty` override). Undo: restore `DifficultyTweak* | . | DifficultyTweak.omwscripts` in
   `modlist.txt`.
+- **PC OpenGL FBO / freeze fix (2027-01-01, UNTESTED in-game):** OpenMW 0.51.0 on RTX 3050
+  (NVIDIA `621.47`) hit `RenderStage::drawInner(,) FBO status = 0x0` followed by 100k+
+  `detected OpenGL error 'invalid operation'` warnings (`openmw-freeze.dmp` hang dumps, no crash
+  exception) during focus switches with 2× MSAA + Post Processing enabled. Disabled hardware MSAA
+  (`antialiasing = 0`) and raised `preload cell cache max` from `20` to `24` (silencing the
+  preloader cache warning) in `%USERPROFILE%\Documents\My Games\OpenMW\settings.cfg` and the `pc`
+  profile in `openmw-mods.py`. Backup: `settings.cfg.bak-fbofix-20270101`. Undo: restore
+  `settings.cfg.bak-fbofix-20270101` (or set `antialiasing = 2` and `preload cell cache max = 20`).
 
 ## Undo
 
